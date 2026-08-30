@@ -1,0 +1,53 @@
+﻿SPESIFIKASI TEKNIS & ARSITEKTUR
+Sistem Informasi Web Donor Darah: Donor PDG
+Disusun Oleh: Roihan Tauhid | Peran: Fullstack Web Developer & Software Engineer
+Tujuan Dokumen: Dokumen ini merangkum standar teknis, struktur arsitektur, dan teknologi yang digunakan dalam pengembangan aplikasi Donor PDG. Dirancang khusus untuk memenuhi standar enterprise modern dan skalabilitas tingkat lanjut.
+
+
+1. Metodologi & Arsitektur Sistem
+* Arsitektur Backend (Layered Architecture): Menggunakan pemisahan logika yang ketat antara HTTP Delivery (Controller), Business Logic (Service), dan Data Access (Repository). Hal ini memastikan kode sangat maintainable dan mudah diuji.
+* Pola Komunikasi (REST API): Interaksi antara Client dan Server menggunakan standar RESTful API dengan format payload JSON yang konsisten.
+* Version Control (Git Flow): Pengelolaan repositori memisahkan branch main (produksi), development (pengembangan), dan feature branches untuk setiap fitur baru.
+
+
+2. Spesifikasi Frontend (Client-Side)
+Frontend difokuskan pada User Experience (UX) yang mulus, responsif, dan pengelolaan data state yang efisien.
+Teknologi
+	Fungsi & Alasan Penggunaan
+	React.js + Vite
+	Pustaka utama untuk membangun antarmuka pengguna interaktif. Vite digunakan sebagai build tool untuk waktu kompilasi yang instan.
+	Tailwind CSS
+	Framework CSS utility-first untuk mempercepat styling, menciptakan desain konsisten, dan meminimalkan ukuran file CSS.
+	Zustand / Redux
+	Manajemen state global untuk menangani data kompleks seperti sesi user dan keranjang permintaan darah di sisi klien.
+	Axios
+	HTTP Client dengan fitur Interceptors untuk menyisipkan token otorisasi secara otomatis pada setiap request.
+	
+
+3. Spesifikasi Backend (Server-Side)
+Backend dirancang dengan fokus pada efisiensi penggunaan memori, konkurensi (Concurrency), dan integritas transaksi data.
+Teknologi
+	Fungsi & Alasan Penggunaan
+	Golang
+	Bahasa pemrograman tingkat sistem yang menawarkan performa luar biasa, kompilasi cepat, dan fitur Goroutines.
+	Gin Framework
+	Web framework berbasis Go yang sangat ringan dan cepat untuk keperluan routing dan middleware.
+	PostgreSQL
+	Sistem Manajemen Basis Data Relasional (RDBMS) standar industri yang kuat, sangat aman, dan ideal untuk integritas relasi tabel kompleks.
+	GORM
+	ORM (Object Relational Mapping) untuk Go, memudahkan migrasi tabel dan eksekusi query yang aman dari celah eksploitasi.
+	
+
+4. Keamanan Sistem (Security Standards)
+* Autentikasi JWT: Implementasi JSON Web Token dengan skema Access Token berdurasi singkat dan Refresh Token yang aman.
+* Proteksi Kriptografi: Semua kata sandi pengguna dienkripsi searah menggunakan algoritma Bcrypt sebelum masuk ke database.
+* CORS (Cross-Origin Resource Sharing): Pembatasan domain akses secara ketat, menolak koneksi dari domain yang tidak dikenal.
+* Validasi Data Transparan: Pengecekan input secara ketat di level API menggunakan struct tags validation untuk mencegah injeksi berbahaya (SQLi).
+* Proteksi XSS: Semua output pada antarmuka pengguna disanitasi oleh React secara default.
+
+
+5. Infrastruktur & Deployment (DevOps)
+* Lingkungan Hosting: Menggunakan Virtual Private Server (VPS) berbasis Ubuntu Linux untuk fleksibilitas total.
+* Reverse Proxy: Konfigurasi Nginx untuk meneruskan permintaan lalu lintas web secara efisien ke port aplikasi Golang yang berjalan.
+* Manajemen Proses: Menggunakan Systemd atau PM2 agar server API otomatis hidup kembali apabila terjadi kendala sistem (auto-restart).
+* Integrasi CI/CD: Proses deployment Frontend otomatis memanfaatkan Vercel, tersinkronisasi langsung dengan repositori GitHub.
