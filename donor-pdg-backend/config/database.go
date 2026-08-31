@@ -5,7 +5,7 @@ import (
 	"log"
 	"os"
 
-	"donor-pdg-backend/models" // Sesuaikan dengan nama modul Anda
+	"donor-pdg-backend/models"
 
 	"github.com/joho/godotenv"
 	"gorm.io/driver/postgres"

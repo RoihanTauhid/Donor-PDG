@@ -46,15 +46,14 @@ func (c *UserController) Login(ctx *gin.Context) {
 		return
 	}
 
-	user, err := c.service.Login(input.Email, input.Password)
+	token, err := c.service.Login(input.Email, input.Password)
 	if err != nil {
 		ctx.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 		return
 	}
 
-	user.Password = "" // Sembunyikan password demi keamanan
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Login berhasil",
-		"data":    user,
+		"token":   token,
 	})
 }

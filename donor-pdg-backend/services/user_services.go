@@ -3,6 +3,7 @@ package services
 import (
 	"donor-pdg-backend/models"
 	"donor-pdg-backend/repositories"
+	"donor-pdg-backend/utils"
 	"errors"
 
 	"golang.org/x/crypto/bcrypt"
@@ -10,7 +11,7 @@ import (
 
 type UserService interface {
 	Register(user *models.User) error
-	Login(email string, password string) (models.User, error)
+	Login(email string, password string) (string, error)
 }
 
 type userService struct {
@@ -36,22 +37,24 @@ func (s *userService) Register(user *models.User) error {
 	return s.repo.Create(user)
 }
 
-func (s *userService) Login(email string, password string) (models.User, error) {
+func (s *userService) Login(email string, password string) (string, error) {
 	// 1. Cari user berdasarkan email
 	user, err := s.repo.FindByEmail(email)
 	if err != nil {
-		return models.User{}, errors.New("email atau password salah")
+		return "", errors.New("email atau password salah")
 	}
 
-	// 2. Debugging sementara: cetak password input dan hash dari database ke terminal
-	println("Password Input:", password)
-	println("Hash dari DB:", user.Password)
-
-	// 3. Cocokkan password mentah dengan password ter-hash
+	// 2. Cocokkan password mentah dengan password ter-hash
 	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
 	if err != nil {
-		return models.User{}, errors.New("email atau password salah")
+		return "", errors.New("email atau password salah")
 	}
 
-	return user, nil
+	// 3. Jika password cocok, buatkan Token JWT
+	token, err := utils.GenerateToken(user)
+	if err != nil {
+		return "", err
+	}
+
+	return token, nil
 }
