@@ -29,12 +29,20 @@ func SetupRouter(r *gin.Engine) {
 
 	// Grouping endpoint yang DILINDUNGI (Harus Login / Pakai Token)
 	protected := r.Group("/api")
-	protected.Use(middlewares.AuthMiddleware()) // <-- Satpam dipasang di sini
+	protected.Use(middlewares.AuthMiddleware()) 
 	{
-		// Contoh rute rumah sakit yang sekarang dikunci
+		// Semua user yang login boleh akses ini
+		protected.GET("/profile", userController.GetProfile)
 		protected.GET("/hospitals", hospitalController.GetHospitals)
-		protected.POST("/hospitals", hospitalController.CreateHospital)
-		protected.PUT("/hospitals/:id", hospitalController.UpdateHospital)
-		protected.DELETE("/hospitals/:id", hospitalController.DeleteHospital)
+
+		// --- GRUP KHUSUS ADMIN ---
+		adminOnly := protected.Group("/")
+		adminOnly.Use(middlewares.AdminOnly()) // <-- Pasang satpam admin di sini
+		{
+			// Hanya admin yang bisa menambah, mengubah, dan menghapus
+			adminOnly.POST("/hospitals", hospitalController.CreateHospital)
+			adminOnly.PUT("/hospitals/:id", hospitalController.UpdateHospital)
+			adminOnly.DELETE("/hospitals/:id", hospitalController.DeleteHospital)
+		}
 	}
 }

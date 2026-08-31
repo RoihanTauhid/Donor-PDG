@@ -1,0 +1,15 @@
+{
+  "name": "Roihan Tauhid",
+  "phone": "081234567890",
+  "email": "roihanbaru12@example.com",
+  "password": "password123",
+  "role": "user"
+}
+
+{
+  "name": "Roihan Admin",
+  "phone": "081234567890",
+  "email": "admin123@example.com",
+  "password": "admin123",
+  "role": "admin"
+}

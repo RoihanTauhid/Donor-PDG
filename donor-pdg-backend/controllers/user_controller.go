@@ -57,3 +57,31 @@ func (c *UserController) Login(ctx *gin.Context) {
 		"token":   token,
 	})
 }
+
+func (c *UserController) GetProfile(ctx *gin.Context) {
+	// 1. Ambil userID yang tadi dititipkan oleh Middleware
+	userID, exists := ctx.Get("userID")
+	if !exists {
+		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "User ID tidak ditemukan"})
+		return
+	}
+
+	// 2. Ubah tipe datanya (JWT secara default membaca angka sebagai float64)
+	id := uint(userID.(float64))
+
+	// 3. Minta data profil ke service
+	user, err := c.service.GetProfile(id)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "User tidak ditemukan"})
+		return
+	}
+
+	// 4. Kosongkan field password sebelum dikirim demi keamanan!
+	user.Password = ""
+
+	// 5. Kirim data ke Postman
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Profil berhasil diambil",
+		"data":    user,
+	})
+}

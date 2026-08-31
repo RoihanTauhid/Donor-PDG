@@ -12,6 +12,7 @@ import (
 type UserService interface {
 	Register(user *models.User) error
 	Login(email string, password string) (string, error)
+	GetProfile(id uint) (*models.User, error)
 }
 
 type userService struct {
@@ -57,4 +58,8 @@ func (s *userService) Login(email string, password string) (string, error) {
 	}
 
 	return token, nil
+}
+
+func (s *userService) GetProfile(id uint) (*models.User, error) {
+	return s.repo.FindByID(id)
 }
