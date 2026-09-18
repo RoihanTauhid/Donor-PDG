@@ -10,8 +10,9 @@ type HospitalBloodRepository interface {
 	GetAll() ([]models.HospitalBlood, error)
 	GetByID(id uint) (models.HospitalBlood, error)
 	Create(hospital *models.HospitalBlood) error
+	FindByID(id int) (*models.HospitalBlood, error)
 	Update(hospital *models.HospitalBlood) error
-	Delete(id uint) error
+	Delete(hospital *models.HospitalBlood) error
 }
 
 type hospitalBloodRepository struct{}
@@ -43,14 +44,21 @@ func (r *hospitalBloodRepository) Create(hospital *models.HospitalBlood) error {
 	return config.DB.Create(hospital).Error
 }
 
+// FindByID berfungsi mencari data rumah sakit berdasarkan ID (tipe int) dan mengembalikan pointer
+func (r *hospitalBloodRepository) FindByID(id int) (*models.HospitalBlood, error) {
+	var hospital models.HospitalBlood
+	err := config.DB.First(&hospital, id).Error
+	return &hospital, err
+}
+
 // Update berfungsi memperbarui data rumah sakit yang sudah ada di database
 func (r *hospitalBloodRepository) Update(hospital *models.HospitalBlood) error {
 	// Menggunakan GORM untuk menyimpan perubahan data (.Save)
 	return config.DB.Save(hospital).Error
 }
 
-// Delete berfungsi menghapus data rumah sakit dari database berdasarkan ID
-func (r *hospitalBloodRepository) Delete(id uint) error {
-	// Menggunakan GORM untuk menghapus data berdasarkan ID (.Delete)
-	return config.DB.Delete(&models.HospitalBlood{}, id).Error
+// Delete berfungsi menghapus objek rumah sakit dari database
+func (r *hospitalBloodRepository) Delete(hospital *models.HospitalBlood) error {
+	// Menggunakan GORM untuk menghapus data yang dikirim (.Delete)
+	return config.DB.Delete(hospital).Error
 }

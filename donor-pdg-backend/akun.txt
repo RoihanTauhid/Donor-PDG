@@ -13,3 +13,11 @@
   "password": "admin123",
   "role": "admin"
 }
+
+{
+  "name": "Roihan Admin2",
+  "phone": "081234567890",
+  "email": "admin2@example.com",
+  "password": "admin123",
+  "role": "admin"
+}

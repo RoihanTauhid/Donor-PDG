@@ -38,22 +38,43 @@ func (s *hospitalBloodService) CreateHospital(hospital *models.HospitalBlood) er
 	return s.repo.Create(hospital)
 }
 
-// UpdateHospital berfungsi untuk memperbarui data rumah sakit atau stok darah yang sudah ada
+// UpdateHospital memperbarui data secara fleksibel (hanya field yang dikirim yang akan diubah)
 func (s *hospitalBloodService) UpdateHospital(id uint, input *models.HospitalBlood) (models.HospitalBlood, error) {
-	// Cek dulu apakah data rumah sakit dengan ID tersebut benar-benar ada di database
+	// Ambil data lama di database berdasarkan ID
 	hospital, err := s.repo.GetByID(id)
 	if err != nil {
 		return hospital, err
 	}
 
-	// Timpa data lama dengan data baru dari input
-	hospital.Image = input.Image
-	hospital.Name = input.Name
-	hospital.Address = input.Address
-	hospital.StockA = input.StockA
-	hospital.StockB = input.StockB
-	hospital.StockAB = input.StockAB
-	hospital.StockO = input.StockO
+	// Hanya timpa data jika input dari user/admin tidak kosong
+	if input.Name != "" {
+		hospital.Name = input.Name
+	}
+	if input.Address != "" {
+		hospital.Address = input.Address
+	}
+	if input.Phone != "" {
+		hospital.Phone = input.Phone
+	}
+
+	// Untuk stok darah, update hanya jika nilainya lebih besar atau sama dengan 0 (dan disertakan)
+	if input.StockA >= 0 {
+		hospital.StockA = input.StockA
+	}
+	if input.StockB >= 0 {
+		hospital.StockB = input.StockB
+	}
+	if input.StockAB >= 0 {
+		hospital.StockAB = input.StockAB
+	}
+	if input.StockO >= 0 {
+		hospital.StockO = input.StockO
+	}
+
+	// Jika user mengupload gambar baru, update path imagenya. Jika tidak, pakai yang lama.
+	if input.Image != "" {
+		hospital.Image = input.Image
+	}
 
 	// Simpan perubahan ke database melalui repository
 	err = s.repo.Update(&hospital)
@@ -62,10 +83,9 @@ func (s *hospitalBloodService) UpdateHospital(id uint, input *models.HospitalBlo
 
 // DeleteHospital berfungsi untuk menghapus data rumah sakit dari sistem berdasarkan ID
 func (s *hospitalBloodService) DeleteHospital(id uint) error {
-	// Pastikan data yang mau dihapus ada
-	_, err := s.repo.GetByID(id)
+	hospital, err := s.repo.GetByID(id)
 	if err != nil {
 		return err
 	}
-	return s.repo.Delete(id)
+	return s.repo.Delete(&hospital)
 }

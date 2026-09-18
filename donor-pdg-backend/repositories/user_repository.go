@@ -11,6 +11,7 @@ type UserRepository interface {
 	Create(user *models.User) error
 	FindByEmail(email string) (models.User, error)
 	FindByID(id uint) (*models.User, error)
+	Update(user *models.User) error
 }
 
 type userRepository struct {
@@ -35,4 +36,8 @@ func (r *userRepository) FindByID(id uint) (*models.User, error) {
 	var user models.User
 	err := r.db.Where("id = ?", id).First(&user).Error
 	return &user, err
+}
+
+func (r *userRepository) Update(user *models.User) error {
+	return r.db.Save(user).Error 
 }

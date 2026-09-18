@@ -20,29 +20,42 @@ func SetupRouter(r *gin.Engine) {
 	userService := services.NewUserService(userRepo)
 	userController := controllers.NewUserController(userService)
 
-	// Grouping endpoint API Umum (Publik)
+	// --- Dependency Donation ---
+	donationRepo := repositories.NewDonationRepository()
+	donationService := services.NewDonationService(donationRepo, userRepo, hospitalRepo)
+	donationController := controllers.NewDonationController(donationService)
+
+	// Grouping endpoint API Umum (Publik / Tanpa Login)
 	api := r.Group("/api")
 	{
 		api.POST("/register", userController.Register)
 		api.POST("/login", userController.Login)
+
+		// Rute Rumah Sakit terbuka untuk umum
+		api.GET("/hospitals", hospitalController.GetHospitals)
+		api.GET("/hospitals/:id", hospitalController.GetHospitalByID)
 	}
 
 	// Grouping endpoint yang DILINDUNGI (Harus Login / Pakai Token)
 	protected := r.Group("/api")
 	protected.Use(middlewares.AuthMiddleware()) 
 	{
-		// Semua user yang login boleh akses ini
+		// User yang sudah login
 		protected.GET("/profile", userController.GetProfile)
-		protected.GET("/hospitals", hospitalController.GetHospitals)
+		protected.PUT("/profile", userController.UpdateProfile)
+		protected.POST("/donations", donationController.CreateDonation)   
+		protected.GET("/my-donations", donationController.GetMyDonations)
 
 		// --- GRUP KHUSUS ADMIN ---
 		adminOnly := protected.Group("/")
-		adminOnly.Use(middlewares.AdminOnly()) // <-- Pasang satpam admin di sini
+		adminOnly.Use(middlewares.AdminOnly()) // Satpam admin
 		{
-			// Hanya admin yang bisa menambah, mengubah, dan menghapus
 			adminOnly.POST("/hospitals", hospitalController.CreateHospital)
 			adminOnly.PUT("/hospitals/:id", hospitalController.UpdateHospital)
 			adminOnly.DELETE("/hospitals/:id", hospitalController.DeleteHospital)
+			adminOnly.GET("/admin/donations", donationController.GetAllDonations) 
+			adminOnly.PUT("/admin/donations/:id/approve", donationController.ApproveDonation)
+			adminOnly.PUT("/admin/donations/:id/reject", donationController.RejectDonation)
 		}
-	}
+	}   
 }

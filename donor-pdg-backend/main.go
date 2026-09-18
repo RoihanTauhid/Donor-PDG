@@ -34,7 +34,9 @@ func main() {
 	}
 
 	fmt.Printf("Server berjalan di: http://localhost:%s/api/health\n", port)
+
+	// Menjadikan folder uploads dapat diakses secara publik oleh frontend/browser
+	r.Static("/uploads", "./uploads")
 	
-	// Jalankan server di baris paling akhir
 	r.Run(":" + port)
 }
