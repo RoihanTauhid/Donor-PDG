@@ -7,7 +7,26 @@ import (
 	"os"
 
 	"github.com/gin-gonic/gin"
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
+
+	_ "donor-pdg-backend/docs"
 )
+
+// @title           Donor-PDG API
+// @version         1.0
+// @description     API Backend untuk aplikasi pendonoran darah di Padang (Donor-PDG).
+// @termsOfService  http://swagger.io/terms/
+
+// @contact.name    Roihan Tauhid
+// @contact.email   roihan@example.com
+
+// @host      localhost:8080
+// @BasePath  /api
+
+// @securityDefinitions.apikey BearerAuth
+// @in header
+// @name Authorization
 
 func main() {
 	// 1. Inisialisasi Database
@@ -38,5 +57,8 @@ func main() {
 	// Menjadikan folder uploads dapat diakses secara publik oleh frontend/browser
 	r.Static("/uploads", "./uploads")
 	
+	// Endpoint swagger untuk dokumentasi API
+	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+
 	r.Run(":" + port)
 }

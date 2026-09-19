@@ -17,6 +17,15 @@ func NewUserController(service services.UserService) *UserController {
 }
 
 // Register menangani proses pendaftaran user baru
+// @Summary Register user baru
+// @Description Mendaftarkan akun pendonor baru ke dalam sistem
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param request body models.User true "Data Registrasi User"
+// @Success 201 {object} map[string]interface{} "Registrasi akun berhasil"
+// @Failure 400 {object} map[string]interface{} "Error bad request"
+// @Router /register [post]
 func (c *UserController) Register(ctx *gin.Context) {
 	var user models.User
 	if err := ctx.ShouldBindJSON(&user); err != nil {
@@ -37,6 +46,15 @@ func (c *UserController) Register(ctx *gin.Context) {
 }
 
 // Login menangani proses autentikasi dan pembuatan token
+// @Summary Login user
+// @Description Masuk ke akun menggunakan email dan password untuk mendapatkan token JWT
+// @Tags Auth
+// @Accept json
+// @Produce json
+// @Param request body object{email=string,password=string} true "Kredensial Login"
+// @Success 200 {object} map[string]interface{} "Login berhasil"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /login [post]
 func (c *UserController) Login(ctx *gin.Context) {
 	var input struct {
 		Email    string `json:"email" binding:"required,email"`
@@ -61,6 +79,15 @@ func (c *UserController) Login(ctx *gin.Context) {
 }
 
 // GetProfile mengambil data profil user yang sedang login berdasarkan token
+// @Summary Ambil profil user
+// @Description Mendapatkan informasi detail profil user yang sedang login
+// @Tags User
+// @Produce json
+// @Security BearerAuth
+// @Success 200 {object} map[string]interface{} "Profil berhasil diambil"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Failure 404 {object} map[string]interface{} "User tidak ditemukan"
+// @Router /profile [get]
 func (c *UserController) GetProfile(ctx *gin.Context) {
 	// 1. Ambil userID yang tadi dititipkan oleh Middleware
 	userID, exists := ctx.Get("userID")
@@ -90,6 +117,17 @@ func (c *UserController) GetProfile(ctx *gin.Context) {
 }
 
 // UpdateProfile memperbarui data profil user yang sedang login
+// @Summary Perbarui profil user
+// @Description Mengubah data profil user yang sedang login
+// @Tags User
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param request body models.User true "Data Update Profil"
+// @Success 200 {object} map[string]interface{} "Profil berhasil diperbarui"
+// @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Failure 500 {object} map[string]interface{} "Internal Server Error"
+// @Router /profile [put]
 func (c *UserController) UpdateProfile(ctx *gin.Context) {
 	// 1. Ambil ID dari Token (hasil kerja AuthMiddleware)
 	userID, exists := ctx.Get("userID")

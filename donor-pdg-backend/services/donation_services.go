@@ -17,6 +17,7 @@ type DonationService interface {
 	ApproveDonation(donationID uint) error
 	RejectDonation(donationID uint) error
 	GetAdminStats()(AdminStatsResponse, error)
+	UpdateDonationStatus(id uint, status string) (models.Donation, error)
 }
 
 type donationService struct {
@@ -148,3 +149,34 @@ func (s *donationService) RejectDonation(donationID uint) error {
 	return s.donationRepo.Update(donation)
 }
 
+func (s *donationService) GetAdminStats() (AdminStatsResponse, error) {
+	var totalUsers, totalHospitals, totalDonations, pendingDonations int64
+
+	// Hitung total data langsung menggunakan config.DB
+	config.DB.Model(&models.User{}).Count(&totalUsers)
+	config.DB.Model(&models.HospitalBlood{}).Count(&totalHospitals)
+	config.DB.Model(&models.Donation{}).Count(&totalDonations)
+	config.DB.Model(&models.Donation{}).Where("status = ?", "pending").Count(&pendingDonations)
+
+	return AdminStatsResponse{
+		TotalUsers:       totalUsers,
+		TotalHospitals:   totalHospitals,
+		TotalDonations:   totalDonations,
+		PendingDonations: pendingDonations,
+	}, nil
+}
+
+func (s *donationService) UpdateDonationStatus(id uint, status string) (models.Donation, error) {
+	// 1. Cari data donasi berdasarkan ID
+	donation, err := s.donationRepo.GetByID(id)
+	if err != nil {
+		return models.Donation{}, err
+	}
+
+	// 2. Ubah statusnya (misal: "approved" atau "rejected")
+	donation.Status = status
+
+	// 3. Simpan perubahan ke database
+	err = s.donationRepo.Update(donation)
+	return *donation, err
+}

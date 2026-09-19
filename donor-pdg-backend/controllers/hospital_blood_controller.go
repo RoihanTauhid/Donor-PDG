@@ -21,6 +21,13 @@ func NewHospitalBloodController(service services.HospitalBloodService) *Hospital
 }
 
 // GetHospitals mengambil semua data rumah sakit untuk ditampilkan ke user/admin
+// @Summary Ambil semua data rumah sakit
+// @Description Menampilkan daftar seluruh rumah sakit beserta stok darahnya
+// @Tags Hospital Blood
+// @Produce json
+// @Success 200 {object} map[string]interface{} "Berhasil mengambil data"
+// @Failure 500 {object} map[string]interface{} "Internal Server Error"
+// @Router /hospitals [get]
 func (c *HospitalBloodController) GetHospitals(ctx *gin.Context) {
 	hospitals, err := c.service.GetAllHospitals()
 	if err != nil {
@@ -31,6 +38,15 @@ func (c *HospitalBloodController) GetHospitals(ctx *gin.Context) {
 }
 
 // GetHospitalByID mengambil detail satu data rumah sakit berdasarkan ID
+// @Summary Ambil detail rumah sakit berdasarkan ID
+// @Description Menampilkan detail informasi dan stok darah rumah sakit tertentu
+// @Tags Hospital Blood
+// @Produce json
+// @Param id path int true "ID Rumah Sakit"
+// @Success 200 {object} map[string]interface{} "Berhasil menemukan data"
+// @Failure 400 {object} map[string]interface{} "ID tidak valid"
+// @Failure 404 {object} map[string]interface{} "Data rumah sakit tidak ditemukan"
+// @Router /hospitals/{id} [get]
 func (c *HospitalBloodController) GetHospitalByID(ctx *gin.Context) {
 	idParam := ctx.Param("id")
 	id, err := strconv.ParseUint(idParam, 10, 32)
@@ -49,6 +65,20 @@ func (c *HospitalBloodController) GetHospitalByID(ctx *gin.Context) {
 }
 
 // CreateHospital menambahkan data rumah sakit baru beserta upload gambar (form-data)
+// @Summary Tambah rumah sakit baru (Admin)
+// @Description Menambahkan data rumah sakit baru lengkap dengan upload gambar dan stok darah awal
+// @Tags Hospital Blood (Admin)
+// @Accept mpfd
+// @Produce json
+// @Security BearerAuth
+// @Param name formData string true "Nama Rumah Sakit"
+// @Param address formData string true "Alamat Rumah Sakit"
+// @Param phone formData string true "Nomor Telepon"
+// @Param image formData file false "File Gambar Rumah Sakit"
+// @Success 201 {object} map[string]interface{} "Data rumah sakit berhasil ditambahkan"
+// @Failure 400 {object} map[string]interface{} "Bad request / data wajib kosong"
+// @Failure 500 {object} map[string]interface{} "Internal Server Error"
+// @Router /admin/hospitals [post]
 func (c *HospitalBloodController) CreateHospital(ctx *gin.Context) {
 	// 1. Ambil data teks dari form-data Postman
 	name := ctx.PostForm("name")
@@ -96,6 +126,25 @@ func (c *HospitalBloodController) CreateHospital(ctx *gin.Context) {
 }
 
 // UpdateHospital memperbarui data rumah sakit berdasarkan ID (khusus admin)
+// @Summary Perbarui data rumah sakit (Admin)
+// @Description Memperbarui informasi teks, stok darah, atau gambar rumah sakit berdasarkan ID
+// @Tags Hospital Blood (Admin)
+// @Accept mpfd
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "ID Rumah Sakit"
+// @Param name formData string false "Nama Rumah Sakit"
+// @Param address formData string false "Alamat Rumah Sakit"
+// @Param phone formData string false "Nomor Telepon"
+// @Param stock_a formData int false "Stok Darah A"
+// @Param stock_b formData int false "Stok Darah B"
+// @Param stock_ab formData int false "Stok Darah AB"
+// @Param stock_o formData int false "Stok Darah O"
+// @Param image formData file false "File Gambar Baru"
+// @Success 200 {object} map[string]interface{} "Data rumah sakit berhasil diperbarui"
+// @Failure 400 {object} map[string]interface{} "ID tidak valid"
+// @Failure 404 {object} map[string]interface{} "Data rumah sakit tidak ditemukan"
+// @Router /admin/hospitals/{id} [put]
 func (c *HospitalBloodController) UpdateHospital(ctx *gin.Context) {
 	idParam := ctx.Param("id")
 	id, err := strconv.ParseUint(idParam, 10, 32)
@@ -175,6 +224,16 @@ func (c *HospitalBloodController) UpdateHospital(ctx *gin.Context) {
 }
 
 // DeleteHospital menghapus data rumah sakit berdasarkan ID (khusus admin)
+// @Summary Hapus data rumah sakit (Admin)
+// @Description Menghapus data rumah sakit dari sistem berdasarkan ID
+// @Tags Hospital Blood (Admin)
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "ID Rumah Sakit"
+// @Success 200 {object} map[string]interface{} "Data rumah sakit berhasil dihapus"
+// @Failure 400 {object} map[string]interface{} "ID tidak valid"
+// @Failure 404 {object} map[string]interface{} "Data rumah sakit tidak ditemukan"
+// @Router /admin/hospitals/{id} [delete]
 func (c *HospitalBloodController) DeleteHospital(ctx *gin.Context) {
 	idParam := ctx.Param("id")
 	id, err := strconv.ParseUint(idParam, 10, 32)

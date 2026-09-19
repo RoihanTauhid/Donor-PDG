@@ -1,0 +1,539 @@
+basePath: /api
+definitions:
+  models.User:
+    properties:
+      blood_type:
+        enum:
+        - A
+        - B
+        - AB
+        - O
+        type: string
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      last_donation:
+        type: string
+      name:
+        type: string
+      password:
+        minLength: 6
+        type: string
+      phone:
+        type: string
+      role:
+        type: string
+      updated_at:
+        type: string
+    required:
+    - email
+    - name
+    - password
+    - phone
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: roihan@example.com
+    name: Roihan Tauhid
+  description: API Backend untuk aplikasi pendonoran darah di Padang (Donor-PDG).
+  termsOfService: http://swagger.io/terms/
+  title: Donor-PDG API
+  version: "1.0"
+paths:
+  /admin/donations:
+    get:
+      description: Menampilkan seluruh data pengajuan donor darah dari semua user
+        di sistem
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Berhasil mengambil seluruh data
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Lihat semua riwayat donor (Admin)
+      tags:
+      - Donation (Admin)
+  /admin/donations/{id}/approve:
+    patch:
+      description: Menyetujui pengajuan donor, yang secara otomatis memperbarui stok
+        darah rumah sakit dan tanggal donor terakhir user
+      parameters:
+      - description: ID Pengajuan Donasi
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Pengajuan donor berhasil disetujui
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: ID tidak valid / Bad request
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Setujui pengajuan donor (Admin)
+      tags:
+      - Donation (Admin)
+  /admin/donations/{id}/reject:
+    patch:
+      description: Menolak pengajuan donor darah dari user
+      parameters:
+      - description: ID Pengajuan Donasi
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Pengajuan donor berhasil ditolak
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: ID tidak valid / Bad request
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Tolak pengajuan donor (Admin)
+      tags:
+      - Donation (Admin)
+  /admin/donations/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: 'Mengubah status pengajuan donasi secara manual (misal: approved
+        atau rejected)'
+      parameters:
+      - description: ID Pengajuan Donasi
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Status Baru (approved/rejected)
+        in: body
+        name: request
+        required: true
+        schema:
+          properties:
+            status:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Status donasi berhasil diperbarui
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Data donasi tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Perbarui status donasi (Admin)
+      tags:
+      - Donation (Admin)
+  /admin/hospitals:
+    post:
+      consumes:
+      - multipart/form-data
+      description: Menambahkan data rumah sakit baru lengkap dengan upload gambar
+        dan stok darah awal
+      parameters:
+      - description: Nama Rumah Sakit
+        in: formData
+        name: name
+        required: true
+        type: string
+      - description: Alamat Rumah Sakit
+        in: formData
+        name: address
+        required: true
+        type: string
+      - description: Nomor Telepon
+        in: formData
+        name: phone
+        required: true
+        type: string
+      - description: File Gambar Rumah Sakit
+        in: formData
+        name: image
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Data rumah sakit berhasil ditambahkan
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad request / data wajib kosong
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Tambah rumah sakit baru (Admin)
+      tags:
+      - Hospital Blood (Admin)
+  /admin/hospitals/{id}:
+    delete:
+      description: Menghapus data rumah sakit dari sistem berdasarkan ID
+      parameters:
+      - description: ID Rumah Sakit
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Data rumah sakit berhasil dihapus
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: ID tidak valid
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Data rumah sakit tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Hapus data rumah sakit (Admin)
+      tags:
+      - Hospital Blood (Admin)
+    put:
+      consumes:
+      - multipart/form-data
+      description: Memperbarui informasi teks, stok darah, atau gambar rumah sakit
+        berdasarkan ID
+      parameters:
+      - description: ID Rumah Sakit
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Nama Rumah Sakit
+        in: formData
+        name: name
+        type: string
+      - description: Alamat Rumah Sakit
+        in: formData
+        name: address
+        type: string
+      - description: Nomor Telepon
+        in: formData
+        name: phone
+        type: string
+      - description: Stok Darah A
+        in: formData
+        name: stock_a
+        type: integer
+      - description: Stok Darah B
+        in: formData
+        name: stock_b
+        type: integer
+      - description: Stok Darah AB
+        in: formData
+        name: stock_ab
+        type: integer
+      - description: Stok Darah O
+        in: formData
+        name: stock_o
+        type: integer
+      - description: File Gambar Baru
+        in: formData
+        name: image
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Data rumah sakit berhasil diperbarui
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: ID tidak valid
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Data rumah sakit tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Perbarui data rumah sakit (Admin)
+      tags:
+      - Hospital Blood (Admin)
+  /admin/stats:
+    get:
+      description: Menampilkan ringkasan statistik data untuk dashboard admin
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Berhasil mengambil statistik
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Ambil statistik sistem (Admin)
+      tags:
+      - Donation (Admin)
+  /donations/my:
+    get:
+      description: Menampilkan daftar riwayat dan status pengajuan donor darah milik
+        user yang sedang login
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Berhasil mengambil riwayat
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Lihat riwayat donasi saya
+      tags:
+      - Donation (User)
+  /hospitals:
+    get:
+      description: Menampilkan daftar seluruh rumah sakit beserta stok darahnya
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Berhasil mengambil data
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Ambil semua data rumah sakit
+      tags:
+      - Hospital Blood
+  /hospitals/{id}:
+    get:
+      description: Menampilkan detail informasi dan stok darah rumah sakit tertentu
+      parameters:
+      - description: ID Rumah Sakit
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Berhasil menemukan data
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: ID tidak valid
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Data rumah sakit tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Ambil detail rumah sakit berdasarkan ID
+      tags:
+      - Hospital Blood
+  /login:
+    post:
+      consumes:
+      - application/json
+      description: Masuk ke akun menggunakan email dan password untuk mendapatkan
+        token JWT
+      parameters:
+      - description: Kredensial Login
+        in: body
+        name: request
+        required: true
+        schema:
+          properties:
+            email:
+              type: string
+            password:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Login berhasil
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Login user
+      tags:
+      - Auth
+  /profile:
+    get:
+      description: Mendapatkan informasi detail profil user yang sedang login
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Profil berhasil diambil
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: User tidak ditemukan
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Ambil profil user
+      tags:
+      - User
+    put:
+      consumes:
+      - application/json
+      description: Mengubah data profil user yang sedang login
+      parameters:
+      - description: Data Update Profil
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.User'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Profil berhasil diperbarui
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Perbarui profil user
+      tags:
+      - User
+  /register:
+    post:
+      consumes:
+      - application/json
+      description: Mendaftarkan akun pendonor baru ke dalam sistem
+      parameters:
+      - description: Data Registrasi User
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/models.User'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Registrasi akun berhasil
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Error bad request
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Register user baru
+      tags:
+      - Auth
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

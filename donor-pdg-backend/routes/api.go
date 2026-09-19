@@ -56,6 +56,7 @@ func SetupRouter(r *gin.Engine) {
 			adminOnly.GET("/admin/donations", donationController.GetAllDonations) 
 			adminOnly.PUT("/admin/donations/:id/approve", donationController.ApproveDonation)
 			adminOnly.PUT("/admin/donations/:id/reject", donationController.RejectDonation)
+			adminOnly.GET("/admin/stats", donationController.GetAdminStats)
 		}
 	}   
 }
