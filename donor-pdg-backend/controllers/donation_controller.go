@@ -27,6 +27,7 @@ func NewDonationController(service services.DonationService) *DonationController
 // @Success 201 {object} map[string]interface{} "Pengajuan donor darah berhasil dikirim"
 // @Failure 400 {object} map[string]interface{} "Bad request"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Router /donations [post]
 func (c *DonationController) CreateDonation(ctx *gin.Context) {
 	userID, exists := ctx.Get("userID")
 	if !exists {

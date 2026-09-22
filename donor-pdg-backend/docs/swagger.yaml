@@ -333,6 +333,45 @@ paths:
       summary: Ambil statistik sistem (Admin)
       tags:
       - Donation (Admin)
+  /donations:
+    post:
+      consumes:
+      - application/json
+      description: User melakukan pengajuan jadwal/permintaan donor darah ke rumah
+        sakit tertentu
+      parameters:
+      - description: ID Rumah Sakit Tujuan
+        in: body
+        name: request
+        required: true
+        schema:
+          properties:
+            hospital_id:
+              type: integer
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Pengajuan donor darah berhasil dikirim
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad request
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Unauthorized
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - BearerAuth: []
+      summary: Ajukan donor darah
+      tags:
+      - Donation (User)
   /donations/my:
     get:
       description: Menampilkan daftar riwayat dan status pengajuan donor darah milik
