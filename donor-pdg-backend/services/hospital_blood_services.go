@@ -1,8 +1,12 @@
 package services
 
 import (
+	"context"
+	"donor-pdg-backend/config"
 	"donor-pdg-backend/models"
 	"donor-pdg-backend/repositories"
+	"encoding/json"
+	"time"
 )
 
 // HospitalBloodService mendefinisikan kontrak fungsi apa saja yang bisa diproses oleh service rumah sakit
@@ -25,7 +29,29 @@ func NewHospitalBloodService(repo repositories.HospitalBloodRepository) Hospital
 
 // GetAllHospitals berfungsi untuk mengambil seluruh data daftar rumah sakit dan stok darah
 func (s *hospitalBloodService) GetAllHospitals() ([]models.HospitalBlood, error) {
-	return s.repo.GetAll()
+	ctx := context.Background()
+	cacheKey := "hospitals:all"
+
+	// 1. cek apakah data sudah ada di redis
+	val, err := config.RedisClient.Get(ctx, cacheKey).Result()
+	if err == nil {
+		var hospitals []models.HospitalBlood
+		if json.Unmarshal([]byte(val), &hospitals) == nil {
+			return hospitals, nil
+		}
+	}
+
+	// 2. Jika tidak ada di Redis, ambil dari Database PostgreSQL via Repository
+	hospitals, err := s.repo.GetAll()
+	if err != nil {
+		return nil, err
+	}
+
+	// 3. Simpan hasil dari database ke Redis (berlaku selama 5 menit)
+	dataJSON, _ := json.Marshal(hospitals)
+	config.RedisClient.Set(ctx, cacheKey, dataJSON, 5*time.Minute)
+
+	return hospitals, nil
 }
 
 // GetHospitalByID berfungsi untuk mencari data rumah sakit spesifik berdasarkan ID uniknya
@@ -35,6 +61,9 @@ func (s *hospitalBloodService) GetHospitalByID(id uint) (models.HospitalBlood, e
 
 // CreateHospital berfungsi untuk memproses penambahan data rumah sakit baru (hanya bisa diakses admin)
 func (s *hospitalBloodService) CreateHospital(hospital *models.HospitalBlood) error {
+	// Hapus cache "hospitals:all" agar saat user merefresh, data baru ikut tampil
+	ctx := context.Background()
+	config.RedisClient.Del(ctx, "hospitals:all")
 	return s.repo.Create(hospital)
 }
 
@@ -78,7 +107,15 @@ func (s *hospitalBloodService) UpdateHospital(id uint, input *models.HospitalBlo
 
 	// Simpan perubahan ke database melalui repository
 	err = s.repo.Update(&hospital)
-	return hospital, err
+	if err != nil {
+		return hospital, err
+	}
+
+	// Hapus cache "hospitals:all" agar saat user merefresh, data baru ikut tampil
+	ctx := context.Background()
+	config.RedisClient.Del(ctx, "hospitals:all")
+
+	return hospital, nil
 }
 
 // DeleteHospital berfungsi untuk menghapus data rumah sakit dari sistem berdasarkan ID
@@ -87,5 +124,8 @@ func (s *hospitalBloodService) DeleteHospital(id uint) error {
 	if err != nil {
 		return err
 	}
+	ctx := context.Background()
+	config.RedisClient.Del(ctx, "hospitals:all")
 	return s.repo.Delete(&hospital)
+
 }

@@ -56,9 +56,13 @@ func main() {
 
 	// Menjadikan folder uploads dapat diakses secara publik oleh frontend/browser
 	r.Static("/uploads", "./uploads")
-	
+
+	// Koneksi Redis
+	config.ConnectRedis()
+
 	// Endpoint swagger untuk dokumentasi API
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	r.Run(":" + port)
+
 }

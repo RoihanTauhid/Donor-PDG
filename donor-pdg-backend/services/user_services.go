@@ -1,10 +1,15 @@
 package services
 
 import (
+	"context"
+	"donor-pdg-backend/config"
 	"donor-pdg-backend/models"
 	"donor-pdg-backend/repositories"
 	"donor-pdg-backend/utils"
+	"encoding/json"
 	"errors"
+	"fmt"
+	"time"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -14,7 +19,7 @@ type UserService interface {
 	Register(user *models.User) error
 	Login(email string, password string) (string, error)
 	GetProfile(id uint) (*models.User, error)
-	UpdateProfile(id uint, input *models.User) (*models.User, error) // <-- TAMBAHAN BARU
+	UpdateProfile(id uint, input *models.User) (*models.User, error)
 }
 
 type userService struct {
@@ -65,12 +70,34 @@ func (s *userService) Login(email string, password string) (string, error) {
 	return token, nil
 }
 
-// GetProfile mengambil profil pengguna berdasarkan ID
+// GetProfile mengambil profil pengguna berdasarkan ID (Dengan Redis Cache)
 func (s *userService) GetProfile(id uint) (*models.User, error) {
-	return s.repo.FindByID(id)
+	ctx := context.Background()
+	cacheKey := fmt.Sprintf("user:profile:%d", id)
+
+	// 1. Cek apakah profil sudah ada di Redis
+	val, err := config.RedisClient.Get(ctx, cacheKey).Result()
+	if err == nil {
+		var user models.User
+		if json.Unmarshal([]byte(val), &user) == nil {
+			return &user, nil // Ambil langsung dari cache Redis (Cepat!)
+		}
+	}
+
+	// 2. Jika tidak ada di Redis, ambil dari database PostgreSQL via Repository
+	user, err := s.repo.FindByID(id)
+	if err != nil {
+		return nil, err
+	}
+
+	// 3. Simpan hasil dari database ke Redis (berlaku selama 5 menit)
+	dataJSON, _ := json.Marshal(user)
+	config.RedisClient.Set(ctx, cacheKey, dataJSON, 5*time.Minute)
+
+	return user, nil
 }
 
-// UpdateProfile memperbarui data profil pengguna (Nama, Phone, Golongan Darah)
+// UpdateProfile memperbarui data profil pengguna dan membersihkan cache Redis terkait
 func (s *userService) UpdateProfile(id uint, input *models.User) (*models.User, error) {
 	// 1. Cari data user asli di database
 	user, err := s.repo.FindByID(id)
@@ -88,6 +115,11 @@ func (s *userService) UpdateProfile(id uint, input *models.User) (*models.User, 
 	if err != nil {
 		return nil, errors.New("gagal menyimpan pembaruan profil")
 	}
+
+	// 4. Hapus cache profil user di Redis agar saat user melihat profil lagi, datanya sudah baru
+	ctx := context.Background()
+	cacheKey := fmt.Sprintf("user:profile:%d", id)
+	config.RedisClient.Del(ctx, cacheKey)
 
 	return user, nil
 }

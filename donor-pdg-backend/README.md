@@ -21,6 +21,7 @@ Berdasarkan analisis struktur kode, fitur-fitur inti berikut **sudah berhasil di
 - **User (Pendonor)**: Pengguna yang sudah login dapat mengajukan permohonan donor darah (`POST /donations`) dan melihat riwayat donasi mereka sendiri (`GET /my-donations`).
 - **Admin**: Admin dapat melihat semua riwayat pengajuan donasi dari seluruh user (`GET /admin/donations`) dan menyetujui/memvalidasi donasi tersebut (`PUT /admin/donations/:id/approve`).
 
+
 ---
 
 ## 🛠️ Teknologi yang Digunakan

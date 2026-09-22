@@ -1,9 +1,11 @@
 package services
 
 import (
+	"context"
 	"donor-pdg-backend/config"
 	"donor-pdg-backend/models"
 	"donor-pdg-backend/repositories"
+	"encoding/json"
 	"errors"
 	"time"
 
@@ -16,7 +18,7 @@ type DonationService interface {
 	GetDonationsByUser(userID uint) ([]models.Donation, error)
 	ApproveDonation(donationID uint) error
 	RejectDonation(donationID uint) error
-	GetAdminStats()(AdminStatsResponse, error)
+	GetAdminStats() (AdminStatsResponse, error)
 	UpdateDonationStatus(id uint, status string) (models.Donation, error)
 }
 
@@ -55,12 +57,38 @@ func (s *donationService) CreateDonation(userID uint, hospitalID uint) error {
 		Status:     "pending",
 	}
 
+	// Hapus cache terkait donasi & stats agar data terbaru langsung termuat
+	ctx := context.Background()
+	config.RedisClient.Del(ctx, "donations:all", "admin:stats")
 	return s.donationRepo.Create(&donation)
 }
 
 // Admin melihat semua riwayat pengajuan
 func (s *donationService) GetAllDonations() ([]models.Donation, error) {
-	return s.donationRepo.GetAll()
+	ctx := context.Background()
+	cacheKey := "donations:all"
+
+	// 1. cek redis
+	val, err := config.RedisClient.Get(ctx, cacheKey).Result()
+	if err == nil {
+		var donations []models.Donation
+		if json.Unmarshal([]byte(val), &donations) == nil {
+			return donations, nil
+		}
+	}
+
+	// 2. Ambil dari database jika tidak ada di cache
+	donations, err := s.donationRepo.GetAll()
+	if err != nil {
+		return nil, err
+
+	}
+
+	// 3. Simpan ke Redis (berlaku 5 menit)
+	dataJSON, _ := json.Marshal(donations)
+	config.RedisClient.Set(ctx, cacheKey, dataJSON, 5*time.Minute)
+
+	return donations, nil
 }
 
 // User melihat riwayat donasinya sendiri
@@ -127,13 +155,17 @@ func (s *donationService) ApproveDonation(donationID uint) error {
 		return nil
 	})
 
+	// Hapus cache terkait donasi & stats agar data terbaru langsung termuat
+	ctx := context.Background()
+	config.RedisClient.Del(ctx, "donations:all", "admin:stats")
+
 	return err
 }
 
 // funsi untuk admin menolak pengajuan donor (tidak mengubah stok darah & last_donation user)
 func (s *donationService) RejectDonation(donationID uint) error {
 	donation, err := s.donationRepo.GetByID(donationID)
-	if err != nil{
+	if err != nil {
 		return errors.New("data pengajuan donor tidak ditemukan")
 	}
 
@@ -146,24 +178,51 @@ func (s *donationService) RejectDonation(donationID uint) error {
 	}
 
 	donation.Status = "rejected"
-	return s.donationRepo.Update(donation)
+	err = s.donationRepo.Update(donation)
+	if err != nil {
+		return err
+	}
+
+	// <-- TAMBAHKAN INI: Hapus cache agar data terbaru termuat
+	ctx := context.Background()
+	config.RedisClient.Del(ctx, "donations:all", "admin:stats")
+
+	return nil
 }
 
 func (s *donationService) GetAdminStats() (AdminStatsResponse, error) {
+	ctx := context.Background()
+	cacheKey := "admin:stats"
+
+	// 1. Cek apakah statistik sudah ada di Redis
+	val, err := config.RedisClient.Get(ctx, cacheKey).Result()
+	if err == nil {
+		var stats AdminStatsResponse
+		if json.Unmarshal([]byte(val), &stats) == nil {
+			return stats, nil // Ambil langsung dari cache Redis (Cepat!)
+		}
+	}
+
+	// 2. Jika tidak ada di Redis, hitung dari Database menggunakan config.DB
 	var totalUsers, totalHospitals, totalDonations, pendingDonations int64
 
-	// Hitung total data langsung menggunakan config.DB
 	config.DB.Model(&models.User{}).Count(&totalUsers)
 	config.DB.Model(&models.HospitalBlood{}).Count(&totalHospitals)
 	config.DB.Model(&models.Donation{}).Count(&totalDonations)
 	config.DB.Model(&models.Donation{}).Where("status = ?", "pending").Count(&pendingDonations)
 
-	return AdminStatsResponse{
+	stats := AdminStatsResponse{
 		TotalUsers:       totalUsers,
 		TotalHospitals:   totalHospitals,
 		TotalDonations:   totalDonations,
 		PendingDonations: pendingDonations,
-	}, nil
+	}
+
+	// 3. Simpan hasil perhitungan ke Redis (berlaku selama 5 menit)
+	dataJSON, _ := json.Marshal(stats)
+	config.RedisClient.Set(ctx, cacheKey, dataJSON, 5*time.Minute)
+
+	return stats, nil
 }
 
 func (s *donationService) UpdateDonationStatus(id uint, status string) (models.Donation, error) {
@@ -178,5 +237,10 @@ func (s *donationService) UpdateDonationStatus(id uint, status string) (models.D
 
 	// 3. Simpan perubahan ke database
 	err = s.donationRepo.Update(donation)
+
+	// Hapus cache terkait donasi & stats agar data terbaru langsung termuat
+	ctx := context.Background()
+	config.RedisClient.Del(ctx, "donations:all", "admin:stats")
+
 	return *donation, err
 }
