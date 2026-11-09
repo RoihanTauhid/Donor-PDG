@@ -2,65 +2,84 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { authService, UserProfile } from "@/service/authService";
 import { formatIndonesianDate } from "@/utils/formatDate";
 
 interface BookingRecord {
   id: number;
+  userId?: number;
+  userEmail?: string;
   namaPasien: string;
   golonganDarah: string;
   tanggal: string;
   keterangan: string;
   rumahSakit?: string;
   status?: "pending" | "ready" | "completed";
+  createdAt?: string;
 }
 
-const mockPersonalBookings: BookingRecord[] = [
-  {
-    id: 201,
-    namaPasien: "Roihan Tauhid (Keluarga)",
-    golonganDarah: "O",
-    tanggal: "2026-11-13",
-    rumahSakit: "RS Semen Padang",
-    keterangan: "Operasi darurat caesar di RS Semen Padang",
-    status: "ready",
-  },
-  {
-    id: 202,
-    namaPasien: "Roihan Tauhid (Kerabat)",
-    golonganDarah: "A",
-    tanggal: "2026-11-02",
-    rumahSakit: "RSUP Dr. M. Djamil",
-    keterangan: "Transfusi trombosit rutin",
-    status: "completed",
-  },
-];
-
 export default function RiwayatBookingPage() {
+  const [profile, setProfile] = useState<UserProfile | null>(null);
   const [bookingList, setBookingList] = useState<BookingRecord[]>([]);
+  const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [selectedBloodType, setSelectedBloodType] = useState("all");
   const [selectedDetail, setSelectedDetail] = useState<BookingRecord | null>(null);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    const fetchUserDataAndBookings = async () => {
       try {
-        const local = JSON.parse(localStorage.getItem("local_blood_bookings") || "[]");
-        const formattedLocal: BookingRecord[] = local.map((item: any, idx: number) => ({
-          id: item.id || Date.now() + idx,
-          namaPasien: item.namaPasien || "Saya / Pasien Terdaftar",
-          golonganDarah: item.golonganDarah || "O",
-          tanggal: item.tanggal,
-          rumahSakit: item.rumahSakit || "RS Semen Padang",
-          keterangan: item.keterangan || "Pemesanan kantong darah untuk pasien.",
-          status: "pending" as const,
-        }));
+        setLoading(true);
+        let currentUser: UserProfile | null = null;
+        try {
+          currentUser = await authService.getProfile();
+          setProfile(currentUser);
+        } catch (err) {
+          console.warn("Gagal memuat profil user untuk filter booking:", err);
+        }
 
-        setBookingList([...formattedLocal, ...mockPersonalBookings]);
+        if (typeof window !== "undefined") {
+          const raw = localStorage.getItem("local_blood_bookings");
+          const local: any[] = raw ? JSON.parse(raw) : [];
+
+          // Hanya tampilkan data milik user yang sedang login
+          const userOnlyBookings: BookingRecord[] = local
+            .filter((item) => {
+              // Jika ada userEmail, harus cocok dengan email user yang login
+              if (item.userEmail && currentUser?.email) {
+                return item.userEmail.toLowerCase() === currentUser.email.toLowerCase();
+              }
+              // Jika ada namaPasien dan nama user cocok
+              if (item.namaPasien && currentUser?.name) {
+                return item.namaPasien.toLowerCase().includes(currentUser.name.toLowerCase());
+              }
+              // Jika belum ada metadata email (booking lokal di sesi yang sama)
+              return true;
+            })
+            .map((item, idx) => ({
+              id: item.id || Date.now() + idx,
+              userId: item.userId || currentUser?.id,
+              userEmail: item.userEmail || currentUser?.email,
+              namaPasien: item.namaPasien || (currentUser?.name ? `${currentUser.name} (Pasien)` : "Pasien Terdaftar"),
+              golonganDarah: item.golonganDarah || "O",
+              tanggal: item.tanggal,
+              rumahSakit: item.rumahSakit || "RSUP Dr. M. Djamil",
+              keterangan: item.keterangan || "Pemesanan kantong darah untuk kebutuhan pasien.",
+              status: item.status || ("pending" as const),
+              createdAt: item.createdAt,
+            }));
+
+          setBookingList(userOnlyBookings);
+        }
       } catch (err) {
-        console.error("Gagal membaca riwayat booking darah:", err);
-        setBookingList(mockPersonalBookings);
+        console.error("Gagal memuat riwayat booking:", err);
+        setBookingList([]);
+      } finally {
+        setLoading(false);
       }
-    }
+    };
+
+    fetchUserDataAndBookings();
   }, []);
 
   const filteredBookings = bookingList.filter((item) => {
@@ -111,10 +130,10 @@ export default function RiwayatBookingPage() {
         <div>
           <h2 className="text-xl md:text-2xl font-extrabold tracking-tight uppercase mb-1">
             <span className="text-grey-dark">RIWAYAT </span>
-            <span className="text-primary">BOOKING DARAH</span>
+            <span className="text-primary">BOOKING SAYA</span>
           </h2>
           <p className="text-xs sm:text-sm text-grey-medium">
-            Pantau status verifikasi dan kesiapan kantong darah yang telah Anda pesan ke faskes.
+            Pantau status verifikasi dan kesiapan kantong darah yang telah Anda pesan secara mandiri.
           </p>
         </div>
 
@@ -133,19 +152,19 @@ export default function RiwayatBookingPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
         <div className="bg-white p-4 rounded-xl border border-grey-medium/20 shadow-xs">
           <p className="text-xs text-grey-medium mb-1">Total Booking Saya</p>
-          <p className="text-2xl font-black text-grey-dark">{total}</p>
+          <p className="text-2xl font-black text-grey-dark">{loading ? "..." : total}</p>
         </div>
         <div className="bg-white p-4 rounded-xl border border-amber-200/80 shadow-xs bg-amber-50/20">
           <p className="text-xs text-amber-700 mb-1">Sedang Diproses</p>
-          <p className="text-2xl font-black text-amber-600">{pendingCount}</p>
+          <p className="text-2xl font-black text-amber-600">{loading ? "..." : pendingCount}</p>
         </div>
         <div className="bg-white p-4 rounded-xl border border-blue-200/80 shadow-xs bg-blue-50/20">
           <p className="text-xs text-blue-700 mb-1">Siap Diambil</p>
-          <p className="text-2xl font-black text-blue-600">{readyCount}</p>
+          <p className="text-2xl font-black text-blue-600">{loading ? "..." : readyCount}</p>
         </div>
         <div className="bg-white p-4 rounded-xl border border-green-200/80 shadow-xs bg-green-50/20">
           <p className="text-xs text-green-700 mb-1">Selesai</p>
-          <p className="text-2xl font-black text-green-600">{completedCount}</p>
+          <p className="text-2xl font-black text-green-600">{loading ? "..." : completedCount}</p>
         </div>
       </div>
 
@@ -160,7 +179,7 @@ export default function RiwayatBookingPage() {
           </div>
           <input
             type="text"
-            placeholder="Cari pasien, keterangan, atau rincian..."
+            placeholder="Cari pasien atau rincian booking Anda..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-full border border-grey-medium/30 bg-white py-2 pl-10 pr-4 text-xs sm:text-sm text-grey-dark outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-xs"
@@ -186,30 +205,50 @@ export default function RiwayatBookingPage() {
         </div>
       </div>
 
-      {/* Table / Card List */}
+      {/* Table / Empty State */}
       <div className="bg-white rounded-2xl border border-grey-medium/20 overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs sm:text-sm">
-            <thead>
-              <tr className="bg-primary text-white">
-                <th className="py-3.5 px-4 font-semibold">Nama Pasien</th>
-                <th className="py-3.5 px-4 font-semibold text-center">Golongan Darah</th>
-                <th className="py-3.5 px-4 font-semibold">Rumah Sakit</th>
-                <th className="py-3.5 px-4 font-semibold">Tanggal Kebutuhan</th>
-                <th className="py-3.5 px-4 font-semibold">Keterangan</th>
-                <th className="py-3.5 px-4 font-semibold text-center">Status</th>
-                <th className="py-3.5 px-4 font-semibold text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-grey-medium/10">
-              {filteredBookings.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-grey-medium">
-                    <p className="font-semibold">Belum ada riwayat booking darah yang tersimpan.</p>
-                  </td>
+        {loading ? (
+          <div className="py-16 text-center text-grey-medium">
+            <div className="w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+            <p className="text-xs sm:text-sm">Memuat data riwayat booking Anda...</p>
+          </div>
+        ) : filteredBookings.length === 0 ? (
+          <div className="py-16 px-4 text-center max-w-md mx-auto">
+            <div className="w-16 h-16 bg-red-50 text-primary rounded-full flex items-center justify-center mx-auto mb-4 border border-red-100">
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <h3 className="text-base font-bold text-grey-dark mb-1">Belum Ada Riwayat Booking</h3>
+            <p className="text-xs sm:text-sm text-grey-medium leading-relaxed mb-6">
+              Anda belum pernah mengajukan pemesanan kantong darah. Data riwayat pemesanan darah khusus akun Anda akan tampil di sini setelah Anda mengisi form booking.
+            </p>
+            <Link
+              href="/dashboard/booking-darah"
+              className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white text-xs sm:text-sm font-semibold px-5 py-2.5 rounded-xl transition-all shadow-sm"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Pesan Kantong Darah Sekarang</span>
+            </Link>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-primary text-white">
+                  <th className="py-3.5 px-4 font-semibold">Nama Pasien</th>
+                  <th className="py-3.5 px-4 font-semibold text-center">Golongan Darah</th>
+                  <th className="py-3.5 px-4 font-semibold">Rumah Sakit</th>
+                  <th className="py-3.5 px-4 font-semibold">Tanggal Kebutuhan</th>
+                  <th className="py-3.5 px-4 font-semibold">Keterangan</th>
+                  <th className="py-3.5 px-4 font-semibold text-center">Status</th>
+                  <th className="py-3.5 px-4 font-semibold text-center">Aksi</th>
                 </tr>
-              ) : (
-                filteredBookings.map((item) => (
+              </thead>
+              <tbody className="divide-y divide-grey-medium/10">
+                {filteredBookings.map((item) => (
                   <tr key={item.id} className="hover:bg-grey-light/20 transition-colors">
                     <td className="py-3.5 px-4 font-bold text-grey-dark whitespace-nowrap">
                       {item.namaPasien}
@@ -240,11 +279,11 @@ export default function RiwayatBookingPage() {
                       </button>
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Detail Modal */}
@@ -252,7 +291,7 @@ export default function RiwayatBookingPage() {
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-grey-medium/20 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-4 border-b border-grey-medium/20">
-              <h3 className="text-lg font-bold text-grey-dark">Detail Pemesanan Darah</h3>
+              <h3 className="text-lg font-bold text-grey-dark">Detail Pemesanan Darah Anda</h3>
               <button
                 onClick={() => setSelectedDetail(null)}
                 className="text-grey-medium hover:text-grey-dark p-1 rounded-lg"
@@ -273,7 +312,7 @@ export default function RiwayatBookingPage() {
                 </span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-grey-medium/10">
-                <span className="text-grey-medium">Rumah Sakit:</span>
+                <span className="text-grey-medium">Rumah Sakit Tujuan:</span>
                 <span className="font-semibold text-grey-dark">{selectedDetail.rumahSakit || "RS Semen Padang"}</span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-grey-medium/10">
@@ -314,4 +353,3 @@ export default function RiwayatBookingPage() {
     </div>
   );
 }
-

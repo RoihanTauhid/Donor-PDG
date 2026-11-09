@@ -19,11 +19,14 @@ export default function BookingDarahPage() {
   const [pickupDate, setPickupDate] = useState("");
   const [medicalHistory, setMedicalHistory] = useState("");
 
+  const [userProfile, setUserProfile] = useState<any>(null);
+
   useEffect(() => {
     const loadProfile = async () => {
       try {
         const user = await authService.getProfile();
         if (user) {
+          setUserProfile(user);
           if (user.name) setName(user.name);
           if (user.phone) setPhone(user.phone);
           if (user.blood_type) setBloodType(user.blood_type);
@@ -41,15 +44,19 @@ export default function BookingDarahPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Simpan booking ke localStorage agar muncul di daftar booking
+    // Simpan booking ke localStorage agar muncul di riwayat booking user
     if (typeof window !== "undefined") {
       const formattedDate = pickupDate ? formatIndonesianDate(pickupDate) : formatIndonesianDate(new Date());
       const newBooking = {
         id: Date.now(),
+        userId: userProfile?.id,
+        userEmail: userProfile?.email || "",
         namaPasien: name,
         golonganDarah: bloodType,
         tanggal: formattedDate,
         keterangan: medicalHistory || "Kebutuhan transfusi darah pasien.",
+        status: "pending",
+        createdAt: new Date().toISOString(),
       };
       const existing = JSON.parse(localStorage.getItem("local_blood_bookings") || "[]");
       localStorage.setItem("local_blood_bookings", JSON.stringify([newBooking, ...existing]));
