@@ -60,7 +60,7 @@ export default function BookingDarahPage() {
 
   const closeSuccessModal = () => {
     setShowSuccessModal(false);
-    router.push("/dashboard/daftar-booking");
+    router.push("/dashboard/riwayat-booking");
   };
 
   return (

@@ -25,9 +25,9 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     "/dashboard/surat-rujukan",
   ].includes(pathname);
 
-  const isRiwayatActive = [
+  const isRiwayatSayaActive = [
     "/dashboard/riwayat-donor",
-    "/dashboard/riwayat-butuh-darah",
+    "/dashboard/riwayat-booking",
   ].includes(pathname);
 
   const isDataDonorActive = [
@@ -42,9 +42,14 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
       path: "/dashboard/persyaratan",
     },
     {
-      name: "Riwayat",
+      name: "Riwayat Saya",
       icon: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4",
       path: "/dashboard/riwayat-donor",
+    },
+    {
+      name: "Permintaan Darah",
+      icon: "M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z",
+      path: "/dashboard/permintaan-darah",
     },
     {
       name: "Jadwal Donor",
@@ -75,9 +80,9 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     { name: "Surat Rujukan", path: "/dashboard/surat-rujukan" },
   ];
 
-  const riwayatSubMenu = [
+  const riwayatSayaSubMenu = [
     { name: "Riwayat Donor", path: "/dashboard/riwayat-donor" },
-    { name: "Riwayat Butuh Darah", path: "/dashboard/riwayat-butuh-darah" },
+    { name: "Riwayat Booking Darah", path: "/dashboard/riwayat-booking" },
   ];
 
   const dataDonorSubMenu = [
@@ -125,7 +130,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
           {menuItems.map((item) => {
             const isActive =
               (item.name === "Donor Darah" && isDonorDarahActive) ||
-              (item.name === "Riwayat" && isRiwayatActive) ||
+              (item.name === "Riwayat Saya" && isRiwayatSayaActive) ||
               (item.name === "Data Donor" && isDataDonorActive) ||
               pathname === item.path;
 
@@ -172,10 +177,10 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   </div>
                 )}
 
-                {/* Sub Menu for Riwayat */}
-                {item.name === "Riwayat" && isRiwayatActive && (
+                {/* Sub Menu for Riwayat Saya */}
+                {item.name === "Riwayat Saya" && isRiwayatSayaActive && (
                   <div className="bg-secondary/40 py-2 space-y-1 border-y border-grey-medium/10">
-                    {riwayatSubMenu.map((sub) => (
+                    {riwayatSayaSubMenu.map((sub) => (
                       <Link
                         key={sub.name}
                         href={sub.path}
