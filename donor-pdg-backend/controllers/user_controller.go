@@ -123,7 +123,7 @@ func (c *UserController) GetProfile(ctx *gin.Context) {
 // @Accept json
 // @Produce json
 // @Security BearerAuth
-// @Param request body models.User true "Data Update Profil"
+// @Param request body object{name=string,phone=string,blood_type=string,email=string} true "Data Update Profil"
 // @Success 200 {object} map[string]interface{} "Profil berhasil diperbarui"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
 // @Failure 500 {object} map[string]interface{} "Internal Server Error"
@@ -138,15 +138,27 @@ func (c *UserController) UpdateProfile(ctx *gin.Context) {
 
 	id := uint(userID.(float64))
 
-	// 2. Tangkap data JSON yang dikirim via Body Postman
-	var input models.User
+	// 2. Tangkap data JSON yang dikirim
+	var input struct {
+		Name      string `json:"name"`
+		Phone     string `json:"phone"`
+		Email     string `json:"email" binding:"omitempty,email"`
+		BloodType string `json:"blood_type" binding:"omitempty,oneof=A B AB O"`
+	}
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
+	updateData := models.User{
+		Name:      input.Name,
+		Phone:     input.Phone,
+		Email:     input.Email,
+		BloodType: input.BloodType,
+	}
+
 	// 3. Panggil service untuk melakukan update
-	updatedUser, err := c.service.UpdateProfile(id, &input)
+	updatedUser, err := c.service.UpdateProfile(id, &updateData)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui profil"})
 		return

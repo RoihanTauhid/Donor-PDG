@@ -23,7 +23,7 @@ func SetupRouter(r *gin.Engine) {
 	// --- Dependency Donation ---
 	donationRepo := repositories.NewDonationRepository()
 	donationService := services.NewDonationService(donationRepo, userRepo, hospitalRepo)
-	donationController := controllers.NewDonationController(donationService)
+	donationController := controllers.NewDonationController(donationService, hospitalService)
 
 	// Grouping endpoint API Umum (Publik / Tanpa Login)
 	api := r.Group("/api")
@@ -45,6 +45,17 @@ func SetupRouter(r *gin.Engine) {
 		protected.PUT("/profile", userController.UpdateProfile)
 		protected.POST("/donations", donationController.CreateDonation)   
 		protected.GET("/my-donations", donationController.GetMyDonations)
+
+		// --- GRUP KHUSUS RUMAH SAKIT ---
+		hospitalOnly := protected.Group("/hospital")
+		hospitalOnly.Use(middlewares.HospitalOnly())
+		{
+			hospitalOnly.GET("/my-hospital", hospitalController.GetMyHospital)
+			hospitalOnly.PUT("/my-hospital", hospitalController.UpdateMyHospital)
+			hospitalOnly.GET("/donations", donationController.GetHospitalDonations)
+			hospitalOnly.PUT("/donations/:id/approve", donationController.ApproveDonation)
+			hospitalOnly.PUT("/donations/:id/reject", donationController.RejectDonation)
+		}
 
 		// --- GRUP KHUSUS ADMIN ---
 		adminOnly := protected.Group("/")

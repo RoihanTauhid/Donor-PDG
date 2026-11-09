@@ -9,6 +9,7 @@ import (
 type HospitalBloodRepository interface {
 	GetAll() ([]models.HospitalBlood, error)
 	GetByID(id uint) (models.HospitalBlood, error)
+	GetByUserID(userID uint) (*models.HospitalBlood, error)
 	Create(hospital *models.HospitalBlood) error
 	FindByID(id int) (*models.HospitalBlood, error)
 	Update(hospital *models.HospitalBlood) error
@@ -36,6 +37,16 @@ func (r *hospitalBloodRepository) GetByID(id uint) (models.HospitalBlood, error)
 	// Menggunakan GORM untuk mencari data pertama berdasarkan primary key (.First)
 	err := config.DB.First(&hospital, id).Error
 	return hospital, err
+}
+
+// GetByUserID mengambil data rumah sakit yang terhubung dengan akun user rumah sakit
+func (r *hospitalBloodRepository) GetByUserID(userID uint) (*models.HospitalBlood, error) {
+	var hospital models.HospitalBlood
+	err := config.DB.Where("user_id = ?", userID).First(&hospital).Error
+	if err != nil {
+		return nil, err
+	}
+	return &hospital, nil
 }
 
 // Create berfungsi memasukkan data rumah sakit baru ke dalam database

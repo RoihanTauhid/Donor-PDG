@@ -25,3 +25,18 @@ func AdminOnly() gin.HandlerFunc {
 		c.Next()
 	}
 }
+
+// HospitalOnly mengecek apakah user adalah akun rumah sakit (atau admin)
+func HospitalOnly() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		role, exists := c.Get("userRole")
+		if !exists || (role != "hospital" && role != "admin") {
+			c.JSON(http.StatusForbidden, gin.H{
+				"error": "Forbidden: Akses khusus Rumah Sakit",
+			})
+			c.Abort()
+			return
+		}
+		c.Next()
+	}
+}

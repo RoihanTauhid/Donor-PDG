@@ -2,6 +2,7 @@ package main
 
 import (
 	"donor-pdg-backend/config"
+	"donor-pdg-backend/middlewares"
 	"donor-pdg-backend/routes"
 	"fmt"
 	"os"
@@ -34,6 +35,9 @@ func main() {
 
 	// Setup Gin Router
 	r := gin.Default()
+
+	// CORS Middleware
+	r.Use(middlewares.CORSMiddleware())
 
 	// panggil Routes API Rumah Sakit
 	routes.SetupRouter(r)

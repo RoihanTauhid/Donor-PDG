@@ -1,9 +1,35 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { authService } from "@/service/authService";
 
 export default function AdminLoginPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const { role } = await authService.login(email, password);
+      if (role !== "admin") {
+        authService.logout();
+        throw new Error("Akses ditolak: Akun ini bukan Administrator");
+      }
+      router.push("/admin/dashboard");
+    } catch (err: any) {
+      setError(err.message || "Login gagal. Pastikan email & password admin benar.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="flex min-h-screen bg-white">
@@ -16,10 +42,19 @@ export default function AdminLoginPage() {
               <span className="text-primary">Donor</span>
               <span className="text-grey-dark">.Pdg</span>
             </h1>
+            <p className="mt-2 text-xs font-semibold text-primary uppercase tracking-widest">
+              Portal Admin & Tenaga Medis
+            </p>
           </div>
 
           {/* Form */}
-          <form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
+          <form className="space-y-5" onSubmit={handleAdminLogin}>
+            {error && (
+              <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md">
+                {error}
+              </div>
+            )}
+
             {/* Email Input */}
             <div className="relative">
               <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-grey-medium">
@@ -31,7 +66,9 @@ export default function AdminLoginPage() {
               </div>
               <input
                 type="email"
-                placeholder="Email"
+                placeholder="Email Admin"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="w-full rounded-md border border-grey-medium/50 bg-white py-3 pl-10 pr-4 text-sm text-grey-dark outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 required
               />
@@ -49,6 +86,8 @@ export default function AdminLoginPage() {
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="w-full rounded-md border border-grey-medium/50 bg-white py-3 pl-10 pr-10 text-sm text-grey-dark outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                 required
               />
@@ -83,17 +122,15 @@ export default function AdminLoginPage() {
                 />
                 <span className="text-grey-dark font-medium">Remember me</span>
               </label>
-              <a href="#" className="text-grey-dark hover:text-primary font-medium underline-offset-2 hover:underline">
-                Forgot password?
-              </a>
             </div>
 
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full rounded-md bg-primary py-3 text-sm font-semibold text-white transition-colors hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              disabled={loading}
+              className="w-full rounded-md bg-primary py-3 text-sm font-semibold text-white transition-colors hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50"
             >
-              Login
+              {loading ? "Memverifikasi..." : "Login Admin"}
             </button>
           </form>
         </div>

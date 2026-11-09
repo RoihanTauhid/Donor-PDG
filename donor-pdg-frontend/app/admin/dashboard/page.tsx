@@ -1,189 +1,280 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { donationService, DonationData, AdminStats } from "@/service/donationService";
+import { hospitalService, HospitalData } from "@/service/hospitalService";
+import { formatIndonesianDate } from "@/utils/formatDate";
 
 export default function AdminDashboardPage() {
-  // Dummy Data for Table
-  const tableData = [
-    { id: 1, nama: "Syahrul Gunawan Asri", golDarah: "A", tglDaftar: "20 Januari 2024", tglLaksana: "25 Januari 2024", status: "Selesai" },
-    { id: 2, nama: "Syahrul Gunawan Asri", golDarah: "A", tglDaftar: "20 Januari 2024", tglLaksana: "25 Januari 2024", status: "Selesai" },
-    { id: 3, nama: "Syahrul Gunawan Asri", golDarah: "A", tglDaftar: "20 Januari 2024", tglLaksana: "25 Januari 2024", status: "Selesai" },
-    { id: 4, nama: "Syahrul Gunawan Asri", golDarah: "A", tglDaftar: "20 Januari 2024", tglLaksana: "25 Januari 2024", status: "Batal" },
-    { id: 5, nama: "Syahrul Gunawan Asri", golDarah: "A", tglDaftar: "20 Januari 2024", tglLaksana: "25 Januari 2024", status: "Selesai" },
-  ];
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [donations, setDonations] = useState<DonationData[]>([]);
+  const [hospitals, setHospitals] = useState<HospitalData[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string>("");
+  const [search, setSearch] = useState<string>("");
+
+  // Mengambil data statistik, rumah sakit, dan permohonan donasi
+  const loadDashboardData = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      const [statsData, donationsData, hospitalsData] = await Promise.all([
+        donationService.getStats(),
+        donationService.getAllDonations(),
+        hospitalService.getAll(),
+      ]);
+      setStats(statsData);
+      setDonations(donationsData);
+      setHospitals(hospitalsData);
+    } catch (err: any) {
+      setError(err.message || "Gagal memuat data dashboard admin");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDashboardData();
+  }, []);
+
+  // Filter pencarian aktivitas donasi
+  const filteredDonations = donations.filter((d) => {
+    const userName = d.user?.name || "";
+    const hospitalName = d.hospital?.name || "";
+    const q = search.toLowerCase();
+    return userName.toLowerCase().includes(q) || hospitalName.toLowerCase().includes(q);
+  });
+
+  // Hitung total stok darah se-Kota Padang
+  const cityTotalStock = hospitals.reduce(
+    (acc, h) => acc + (h.stock_a || 0) + (h.stock_b || 0) + (h.stock_ab || 0) + (h.stock_o || 0),
+    0
+  );
 
   return (
     <div className="max-w-6xl mx-auto space-y-10">
-      
       {/* Page Title */}
-      <div>
-        <h1 className="text-3xl font-extrabold tracking-tight">
-          <span className="text-grey-dark">DASH</span>
-          <span className="text-primary">BOARD</span>
-        </h1>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight">
+            <span className="text-grey-dark">PANEL </span>
+            <span className="text-primary">SUPER ADMIN (PMI / DINKES)</span>
+          </h1>
+          <p className="text-xs sm:text-sm text-grey-medium mt-1">
+            Pusat pemantauan stok darah, evaluasi faskes resmi, dan koordinasi donasi se-Kota Padang.
+          </p>
+        </div>
+
+        <button
+          onClick={loadDashboardData}
+          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-grey-dark bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors shadow-xs"
+        >
+          <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Refresh Data</span>
+        </button>
       </div>
+
+      {/* Error Alert */}
+      {error && (
+        <div className="p-4 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm text-center">
+          {error}
+        </div>
+      )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        
-        {/* Card 1 */}
-        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary to-[#a62130] p-6 text-white shadow-md">
-          {/* Decorative Pattern / Wave Placeholder */}
-          <div className="absolute top-0 right-0 opacity-20">
-            <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0C50 0 50 100 100 100" stroke="white" strokeWidth="2" strokeDasharray="4 4" />
-              <path d="M0 20C50 20 50 120 100 120" stroke="white" strokeWidth="2" />
-            </svg>
-          </div>
-          <div className="relative z-10 flex flex-col h-full justify-between">
-            <h2 className="text-5xl font-bold mb-2">25</h2>
-            <div className="flex justify-between items-end">
-              <p className="text-sm font-medium">Darah Tersedia</p>
-              <ArrowUpRightIcon />
-            </div>
-          </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* Total Stok Kota */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-[#8c1723] p-6 text-white shadow-md">
+          <p className="text-xs font-semibold text-white/80 uppercase">Total Stok Darah Kota</p>
+          <h2 className="text-4xl font-extrabold my-2">
+            {loading ? "..." : cityTotalStock} <span className="text-sm font-normal text-white/80">Kantong</span>
+          </h2>
+          <p className="text-[11px] text-white/70">Tersedia di seluruh faskes rekanan</p>
         </div>
 
-        {/* Card 2 */}
-        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary to-[#a62130] p-6 text-white shadow-md">
-          <div className="absolute top-0 right-0 opacity-20">
-            <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0C50 0 50 100 100 100" stroke="white" strokeWidth="2" />
-              <path d="M0 20C50 20 50 120 100 120" stroke="white" strokeWidth="2" strokeDasharray="2 4" />
-            </svg>
-          </div>
-          <div className="relative z-10 flex flex-col h-full justify-between">
-            <h2 className="text-5xl font-bold mb-2">55</h2>
-            <div className="flex justify-between items-end">
-              <p className="text-sm font-medium">Kasus Ditangani</p>
-              <ArrowUpRightIcon />
-            </div>
-          </div>
+        {/* Total Faskes */}
+        <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-6 shadow-xs">
+          <p className="text-xs font-semibold text-grey-medium uppercase">Rumah Sakit Rekanan</p>
+          <h2 className="text-4xl font-extrabold text-grey-dark my-2">
+            {loading ? "..." : stats?.total_hospitals ?? hospitals.length}
+          </h2>
+          <Link href="/admin/dashboard/gol-darah" className="text-xs font-bold text-primary hover:underline">
+            Kelola Faskes Terdaftar →
+          </Link>
         </div>
 
-        {/* Card 3 (Darker for emphasis) */}
-        <div className="relative overflow-hidden rounded-xl bg-[#8c1723] p-6 text-white shadow-md">
-          <div className="absolute top-0 right-0 opacity-20">
-             <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0C50 0 50 100 100 100" stroke="white" strokeWidth="2" />
-            </svg>
-          </div>
-          <div className="relative z-10 flex flex-col h-full justify-between">
-            <h2 className="text-5xl font-bold mb-2">14</h2>
-            <div className="flex justify-between items-end">
-              <p className="text-sm font-medium text-white/90">Kasus Belum Ditangani !</p>
-              <ArrowUpRightIcon />
-            </div>
-          </div>
+        {/* Pendonor Terdaftar */}
+        <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-6 shadow-xs">
+          <p className="text-xs font-semibold text-grey-medium uppercase">Pendonor Terdaftar</p>
+          <h2 className="text-4xl font-extrabold text-grey-dark my-2">
+            {loading ? "..." : stats?.total_users ?? 0}
+          </h2>
+          <Link href="/admin/dashboard/pendonor" className="text-xs font-bold text-primary hover:underline">
+            Lihat Data Pendonor →
+          </Link>
         </div>
 
-        {/* Card 4 */}
-        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary to-[#a62130] p-6 text-white shadow-md">
-          <div className="absolute top-0 right-0 opacity-20">
-             <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0C50 0 50 100 100 100" stroke="white" strokeWidth="2" strokeDasharray="4 4" />
-            </svg>
-          </div>
-          <div className="relative z-10 flex flex-col h-full justify-between">
-            <h2 className="text-5xl font-bold mb-2">250</h2>
-            <div className="flex justify-between items-end">
-              <p className="text-sm font-medium">Pendonor Darah</p>
-              <ArrowUpRightIcon />
-            </div>
-          </div>
+        {/* Total Pengajuan */}
+        <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-6 shadow-xs">
+          <p className="text-xs font-semibold text-grey-medium uppercase">Total Pengajuan Donor</p>
+          <h2 className="text-4xl font-extrabold text-grey-dark my-2">
+            {loading ? "..." : stats?.total_donations ?? donations.length}
+          </h2>
+          <p className="text-xs text-amber-600 font-semibold">
+            {stats?.pending_donations ?? 0} Menunggu Verifikasi RS
+          </p>
         </div>
-
-        {/* Card 5 */}
-        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary to-[#a62130] p-6 text-white shadow-md">
-          <div className="absolute top-0 right-0 opacity-20">
-             <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0C50 0 50 100 100 100" stroke="white" strokeWidth="2" />
-            </svg>
-          </div>
-          <div className="relative z-10 flex flex-col h-full justify-between">
-            <h2 className="text-5xl font-bold mb-2">550</h2>
-            <div className="flex justify-between items-end">
-              <p className="text-sm font-medium">Booking Darah</p>
-              <ArrowUpRightIcon />
-            </div>
-          </div>
-        </div>
-
-        {/* Card 6 */}
-        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary to-[#a62130] p-6 text-white shadow-md">
-           <div className="absolute top-0 right-0 opacity-20">
-             <svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 0C50 0 50 100 100 100" stroke="white" strokeWidth="2" strokeDasharray="2 4" />
-            </svg>
-          </div>
-          <div className="relative z-10 flex flex-col h-full justify-between">
-            <h2 className="text-5xl font-bold mb-2">140</h2>
-            <div className="flex justify-between items-end">
-              <p className="text-sm font-medium">Postingan dan Artikel</p>
-              <ArrowUpRightIcon />
-            </div>
-          </div>
-        </div>
-
       </div>
 
-      {/* Table Section */}
-      <div className="bg-white rounded-xl shadow-sm border border-grey-light p-6">
-        <h2 className="text-xl font-bold mb-6">
-          <span className="text-grey-dark">DATA </span>
-          <span className="text-primary">PENDONOR DARAH</span>
-        </h2>
-        
-        {/* Search */}
-        <div className="mb-6">
-          <div className="relative max-w-md">
-             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-grey-medium">
-               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-               </svg>
-             </div>
+      {/* Monitoring Stok Darah Per Rumah Sakit Se-Kota Padang */}
+      <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-gray-100 pb-4">
+          <div>
+            <h2 className="text-lg font-bold text-grey-dark">
+              Monitoring Ketersediaan Darah Per Rumah Sakit
+            </h2>
+            <p className="text-xs text-grey-medium">
+              Data stok fisik yang diperbarui langsung oleh Petugas Bank Darah masing-masing rumah sakit.
+            </p>
+          </div>
+
+          <Link
+            href="/admin/dashboard/gol-darah"
+            className="text-xs font-bold text-primary hover:underline px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 self-start sm:self-auto"
+          >
+            + Daftarkan Faskes Baru
+          </Link>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs sm:text-sm">
+            <thead className="bg-gray-50 text-grey-dark font-bold text-xs uppercase border-b border-gray-200">
+              <tr>
+                <th className="py-3 px-4">Nama Rumah Sakit</th>
+                <th className="py-3 px-3 text-center">Gol. A</th>
+                <th className="py-3 px-3 text-center">Gol. B</th>
+                <th className="py-3 px-3 text-center">Gol. AB</th>
+                <th className="py-3 px-3 text-center">Gol. O</th>
+                <th className="py-3 px-4 text-center">Total Kantong</th>
+                <th className="py-3 px-4 text-center">Status Pasokan</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {hospitals.map((h) => {
+                const totalHosp = (h.stock_a || 0) + (h.stock_b || 0) + (h.stock_ab || 0) + (h.stock_o || 0);
+                const isCritical = totalHosp < 10 || h.stock_a === 0 || h.stock_b === 0 || h.stock_ab === 0 || h.stock_o === 0;
+
+                return (
+                  <tr key={h.id} className="hover:bg-gray-50/60 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <p className="font-bold text-grey-dark">{h.name}</p>
+                      <p className="text-[11px] text-grey-medium">{h.address}</p>
+                    </td>
+                    <td className="py-3.5 px-3 text-center font-bold text-grey-dark">{h.stock_a}</td>
+                    <td className="py-3.5 px-3 text-center font-bold text-grey-dark">{h.stock_b}</td>
+                    <td className="py-3.5 px-3 text-center font-bold text-grey-dark">{h.stock_ab}</td>
+                    <td className="py-3.5 px-3 text-center font-bold text-grey-dark">{h.stock_o}</td>
+                    <td className="py-3.5 px-4 text-center font-extrabold text-primary text-sm">
+                      {totalHosp}
+                    </td>
+                    <td className="py-3.5 px-4 text-center">
+                      {isCritical ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700 border border-red-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-red-600 animate-pulse"></span>
+                          Perlu Pasokan
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-700 border border-green-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-green-600"></span>
+                          Aman
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Aktivitas Donasi Terbaru (Monitoring Only) */}
+      <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-bold text-grey-dark">
+              Aktivitas Donasi Terkini di Seluruh Faskes
+            </h2>
+            <p className="text-xs text-grey-medium">
+              Verifikasi kehadiran pendonor dieksekusi langsung oleh petugas medis di UTD Rumah Sakit.
+            </p>
+          </div>
+
+          <div className="relative w-full sm:max-w-xs">
             <input
               type="text"
-              placeholder="Cari nama"
-              className="w-full rounded-md border border-grey-medium/50 py-2 pl-4 pr-10 text-sm text-grey-dark outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+              placeholder="Cari pendonor atau RS..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full rounded-lg border border-gray-200 bg-gray-50/50 py-2 pl-4 pr-10 text-xs sm:text-sm text-grey-dark outline-none focus:border-primary focus:bg-white focus:ring-1 focus:ring-primary shadow-xs"
             />
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-grey-medium">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8" strokeWidth={2} />
+                <path d="m21 21-4.3-4.3" strokeWidth={2} strokeLinecap="round" />
+              </svg>
+            </div>
           </div>
         </div>
 
-        {/* Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-grey-light/50 text-grey-dark font-semibold">
+          <table className="w-full text-left text-xs sm:text-sm">
+            <thead className="bg-[#cc2b3e] text-white font-semibold">
               <tr>
-                <th className="px-4 py-3 rounded-l-md">Nama</th>
-                <th className="px-4 py-3 text-center">Tipe Gol Darah</th>
-                <th className="px-4 py-3 text-center">Tanggal Pendaftaran</th>
-                <th className="px-4 py-3 text-center">Tanggal Pelaksanaan</th>
-                <th className="px-4 py-3 text-center rounded-r-md">Aksi</th>
+                <th className="px-4 py-3.5">Nama Pendonor</th>
+                <th className="px-4 py-3.5">Rumah Sakit Tujuan</th>
+                <th className="px-4 py-3.5 text-center">Tgl Pengajuan</th>
+                <th className="px-4 py-3.5 text-center">Jadwal Donor</th>
+                <th className="px-4 py-3.5 text-center">Status Verifikasi Faskes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-grey-light/50">
-              {tableData.map((row) => (
-                <tr key={row.id} className="hover:bg-grey-light/20 transition-colors">
-                  <td className="px-4 py-4 text-grey-dark font-medium">{row.nama}</td>
-                  <td className="px-4 py-4 text-center text-grey-dark">{row.golDarah}</td>
-                  <td className="px-4 py-4 text-center text-grey-dark">{row.tglDaftar}</td>
-                  <td className="px-4 py-4 text-center text-grey-dark">{row.tglLaksana}</td>
-                  <td className="px-4 py-4 text-center">
-                    {row.status === "Selesai" ? (
-                      <button className="inline-flex items-center space-x-1 rounded bg-[#00c93a] px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-[#00a830]">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span>Selesai</span>
-                      </button>
+            <tbody className="divide-y divide-gray-100">
+              {filteredDonations.slice(0, 10).map((row) => (
+                <tr key={row.id} className="hover:bg-gray-50/60 transition-colors">
+                  <td className="px-4 py-3.5 font-bold text-grey-dark">
+                    {row.user?.name || "User #" + row.user_id}
+                    <span className="block text-[11px] font-normal text-grey-medium">
+                      Gol. {row.user?.blood_type || "-"} • {row.user?.phone || "-"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3.5 text-grey-dark font-medium">
+                    {row.hospital?.name || "RS #" + row.hospital_id}
+                  </td>
+                  <td className="px-4 py-3.5 text-center text-grey-dark whitespace-nowrap">
+                    {formatIndonesianDate(row.created_at)}
+                  </td>
+                  <td className="px-4 py-3.5 text-center text-grey-dark whitespace-nowrap">
+                    {row.schedule_date || "Sesuai Jadwal"}
+                  </td>
+                  <td className="px-4 py-3.5 text-center whitespace-nowrap">
+                    {row.status === "approved" ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-200">
+                        <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                        Disetujui Faskes
+                      </span>
+                    ) : row.status === "rejected" ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 border border-red-200">
+                        <span className="w-2 h-2 rounded-full bg-red-500"></span>
+                        Ditolak Faskes
+                      </span>
                     ) : (
-                      <button className="inline-flex items-center space-x-1 rounded bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-primary/90">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M18 6 6 18" />
-                          <path d="m6 6 12 12" />
-                        </svg>
-                        <span>Batal</span>
-                      </button>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700 border border-amber-200">
+                        <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        Menunggu Verifikasi Faskes
+                      </span>
                     )}
                   </td>
                 </tr>
@@ -191,25 +282,7 @@ export default function AdminDashboardPage() {
             </tbody>
           </table>
         </div>
-
-        {/* Load More Button */}
-        <div className="mt-8 flex justify-center">
-          <button className="rounded-md border border-grey-dark px-6 py-2 text-sm font-semibold text-grey-dark transition-colors hover:bg-grey-light/50">
-            Lihat Selengkapnya
-          </button>
-        </div>
-        
       </div>
     </div>
-  );
-}
-
-// Helper Icon for Cards
-function ArrowUpRightIcon() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-80">
-      <path d="M7 7h10v10" />
-      <path d="M7 17 17 7" />
-    </svg>
   );
 }

@@ -105,10 +105,19 @@ func (s *userService) UpdateProfile(id uint, input *models.User) (*models.User, 
 		return nil, errors.New("user tidak ditemukan")
 	}
 
-	// 2. Timpa dengan data baru dari Postman
-	user.Name = input.Name
-	user.Phone = input.Phone
-	user.BloodType = input.BloodType
+	// 2. Timpa dengan data baru jika diisi
+	if input.Name != "" {
+		user.Name = input.Name
+	}
+	if input.Phone != "" {
+		user.Phone = input.Phone
+	}
+	if input.BloodType != "" {
+		user.BloodType = input.BloodType
+	}
+	if input.Email != "" {
+		user.Email = input.Email
+	}
 
 	// 3. Simpan perubahan ke repository
 	err = s.repo.Update(user)

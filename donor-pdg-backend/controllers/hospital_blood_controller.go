@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -249,4 +250,147 @@ func (c *HospitalBloodController) DeleteHospital(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Data rumah sakit berhasil dihapus"})
+}
+
+// GetMyHospital mengambil profil & stok darah rumah sakit milik akun yang sedang login
+func (c *HospitalBloodController) GetMyHospital(ctx *gin.Context) {
+	userID, exists := ctx.Get("userID")
+	if !exists {
+		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "User ID tidak ditemukan"})
+		return
+	}
+	uid := uint(userID.(float64))
+
+	hospital, err := c.service.GetHospitalByUserID(uid)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data rumah sakit untuk akun Anda belum ditemukan"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": hospital})
+}
+
+// UpdateMyHospital memperbarui data rumah sakit (stok darah, jadwal operasional, profil) oleh akun rumah sakit
+func (c *HospitalBloodController) UpdateMyHospital(ctx *gin.Context) {
+	userID, exists := ctx.Get("userID")
+	if !exists {
+		ctx.JSON(http.StatusUnauthorized, gin.H{"error": "User ID tidak ditemukan"})
+		return
+	}
+	uid := uint(userID.(float64))
+
+	var input models.HospitalBlood
+	input.StockA = -1
+	input.StockB = -1
+	input.StockAB = -1
+	input.StockO = -1
+
+	if strings.Contains(ctx.ContentType(), "application/json") {
+		var jsonReq struct {
+			Name             string `json:"name"`
+			Address          string `json:"address"`
+			Phone            string `json:"phone"`
+			OperationalDays  string `json:"operational_days"`
+			OperationalHours string `json:"operational_hours"`
+			DonationSchedule string `json:"donation_schedule"`
+			StockA           *int   `json:"stock_a"`
+			StockB           *int   `json:"stock_b"`
+			StockAB          *int   `json:"stock_ab"`
+			StockO           *int   `json:"stock_o"`
+		}
+
+		if err := ctx.ShouldBindJSON(&jsonReq); err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		input.Name = jsonReq.Name
+		input.Address = jsonReq.Address
+		input.Phone = jsonReq.Phone
+		input.OperationalDays = jsonReq.OperationalDays
+		input.OperationalHours = jsonReq.OperationalHours
+		input.DonationSchedule = jsonReq.DonationSchedule
+
+		if jsonReq.StockA != nil {
+			input.StockA = *jsonReq.StockA
+		}
+		if jsonReq.StockB != nil {
+			input.StockB = *jsonReq.StockB
+		}
+		if jsonReq.StockAB != nil {
+			input.StockAB = *jsonReq.StockAB
+		}
+		if jsonReq.StockO != nil {
+			input.StockO = *jsonReq.StockO
+		}
+	} else {
+		// Multipart Form-Data
+		if name := ctx.PostForm("name"); name != "" {
+			input.Name = name
+		}
+		if address := ctx.PostForm("address"); address != "" {
+			input.Address = address
+		}
+		if phone := ctx.PostForm("phone"); phone != "" {
+			input.Phone = phone
+		}
+		if days := ctx.PostForm("operational_days"); days != "" {
+			input.OperationalDays = days
+		}
+		if hours := ctx.PostForm("operational_hours"); hours != "" {
+			input.OperationalHours = hours
+		}
+		if schedule := ctx.PostForm("donation_schedule"); schedule != "" {
+			input.DonationSchedule = schedule
+		}
+		if stockAStr := ctx.PostForm("stock_a"); stockAStr != "" {
+			if stockA, err := strconv.Atoi(stockAStr); err == nil {
+				input.StockA = stockA
+			}
+		} else {
+			input.StockA = -1
+		}
+		if stockBStr := ctx.PostForm("stock_b"); stockBStr != "" {
+			if stockB, err := strconv.Atoi(stockBStr); err == nil {
+				input.StockB = stockB
+			}
+		} else {
+			input.StockB = -1
+		}
+		if stockABStr := ctx.PostForm("stock_ab"); stockABStr != "" {
+			if stockAB, err := strconv.Atoi(stockABStr); err == nil {
+				input.StockAB = stockAB
+			}
+		} else {
+			input.StockAB = -1
+		}
+		if stockOStr := ctx.PostForm("stock_o"); stockOStr != "" {
+			if stockO, err := strconv.Atoi(stockOStr); err == nil {
+				input.StockO = stockO
+			}
+		} else {
+			input.StockO = -1
+		}
+
+		file, errFile := ctx.FormFile("image")
+		if errFile == nil {
+			ext := filepath.Ext(file.Filename)
+			filename := fmt.Sprintf("hospital_%d%s", time.Now().UnixNano(), ext)
+			savePath := filepath.Join("uploads", filename)
+			if err := ctx.SaveUploadedFile(file, savePath); err == nil {
+				input.Image = "/" + savePath
+			}
+		}
+	}
+
+	updated, err := c.service.UpdateHospitalByUserID(uid, &input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Data rumah sakit dan jadwal berhasil diperbarui",
+		"data":    updated,
+	})
 }

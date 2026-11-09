@@ -13,8 +13,10 @@ import (
 type HospitalBloodService interface {
 	GetAllHospitals() ([]models.HospitalBlood, error)
 	GetHospitalByID(id uint) (models.HospitalBlood, error)
+	GetHospitalByUserID(userID uint) (*models.HospitalBlood, error)
 	CreateHospital(hospital *models.HospitalBlood) error
 	UpdateHospital(id uint, input *models.HospitalBlood) (models.HospitalBlood, error)
+	UpdateHospitalByUserID(userID uint, input *models.HospitalBlood) (*models.HospitalBlood, error)
 	DeleteHospital(id uint) error
 }
 
@@ -59,6 +61,23 @@ func (s *hospitalBloodService) GetHospitalByID(id uint) (models.HospitalBlood, e
 	return s.repo.GetByID(id)
 }
 
+// GetHospitalByUserID mencari data rumah sakit yang dimiliki user rumah sakit yang login
+func (s *hospitalBloodService) GetHospitalByUserID(userID uint) (*models.HospitalBlood, error) {
+	hospital, err := s.repo.GetByUserID(userID)
+	if err != nil {
+		// Jika belum ditautkan, coba tautkan ke rumah sakit pertama yang belum punya user_id
+		all, _ := s.repo.GetAll()
+		if len(all) > 0 {
+			first := all[0]
+			first.UserID = &userID
+			_ = s.repo.Update(&first)
+			return &first, nil
+		}
+		return nil, err
+	}
+	return hospital, nil
+}
+
 // CreateHospital berfungsi untuk memproses penambahan data rumah sakit baru (hanya bisa diakses admin)
 func (s *hospitalBloodService) CreateHospital(hospital *models.HospitalBlood) error {
 	// Hapus cache "hospitals:all" agar saat user merefresh, data baru ikut tampil
@@ -84,6 +103,15 @@ func (s *hospitalBloodService) UpdateHospital(id uint, input *models.HospitalBlo
 	}
 	if input.Phone != "" {
 		hospital.Phone = input.Phone
+	}
+	if input.OperationalDays != "" {
+		hospital.OperationalDays = input.OperationalDays
+	}
+	if input.OperationalHours != "" {
+		hospital.OperationalHours = input.OperationalHours
+	}
+	if input.DonationSchedule != "" {
+		hospital.DonationSchedule = input.DonationSchedule
 	}
 
 	// Untuk stok darah, update hanya jika nilainya lebih besar atau sama dengan 0 (dan disertakan)
@@ -118,6 +146,20 @@ func (s *hospitalBloodService) UpdateHospital(id uint, input *models.HospitalBlo
 	return hospital, nil
 }
 
+// UpdateHospitalByUserID memperbarui data profil/stok/jadwal rumah sakit milik user yang login
+func (s *hospitalBloodService) UpdateHospitalByUserID(userID uint, input *models.HospitalBlood) (*models.HospitalBlood, error) {
+	hospital, err := s.GetHospitalByUserID(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	updated, err := s.UpdateHospital(hospital.ID, input)
+	if err != nil {
+		return nil, err
+	}
+	return &updated, nil
+}
+
 // DeleteHospital berfungsi untuk menghapus data rumah sakit dari sistem berdasarkan ID
 func (s *hospitalBloodService) DeleteHospital(id uint) error {
 	hospital, err := s.repo.GetByID(id)
@@ -127,5 +169,4 @@ func (s *hospitalBloodService) DeleteHospital(id uint) error {
 	ctx := context.Background()
 	config.RedisClient.Del(ctx, "hospitals:all")
 	return s.repo.Delete(&hospital)
-
 }

@@ -13,9 +13,10 @@ import (
 )
 
 type DonationService interface {
-	CreateDonation(userID uint, hospitalID uint) error
+	CreateDonation(userID uint, hospitalID uint, scheduleDate string, scheduleTime string, referralLetter string) error
 	GetAllDonations() ([]models.Donation, error)
 	GetDonationsByUser(userID uint) ([]models.Donation, error)
+	GetDonationsByHospital(hospitalID uint) ([]models.Donation, error)
 	ApproveDonation(donationID uint) error
 	RejectDonation(donationID uint) error
 	GetAdminStats() (AdminStatsResponse, error)
@@ -44,7 +45,7 @@ func NewDonationService(dRepo repositories.DonationRepository, uRepo repositorie
 }
 
 // User mengajukan permohonan donor
-func (s *donationService) CreateDonation(userID uint, hospitalID uint) error {
+func (s *donationService) CreateDonation(userID uint, hospitalID uint, scheduleDate string, scheduleTime string, referralLetter string) error {
 	// Pastikan rumah sakitnya ada
 	_, err := s.hospitalRepo.GetByID(hospitalID)
 	if err != nil {
@@ -52,15 +53,23 @@ func (s *donationService) CreateDonation(userID uint, hospitalID uint) error {
 	}
 
 	donation := models.Donation{
-		UserID:     userID,
-		HospitalID: hospitalID,
-		Status:     "pending",
+		UserID:         userID,
+		HospitalID:     hospitalID,
+		ScheduleDate:   scheduleDate,
+		ScheduleTime:   scheduleTime,
+		ReferralLetter: referralLetter,
+		Status:         "pending",
 	}
 
 	// Hapus cache terkait donasi & stats agar data terbaru langsung termuat
 	ctx := context.Background()
 	config.RedisClient.Del(ctx, "donations:all", "admin:stats")
 	return s.donationRepo.Create(&donation)
+}
+
+// GetDonationsByHospital mengambil daftar pengajuan donor untuk rumah sakit tertentu
+func (s *donationService) GetDonationsByHospital(hospitalID uint) ([]models.Donation, error) {
+	return s.donationRepo.GetByHospitalID(hospitalID)
 }
 
 // Admin melihat semua riwayat pengajuan

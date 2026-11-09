@@ -21,3 +21,19 @@
   "password": "admin123",
   "role": "admin"
 }
+
+{
+  "name": "RS Semen Padang",
+  "phone": "081122334455",
+  "email": "rs.semenpadang@example.com",
+  "password": "admin123",
+  "role": "hospital"
+}
+
+{
+  "name": "RSUP Dr. M. Djamil",
+  "phone": "081122334455",
+  "email": "rs.mdjamil@example.com",
+  "password": "admin123",
+  "role": "hospital"
+}
