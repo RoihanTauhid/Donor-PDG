@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { authService } from "@/service/authService";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -199,21 +198,6 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
             </li>
           </ul>
         </div>
-      </div>
-
-      {/* Logout Footer */}
-      <div className="p-4 border-t border-grey-light/50">
-        <button
-          onClick={() => authService.logout()}
-          className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-            <polyline points="16 17 21 12 16 7"></polyline>
-            <line x1="21" y1="12" x2="9" y2="12"></line>
-          </svg>
-          <span>Keluar</span>
-        </button>
       </div>
     </aside>
   );

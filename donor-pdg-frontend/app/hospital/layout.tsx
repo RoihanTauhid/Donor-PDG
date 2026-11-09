@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { hospitalService, HospitalData } from "@/service/hospitalService";
-import { authService } from "@/service/authService";
+import { authService, UserProfile } from "@/service/authService";
 
 export default function HospitalLayout({
   children,
@@ -15,13 +15,24 @@ export default function HospitalLayout({
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [hospital, setHospital] = useState<HospitalData | null>(null);
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchHospital = async () => {
+    const fetchData = async () => {
       try {
-        const data = await hospitalService.getMyHospital();
-        setHospital(data);
+        const [hospData, profData] = await Promise.allSettled([
+          hospitalService.getMyHospital(),
+          authService.getProfile(),
+        ]);
+        if (hospData.status === "fulfilled") {
+          setHospital(hospData.value);
+        }
+        if (profData.status === "fulfilled") {
+          setProfile(profData.value);
+        }
       } catch (err) {
         console.error("Gagal memuat profil rumah sakit:", err);
       } finally {
@@ -29,7 +40,18 @@ export default function HospitalLayout({
       }
     };
 
-    fetchHospital();
+    fetchData();
+  }, []);
+
+  // Tutup dropdown jika klik di luar
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   const menuItems = [
@@ -133,19 +155,6 @@ export default function HospitalLayout({
             );
           })}
         </nav>
-
-        {/* Footer Logout */}
-        <div className="p-4 border-t border-grey-medium/10">
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-            <span>Keluar Portal RS</span>
-          </button>
-        </div>
       </aside>
 
       {/* Main Content Area */}
@@ -177,8 +186,57 @@ export default function HospitalLayout({
               Operasional Aktif
             </span>
 
-            <div className="h-9 w-9 md:h-10 md:w-10 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm border-2 border-blue-200">
-              RS
+            {/* Profile Dropdown with Logout */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="flex items-center space-x-3 p-1.5 rounded-lg hover:bg-grey-light/40 transition-colors focus:outline-none"
+              >
+                <div className="text-right hidden sm:block">
+                  <p className="text-sm font-bold text-grey-dark leading-tight truncate max-w-[160px]">
+                    {hospital?.name || profile?.name || "Petugas RS"}
+                  </p>
+                  <p className="text-[11px] text-blue-600 font-semibold">
+                    Petugas Faskes
+                  </p>
+                </div>
+                <div className="h-9 w-9 md:h-10 md:w-10 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm border-2 border-blue-200">
+                  {hospital?.name ? hospital.name.slice(0, 2).toUpperCase() : "RS"}
+                </div>
+                <svg
+                  className={`w-4 h-4 text-grey-dark transition-transform ${dropdownOpen ? "rotate-180" : ""}`}
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              {/* Dropdown Menu */}
+              {dropdownOpen && (
+                <div className="absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-lg border border-gray-100 py-2 animate-in fade-in zoom-in-95 duration-150 z-50">
+                  <div className="px-4 py-2 border-b border-gray-100">
+                    <p className="text-xs text-grey-medium">Login Faskes sebagai</p>
+                    <p className="text-sm font-bold text-grey-dark truncate">
+                      {profile?.email || "rs@example.com"}
+                    </p>
+                    <p className="text-[11px] text-blue-600 font-medium truncate mt-0.5">
+                      {hospital?.name || "Rumah Sakit"}
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={handleLogout}
+                    className="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2 transition-colors font-medium"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Keluar (Logout)</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
