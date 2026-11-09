@@ -9,7 +9,6 @@ export default function HospitalDashboardPage() {
   const [donations, setDonations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [savingStock, setSavingStock] = useState(false);
-  const [savingSchedule, setSavingSchedule] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
@@ -18,11 +17,6 @@ export default function HospitalDashboardPage() {
   const [stockB, setStockB] = useState(0);
   const [stockAB, setStockAB] = useState(0);
   const [stockO, setStockO] = useState(0);
-
-  // Form states for schedule
-  const [operationalDays, setOperationalDays] = useState("Senin - Sabtu");
-  const [operationalHours, setOperationalHours] = useState("08:00 - 20:00 WIB");
-  const [donationSchedule, setDonationSchedule] = useState("");
 
   // Emergency Announcement Modal States
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
@@ -47,10 +41,6 @@ export default function HospitalDashboardPage() {
       setStockB(hospData.stock_b || 0);
       setStockAB(hospData.stock_ab || 0);
       setStockO(hospData.stock_o || 0);
-
-      setOperationalDays(hospData.operational_days || "Senin - Sabtu");
-      setOperationalHours(hospData.operational_hours || "08:00 - 20:00 WIB");
-      setDonationSchedule(hospData.donation_schedule || "");
     } catch (err: any) {
       setErrorMsg(err.message || "Gagal memuat data dashboard rumah sakit");
     } finally {
@@ -76,34 +66,12 @@ export default function HospitalDashboardPage() {
         stock_o: Number(stockO),
       });
 
-      setSuccessMsg("Stok darah berhasil diperbarui!");
+      setSuccessMsg("Stok kantong darah fisik berhasil diperbarui!");
       setTimeout(() => setSuccessMsg(""), 4000);
     } catch (err: any) {
       setErrorMsg(err.message || "Gagal menyimpan perubahan stok");
     } finally {
       setSavingStock(false);
-    }
-  };
-
-  const handleSaveSchedule = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingSchedule(true);
-    setErrorMsg("");
-    setSuccessMsg("");
-
-    try {
-      await hospitalService.updateMyHospital({
-        operational_days: operationalDays,
-        operational_hours: operationalHours,
-        donation_schedule: donationSchedule,
-      });
-
-      setSuccessMsg("Jadwal operasional donor berhasil diperbarui!");
-      setTimeout(() => setSuccessMsg(""), 4000);
-    } catch (err: any) {
-      setErrorMsg(err.message || "Gagal menyimpan jadwal operasional");
-    } finally {
-      setSavingSchedule(false);
     }
   };
 
@@ -182,15 +150,15 @@ export default function HospitalDashboardPage() {
             <span>🚨 Siarkan Panggilan Darurat Darah</span>
           </button>
 
-          <div className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2 text-left">
-            <p className="text-[10px] text-grey-medium font-bold uppercase">Jadwal Donor Saat Ini</p>
-            <p className="text-xs font-bold text-grey-dark mt-0.5">
-              {hospital?.operational_days || "Senin - Sabtu"}
-            </p>
-            <p className="text-xs text-primary font-medium">
-              {hospital?.operational_hours || "08:00 - 20:00 WIB"}
-            </p>
-          </div>
+          <Link
+            href="/hospital/jadwal"
+            className="flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-4 py-3 rounded-xl transition-all"
+          >
+            <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Atur Jadwal Operasional →</span>
+          </Link>
         </div>
       </div>
 
@@ -233,260 +201,262 @@ export default function HospitalDashboardPage() {
         </div>
       </div>
 
-      {/* Main Forms Layout: Blood Stock Management & Operational Schedule */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Blood Stock Input Box */}
-        <div className="bg-white rounded-2xl border border-grey-medium/20 p-6 md:p-8 shadow-xs flex flex-col justify-between">
+      {/* Rincian Jumlah Stok Darah A, B, AB, O (dan Rhesus) */}
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <div>
-            <div className="flex items-center justify-between pb-4 border-b border-grey-medium/10 mb-6">
-              <div>
-                <h3 className="text-lg font-bold text-grey-dark">Kelola Stok Kantong Darah</h3>
-                <p className="text-xs text-grey-medium mt-0.5">
-                  Update ketersediaan kantong darah di rumah sakit Anda secara realtime.
-                </p>
-              </div>
-              <span className="text-xs font-bold text-primary bg-red-50 px-2.5 py-1 rounded-lg">
-                Input Mandiri
-              </span>
-            </div>
-
-            <form onSubmit={handleSaveStock} className="space-y-5">
-              <div className="grid grid-cols-2 gap-4">
-                {/* Golongan Darah A */}
-                <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-extrabold text-grey-dark">Golongan A</span>
-                    <span className="w-7 h-7 rounded-full bg-red-100 text-red-700 text-xs font-bold flex items-center justify-center">A</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setStockA(Math.max(0, stockA - 1))}
-                      className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center"
-                    >
-                      -
-                    </button>
-                    <input
-                      type="number"
-                      min="0"
-                      value={stockA}
-                      onChange={(e) => setStockA(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setStockA(stockA + 1)}
-                      className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                {/* Golongan Darah B */}
-                <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-extrabold text-grey-dark">Golongan B</span>
-                    <span className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">B</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setStockB(Math.max(0, stockB - 1))}
-                      className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center"
-                    >
-                      -
-                    </button>
-                    <input
-                      type="number"
-                      min="0"
-                      value={stockB}
-                      onChange={(e) => setStockB(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setStockB(stockB + 1)}
-                      className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                {/* Golongan Darah AB */}
-                <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-extrabold text-grey-dark">Golongan AB</span>
-                    <span className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">AB</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setStockAB(Math.max(0, stockAB - 1))}
-                      className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center"
-                    >
-                      -
-                    </button>
-                    <input
-                      type="number"
-                      min="0"
-                      value={stockAB}
-                      onChange={(e) => setStockAB(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setStockAB(stockAB + 1)}
-                      className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-
-                {/* Golongan Darah O */}
-                <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-extrabold text-grey-dark">Golongan O</span>
-                    <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-700 text-xs font-bold flex items-center justify-center">O</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setStockO(Math.max(0, stockO - 1))}
-                      className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center"
-                    >
-                      -
-                    </button>
-                    <input
-                      type="number"
-                      min="0"
-                      value={stockO}
-                      onChange={(e) => setStockO(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setStockO(stockO + 1)}
-                      className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center"
-                    >
-                      +
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={savingStock}
-                className="w-full mt-4 bg-primary text-white font-bold py-3 rounded-xl hover:bg-primary/90 transition-all shadow-sm text-sm flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {savingStock ? "Menyimpan Stok..." : "Simpan Perubahan Stok"}
-              </button>
-            </form>
+            <h3 className="text-lg font-bold text-grey-dark">Rincian Stok Kantong Darah Fisik</h3>
+            <p className="text-xs text-grey-medium">
+              Ketersediaan kantong darah siap pakai di Unit Transfusi Darah (UTD) {hospital?.name || "Rumah Sakit"}.
+            </p>
           </div>
+          <span className="text-xs font-semibold text-grey-medium hidden sm:inline">
+            Total Fisik: <strong className="text-grey-dark">{totalStock} Kantong</strong>
+          </span>
         </div>
 
-        {/* Operational Schedule Settings Box */}
-        <div className="bg-white rounded-2xl border border-grey-medium/20 p-6 md:p-8 shadow-xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-4 border-b border-grey-medium/10 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {/* Golongan A */}
+          <div className="bg-white rounded-2xl border border-grey-medium/20 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-lg font-bold text-grey-dark">Jadwal Donor Rumah Sakit</h3>
-                <p className="text-xs text-grey-medium mt-0.5">
-                  Tentukan hari dan jam operasional pelayanan donor di rumah sakit Anda.
-                </p>
+                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
+                <h4 className="text-3xl font-black text-red-600">A</h4>
               </div>
-              <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
-                Jadwal Mandiri
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                stockA < 5 ? "bg-red-100 text-red-700" : stockA < 10 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
+              }`}>
+                {stockA < 5 ? "Kritis" : stockA < 10 ? "Menipis" : "Aman"}
               </span>
             </div>
+            <div className="my-3">
+              <p className="text-2xl font-black text-grey-dark">{stockA} <span className="text-xs font-normal text-grey-medium">Kantong</span></p>
+            </div>
+            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
+              <span>A+ (Rh+) : <strong>{stockA}</strong></span>
+              <span className="text-gray-400">A- (Rh-) : <strong>0</strong></span>
+            </div>
+          </div>
 
-            <form onSubmit={handleSaveSchedule} className="space-y-4">
+          {/* Golongan B */}
+          <div className="bg-white rounded-2xl border border-grey-medium/20 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
               <div>
-                <label className="block text-xs font-bold text-grey-dark mb-1">
-                  Hari Operasional Donor
-                </label>
-                <div className="flex gap-2 mb-2">
-                  {["Senin - Sabtu", "Senin - Jumat", "Setiap Hari"].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setOperationalDays(preset)}
-                      className={`text-[11px] px-2.5 py-1 rounded-md border transition-all ${
-                        operationalDays === preset
-                          ? "bg-primary text-white border-primary"
-                          : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
-                      }`}
-                    >
-                      {preset}
-                    </button>
-                  ))}
-                </div>
-                <input
-                  type="text"
-                  value={operationalDays}
-                  onChange={(e) => setOperationalDays(e.target.value)}
-                  placeholder="Contoh: Senin - Sabtu"
-                  className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none"
-                  required
-                />
+                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
+                <h4 className="text-3xl font-black text-blue-600">B</h4>
               </div>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                stockB < 5 ? "bg-red-100 text-red-700" : stockB < 10 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
+              }`}>
+                {stockB < 5 ? "Kritis" : stockB < 10 ? "Menipis" : "Aman"}
+              </span>
+            </div>
+            <div className="my-3">
+              <p className="text-2xl font-black text-grey-dark">{stockB} <span className="text-xs font-normal text-grey-medium">Kantong</span></p>
+            </div>
+            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
+              <span>B+ (Rh+) : <strong>{stockB}</strong></span>
+              <span className="text-gray-400">B- (Rh-) : <strong>0</strong></span>
+            </div>
+          </div>
 
+          {/* Golongan AB */}
+          <div className="bg-white rounded-2xl border border-grey-medium/20 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
               <div>
-                <label className="block text-xs font-bold text-grey-dark mb-1">
-                  Jam Operasional Donor
-                </label>
-                <div className="flex gap-2 mb-2">
-                  {["08:00 - 20:00 WIB", "08:00 - 16:00 WIB", "08:00 - 21:00 WIB"].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => setOperationalHours(preset)}
-                      className={`text-[11px] px-2.5 py-1 rounded-md border transition-all ${
-                        operationalHours === preset
-                          ? "bg-primary text-white border-primary"
-                          : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
-                      }`}
-                    >
-                      {preset}
-                    </button>
-                  ))}
-                </div>
-                <input
-                  type="text"
-                  value={operationalHours}
-                  onChange={(e) => setOperationalHours(e.target.value)}
-                  placeholder="Contoh: 08:00 - 20:00 WIB"
-                  className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary focus:outline-none"
-                  required
-                />
+                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
+                <h4 className="text-3xl font-black text-purple-600">AB</h4>
               </div>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                stockAB < 5 ? "bg-red-100 text-red-700" : stockAB < 10 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
+              }`}>
+                {stockAB < 5 ? "Kritis" : stockAB < 10 ? "Menipis" : "Aman"}
+              </span>
+            </div>
+            <div className="my-3">
+              <p className="text-2xl font-black text-grey-dark">{stockAB} <span className="text-xs font-normal text-grey-medium">Kantong</span></p>
+            </div>
+            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
+              <span>AB+ (Rh+) : <strong>{stockAB}</strong></span>
+              <span className="text-gray-400">AB- (Rh-) : <strong>0</strong></span>
+            </div>
+          </div>
 
+          {/* Golongan O */}
+          <div className="bg-white rounded-2xl border border-grey-medium/20 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
               <div>
-                <label className="block text-xs font-bold text-grey-dark mb-1">
-                  Informasi Alur / Syarat Tambahan (Opsional)
-                </label>
-                <textarea
-                  rows={3}
-                  value={donationSchedule}
-                  onChange={(e) => setDonationSchedule(e.target.value)}
-                  placeholder="Contoh: Gedung Unit Transfusi Darah Lt. 1, loket 2. Harap membawa KTP asli."
-                  className="w-full border border-gray-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-primary focus:outline-none"
-                />
+                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
+                <h4 className="text-3xl font-black text-amber-600">O</h4>
               </div>
-
-              <button
-                type="submit"
-                disabled={savingSchedule}
-                className="w-full mt-2 bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition-all shadow-sm text-sm flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                {savingSchedule ? "Menyimpan Jadwal..." : "Simpan Jadwal Operasional"}
-              </button>
-            </form>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                stockO < 5 ? "bg-red-100 text-red-700" : stockO < 10 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
+              }`}>
+                {stockO < 5 ? "Kritis" : stockO < 10 ? "Menipis" : "Aman"}
+              </span>
+            </div>
+            <div className="my-3">
+              <p className="text-2xl font-black text-grey-dark">{stockO} <span className="text-xs font-normal text-grey-medium">Kantong</span></p>
+            </div>
+            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
+              <span>O+ (Rh+) : <strong>{stockO}</strong></span>
+              <span className="text-gray-400">O- (Rh-) : <strong>0</strong></span>
+            </div>
           </div>
         </div>
+      </div>
+
+      {/* Blood Stock Update Form */}
+      <div className="bg-white rounded-2xl border border-grey-medium/20 p-6 md:p-8 shadow-xs">
+        <div className="flex items-center justify-between pb-4 border-b border-grey-medium/10 mb-6">
+          <div>
+            <h3 className="text-lg font-bold text-grey-dark">Kelola & Update Stok Kantong Darah</h3>
+            <p className="text-xs text-grey-medium mt-0.5">
+              Perbarui jumlah fisik kantong darah secara berkala setelah proses transfusi atau penerimaan donor.
+            </p>
+          </div>
+          <span className="text-xs font-bold text-primary bg-red-50 px-2.5 py-1 rounded-lg">
+            Petugas Bank Darah
+          </span>
+        </div>
+
+        <form onSubmit={handleSaveStock} className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {/* Golongan Darah A */}
+            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-extrabold text-grey-dark">Golongan A</span>
+                <span className="w-7 h-7 rounded-full bg-red-100 text-red-700 text-xs font-bold flex items-center justify-center">A</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStockA(Math.max(0, stockA - 1))}
+                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  min="0"
+                  value={stockA}
+                  onChange={(e) => setStockA(Math.max(0, parseInt(e.target.value) || 0))}
+                  className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setStockA(stockA + 1)}
+                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            {/* Golongan Darah B */}
+            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-extrabold text-grey-dark">Golongan B</span>
+                <span className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">B</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStockB(Math.max(0, stockB - 1))}
+                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  min="0"
+                  value={stockB}
+                  onChange={(e) => setStockB(Math.max(0, parseInt(e.target.value) || 0))}
+                  className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setStockB(stockB + 1)}
+                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            {/* Golongan Darah AB */}
+            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-extrabold text-grey-dark">Golongan AB</span>
+                <span className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">AB</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStockAB(Math.max(0, stockAB - 1))}
+                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  min="0"
+                  value={stockAB}
+                  onChange={(e) => setStockAB(Math.max(0, parseInt(e.target.value) || 0))}
+                  className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setStockAB(stockAB + 1)}
+                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            {/* Golongan Darah O */}
+            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-extrabold text-grey-dark">Golongan O</span>
+                <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-700 text-xs font-bold flex items-center justify-center">O</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setStockO(Math.max(0, stockO - 1))}
+                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  min="0"
+                  value={stockO}
+                  onChange={(e) => setStockO(Math.max(0, parseInt(e.target.value) || 0))}
+                  className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setStockO(stockO + 1)}
+                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={savingStock}
+              className="bg-primary text-white font-bold px-8 py-3 rounded-xl hover:bg-primary/90 transition-all shadow-sm text-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+            >
+              {savingStock ? "Menyimpan Stok..." : "Simpan Perubahan Stok Fisik"}
+            </button>
+          </div>
+        </form>
       </div>
 
       {/* Recent Incoming Donor Requests */}
@@ -571,6 +541,7 @@ export default function HospitalDashboardPage() {
           </div>
         )}
       </div>
+
       {/* Modal Panggilan Darurat Darah */}
       {isEmergencyModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
@@ -585,7 +556,7 @@ export default function HospitalDashboardPage() {
               <button
                 type="button"
                 onClick={() => setIsEmergencyModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg"
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg cursor-pointer"
               >
                 ✕
               </button>
@@ -606,7 +577,7 @@ export default function HospitalDashboardPage() {
                       key={b}
                       type="button"
                       onClick={() => setEmergencyBloodType(b)}
-                      className={`py-2 rounded-lg font-black text-xs transition-all border ${
+                      className={`py-2 rounded-lg font-black text-xs transition-all border cursor-pointer ${
                         emergencyBloodType === b
                           ? "bg-primary text-white border-primary shadow-xs"
                           : "bg-gray-50 text-grey-dark border-gray-200 hover:bg-gray-100"
@@ -665,13 +636,13 @@ export default function HospitalDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setIsEmergencyModalOpen(false)}
-                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-grey-dark text-xs font-semibold rounded-lg"
+                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-grey-dark text-xs font-semibold rounded-lg cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg shadow-sm"
+                  className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg shadow-sm cursor-pointer"
                 >
                   Siarkan Sekarang 📢
                 </button>

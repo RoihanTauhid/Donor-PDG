@@ -46,11 +46,12 @@ export default function AdminDashboardPage() {
     return userName.toLowerCase().includes(q) || hospitalName.toLowerCase().includes(q);
   });
 
-  // Hitung total stok darah se-Kota Padang
-  const cityTotalStock = hospitals.reduce(
-    (acc, h) => acc + (h.stock_a || 0) + (h.stock_b || 0) + (h.stock_ab || 0) + (h.stock_o || 0),
-    0
-  );
+  // Hitung total stok darah se-Kota Padang (Per Golongan Darah)
+  const cityStockA = hospitals.reduce((acc, h) => acc + (h.stock_a || 0), 0);
+  const cityStockB = hospitals.reduce((acc, h) => acc + (h.stock_b || 0), 0);
+  const cityStockAB = hospitals.reduce((acc, h) => acc + (h.stock_ab || 0), 0);
+  const cityStockO = hospitals.reduce((acc, h) => acc + (h.stock_o || 0), 0);
+  const cityTotalStock = cityStockA + cityStockB + cityStockAB + cityStockO;
 
   return (
     <div className="max-w-6xl mx-auto space-y-10">
@@ -126,6 +127,129 @@ export default function AdminDashboardPage() {
           <p className="text-xs text-amber-600 font-semibold">
             {stats?.pending_donations ?? 0} Menunggu Verifikasi RS
           </p>
+        </div>
+      </div>
+
+      {/* Total Stok Darah Kota Per Golongan Darah */}
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <div>
+            <h2 className="text-lg font-bold text-grey-dark">
+              Total Stok Darah Se-Kota Padang (Per Golongan Darah)
+            </h2>
+            <p className="text-xs text-grey-medium">
+              Agregat ketersediaan kantong darah dari seluruh rumah sakit rekanan di Kota Padang.
+            </p>
+          </div>
+          <span className="text-xs font-bold text-primary bg-red-50 border border-red-200 px-3 py-1 rounded-full self-start sm:self-auto">
+            Total Kota: {loading ? "..." : cityTotalStock} Kantong
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {/* Total Golongan A */}
+          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
+                <h3 className="text-3xl font-black text-red-600">A</h3>
+              </div>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                cityStockA < 10 ? "bg-red-100 text-red-700" : cityStockA < 20 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
+              }`}>
+                {cityStockA < 10 ? "Kritis" : cityStockA < 20 ? "Waspada" : "Aman"}
+              </span>
+            </div>
+            <div className="my-3">
+              <p className="text-3xl font-black text-grey-dark">
+                {loading ? "..." : cityStockA} <span className="text-xs font-normal text-grey-medium">Kantong</span>
+              </p>
+            </div>
+            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
+              <span>Porsi Pasokan:</span>
+              <span className="font-bold text-grey-dark">
+                {cityTotalStock > 0 ? Math.round((cityStockA / cityTotalStock) * 100) : 0}%
+              </span>
+            </div>
+          </div>
+
+          {/* Total Golongan B */}
+          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
+                <h3 className="text-3xl font-black text-blue-600">B</h3>
+              </div>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                cityStockB < 10 ? "bg-red-100 text-red-700" : cityStockB < 20 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
+              }`}>
+                {cityStockB < 10 ? "Kritis" : cityStockB < 20 ? "Waspada" : "Aman"}
+              </span>
+            </div>
+            <div className="my-3">
+              <p className="text-3xl font-black text-grey-dark">
+                {loading ? "..." : cityStockB} <span className="text-xs font-normal text-grey-medium">Kantong</span>
+              </p>
+            </div>
+            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
+              <span>Porsi Pasokan:</span>
+              <span className="font-bold text-grey-dark">
+                {cityTotalStock > 0 ? Math.round((cityStockB / cityTotalStock) * 100) : 0}%
+              </span>
+            </div>
+          </div>
+
+          {/* Total Golongan AB */}
+          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
+                <h3 className="text-3xl font-black text-purple-600">AB</h3>
+              </div>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                cityStockAB < 10 ? "bg-red-100 text-red-700" : cityStockAB < 20 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
+              }`}>
+                {cityStockAB < 10 ? "Kritis" : cityStockAB < 20 ? "Waspada" : "Aman"}
+              </span>
+            </div>
+            <div className="my-3">
+              <p className="text-3xl font-black text-grey-dark">
+                {loading ? "..." : cityStockAB} <span className="text-xs font-normal text-grey-medium">Kantong</span>
+              </p>
+            </div>
+            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
+              <span>Porsi Pasokan:</span>
+              <span className="font-bold text-grey-dark">
+                {cityTotalStock > 0 ? Math.round((cityStockAB / cityTotalStock) * 100) : 0}%
+              </span>
+            </div>
+          </div>
+
+          {/* Total Golongan O */}
+          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
+                <h3 className="text-3xl font-black text-amber-600">O</h3>
+              </div>
+              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                cityStockO < 10 ? "bg-red-100 text-red-700" : cityStockO < 20 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
+              }`}>
+                {cityStockO < 10 ? "Kritis" : cityStockO < 20 ? "Waspada" : "Aman"}
+              </span>
+            </div>
+            <div className="my-3">
+              <p className="text-3xl font-black text-grey-dark">
+                {loading ? "..." : cityStockO} <span className="text-xs font-normal text-grey-medium">Kantong</span>
+              </p>
+            </div>
+            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
+              <span>Porsi Pasokan:</span>
+              <span className="font-bold text-grey-dark">
+                {cityTotalStock > 0 ? Math.round((cityStockO / cityTotalStock) * 100) : 0}%
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 
