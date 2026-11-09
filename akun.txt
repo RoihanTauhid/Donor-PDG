@@ -3,12 +3,18 @@ DAFTAR AKUN SISTEM DONOR PDG (3 ROLE: ADMIN, RUMAH SAKIT, PENDONOR)
 ================================================================================
 
 1. ROLE PENDONOR (USER)
-   - Email    : roihanbaru12@example.com
-   - Password : password123
-   - Role     : user
+   - Status   : Database telah di-reset (bersih). Silakan daftarkan akun baru di menu Registrasi!
+   - Rekomendasi Data Registrasi Testing:
+     * Nama     : Pendonor Uji Coba
+     * Email    : pendonor@example.com (atau email bebas)
+     * Password : password123
+     * No. Telp : 081234567890
    - Dashboard: /dashboard/stok-darah
-   - Fitur    : Cari stok darah, daftar formulir donor, pilih jadwal realtime & malam,
-                upload surat rujukan, cek menu Riwayat Donor.
+   - Fitur Baru:
+     * Alur donor bertahap (Persyaratan centang 2 checkbox -> Isi Formulir -> Input Jadwal -> Rujukan).
+     * Format tanggal baku Bahasa Indonesia (contoh: 13 November 2026).
+     * Booking darah dengan kebutuhan spesifik & riwayat booking.
+     * Halaman Postingan resmi (read-only) untuk panggilan darurat dari RS & Admin.
 
 2. ROLE RUMAH SAKIT (HOSPITAL)
    - Akun 1 (Semen Padang Hospital):
@@ -21,11 +27,13 @@ DAFTAR AKUN SISTEM DONOR PDG (3 ROLE: ADMIN, RUMAH SAKIT, PENDONOR)
      * Password : admin123
      * Role     : hospital
      * Dashboard: /hospital/dashboard
-   - Fitur    : Kelola mandiri stok darah (A, B, AB, O), atur jadwal & jam operasional donor
-                (contoh: Senin - Sabtu jam 08:00 - 20:00 WIB), verifikasi permohonan donor
-                masuk (approve/reject), cek berkas surat rujukan pendonor.
+   - Fitur    :
+     * Mengelola mandiri stok fisik kantong darah (A, B, AB, O).
+     * Menerima/menyetujui (Approve) atau menolak (Reject) pendaftaran donor darah setelah cek fisik.
+     * Siarkan Panggilan Darurat Darah (Broadcast Darurat) jika stok RS menipis.
+     * Cek berkas surat rujukan pendonor.
 
-3. ROLE ADMIN
+3. ROLE SUPER ADMIN (DINKES / PMI KOTA PADANG)
    - Akun 1:
      * Email    : admin123@example.com
      * Password : admin123
@@ -36,6 +44,9 @@ DAFTAR AKUN SISTEM DONOR PDG (3 ROLE: ADMIN, RUMAH SAKIT, PENDONOR)
      * Password : admin123
      * Role     : admin
      * Dashboard: /admin/dashboard
-   - Fitur    : Mengelola seluruh data rumah sakit, seluruh permohonan donor,
-                artikel, postingan, dan statistik global sistem.
+   - Fitur    :
+     * Mendaftarkan & verifikasi akun Rumah Sakit resmi (mencegah faskes fiktif).
+     * Monitoring stok darah agregat seluruh faskes se-Kota Padang.
+     * Audit log pemantauan seluruh riwayat permohonan donor & booking darah se-kota (read-only audit).
+     * Monitoring stabilitas pasokan darah kota.
 ================================================================================
