@@ -182,18 +182,38 @@ export default function GolDarahPage() {
                         </td>
                         <td className="px-4 py-4 text-center">
                           <div className="flex flex-col text-grey-dark space-y-1 font-semibold text-xs">
-                            <span>A</span>
-                            <span>B</span>
-                            <span>AB</span>
-                            <span>O</span>
+                            <span className="text-red-600">Gol. A</span>
+                            <span className="text-blue-600">Gol. B</span>
+                            <span className="text-purple-600">Gol. AB</span>
+                            <span className="text-amber-600">Gol. O</span>
                           </div>
                         </td>
                         <td className="px-4 py-4 text-center">
                           <div className="flex flex-col text-grey-dark space-y-1 font-medium text-xs">
-                            <span>{hospital.stock_a} kantong</span>
-                            <span>{hospital.stock_b} kantong</span>
-                            <span>{hospital.stock_ab} kantong</span>
-                            <span>{hospital.stock_o} kantong</span>
+                            <span>
+                              <strong>{(hospital.stock_a_pos ?? hospital.stock_a ?? 0) + (hospital.stock_a_neg ?? 0)}</strong> ktg{" "}
+                              <span className="text-[10px] text-grey-medium font-normal">
+                                (Rh+ {hospital.stock_a_pos ?? hospital.stock_a ?? 0} / Rh- {hospital.stock_a_neg ?? 0})
+                              </span>
+                            </span>
+                            <span>
+                              <strong>{(hospital.stock_b_pos ?? hospital.stock_b ?? 0) + (hospital.stock_b_neg ?? 0)}</strong> ktg{" "}
+                              <span className="text-[10px] text-grey-medium font-normal">
+                                (Rh+ {hospital.stock_b_pos ?? hospital.stock_b ?? 0} / Rh- {hospital.stock_b_neg ?? 0})
+                              </span>
+                            </span>
+                            <span>
+                              <strong>{(hospital.stock_ab_pos ?? hospital.stock_ab ?? 0) + (hospital.stock_ab_neg ?? 0)}</strong> ktg{" "}
+                              <span className="text-[10px] text-grey-medium font-normal">
+                                (Rh+ {hospital.stock_ab_pos ?? hospital.stock_ab ?? 0} / Rh- {hospital.stock_ab_neg ?? 0})
+                              </span>
+                            </span>
+                            <span>
+                              <strong>{(hospital.stock_o_pos ?? hospital.stock_o ?? 0) + (hospital.stock_o_neg ?? 0)}</strong> ktg{" "}
+                              <span className="text-[10px] text-grey-medium font-normal">
+                                (Rh+ {hospital.stock_o_pos ?? hospital.stock_o ?? 0} / Rh- {hospital.stock_o_neg ?? 0})
+                              </span>
+                            </span>
                           </div>
                         </td>
                         <td className="px-4 py-4 text-center">

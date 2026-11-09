@@ -7,6 +7,7 @@ import (
 	"donor-pdg-backend/repositories"
 	"encoding/json"
 	"errors"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -145,15 +146,39 @@ func (s *donationService) ApproveDonation(donationID uint) error {
 			return err
 		}
 
-		// C. Otomatis tambahkan stok darah rumah sakit (+1) sesuai golongan darah user
-		switch user.BloodType {
+		// C. Otomatis tambahkan stok darah rumah sakit (+1) sesuai golongan darah & rhesus user
+		bType := strings.ToUpper(strings.TrimSpace(user.BloodType))
+		isNeg := strings.HasSuffix(bType, "-") || strings.TrimSpace(user.Rhesus) == "-"
+		baseType := strings.TrimRight(bType, "+- ")
+
+		switch baseType {
 		case "A":
+			if isNeg {
+				hospital.StockANeg += 1
+			} else {
+				hospital.StockAPos += 1
+			}
 			hospital.StockA += 1
 		case "B":
+			if isNeg {
+				hospital.StockBNeg += 1
+			} else {
+				hospital.StockBPos += 1
+			}
 			hospital.StockB += 1
 		case "AB":
+			if isNeg {
+				hospital.StockABNeg += 1
+			} else {
+				hospital.StockABPos += 1
+			}
 			hospital.StockAB += 1
 		case "O":
+			if isNeg {
+				hospital.StockONeg += 1
+			} else {
+				hospital.StockOPos += 1
+			}
 			hospital.StockO += 1
 		}
 

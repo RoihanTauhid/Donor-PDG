@@ -10,6 +10,14 @@ export interface HospitalData {
   stock_b: number;
   stock_ab: number;
   stock_o: number;
+  stock_a_pos?: number;
+  stock_a_neg?: number;
+  stock_b_pos?: number;
+  stock_b_neg?: number;
+  stock_ab_pos?: number;
+  stock_ab_neg?: number;
+  stock_o_pos?: number;
+  stock_o_neg?: number;
   operational_days?: string;
   operational_hours?: string;
   donation_schedule?: string;

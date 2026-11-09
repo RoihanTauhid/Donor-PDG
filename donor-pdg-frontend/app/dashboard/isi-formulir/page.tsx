@@ -14,7 +14,7 @@ export default function IsiFormulirPage() {
   const [phone, setPhone] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [gender, setGender] = useState("Laki-laki");
-  const [bloodType, setBloodType] = useState("A");
+  const [bloodType, setBloodType] = useState("A+");
   const [loading, setLoading] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
 
@@ -38,7 +38,13 @@ export default function IsiFormulirPage() {
         if (user) {
           if (user.name) setName(user.name);
           if (user.phone) setPhone(user.phone);
-          if (user.blood_type) setBloodType(user.blood_type);
+          if (user.blood_type) {
+            let bt = user.blood_type.toUpperCase().trim();
+            if (!bt.endsWith("+") && !bt.endsWith("-")) {
+              bt = bt + (user.rhesus || "+");
+            }
+            setBloodType(bt);
+          }
           if (user.gender) setGender(user.gender);
           if (user.address) setAddress(user.address);
           if (user.birth_date) setBirthDate(user.birth_date);
@@ -56,11 +62,13 @@ export default function IsiFormulirPage() {
     setLoading(true);
 
     try {
+      const rhesus = bloodType.includes("-") ? "-" : "+";
       // Simpan data profil terbaru
       await authService.updateProfile({
         name,
         phone,
         blood_type: bloodType,
+        rhesus,
       });
 
       // Tandai langkah formulir telah selesai
@@ -69,6 +77,7 @@ export default function IsiFormulirPage() {
         sessionStorage.setItem("donor_name", name);
         sessionStorage.setItem("donor_phone", phone);
         sessionStorage.setItem("donor_blood_type", bloodType);
+        sessionStorage.setItem("donor_rhesus", rhesus);
         sessionStorage.setItem("donor_address", address);
       }
 
@@ -214,28 +223,43 @@ export default function IsiFormulirPage() {
         </div>
 
         <div>
-          <label className="block text-xs sm:text-sm font-semibold text-grey-dark mb-2.5">
-            Golongan Darah Anda <span className="text-primary">*</span>
-          </label>
-          <div className="flex items-center gap-4 flex-wrap">
-            {["A", "B", "AB", "O"].map((type) => (
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-xs sm:text-sm font-semibold text-grey-dark">
+              Golongan Darah & Rhesus Anda <span className="text-primary">*</span>
+            </label>
+            <span className="text-[11px] text-grey-medium">Pilih sesuai kartu golongan darah / KTP</span>
+          </div>
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+            {[
+              { type: "A+", desc: "Umum" },
+              { type: "A-", desc: "Rh-" },
+              { type: "B+", desc: "Umum" },
+              { type: "B-", desc: "Rh-" },
+              { type: "AB+", desc: "Umum" },
+              { type: "AB-", desc: "Rh-" },
+              { type: "O+", desc: "Umum" },
+              { type: "O-", desc: "Rh-" },
+            ].map((item) => (
               <label
-                key={type}
-                className={`flex items-center justify-center w-16 py-2 rounded-lg border-2 cursor-pointer font-bold text-sm transition-all ${
-                  bloodType === type
-                    ? "border-primary bg-red-50 text-primary shadow-xs"
-                    : "border-gray-200 text-grey-dark hover:border-gray-300"
+                key={item.type}
+                className={`flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border-2 cursor-pointer transition-all text-center ${
+                  bloodType === item.type
+                    ? "border-primary bg-red-50 text-primary shadow-xs ring-2 ring-primary/20"
+                    : "border-gray-200 text-grey-dark hover:border-gray-300 bg-white"
                 }`}
               >
                 <input
                   type="radio"
                   name="bloodType"
-                  value={type}
-                  checked={bloodType === type}
+                  value={item.type}
+                  checked={bloodType === item.type}
                   onChange={(e) => setBloodType(e.target.value)}
                   className="sr-only"
                 />
-                <span>{type}</span>
+                <span className="font-extrabold text-base leading-tight">{item.type}</span>
+                <span className={`text-[9px] mt-0.5 font-medium ${item.desc === "Rh-" ? "text-amber-700 font-bold" : "text-grey-medium"}`}>
+                  {item.desc}
+                </span>
               </label>
             ))}
           </div>

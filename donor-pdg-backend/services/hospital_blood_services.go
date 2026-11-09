@@ -115,17 +115,54 @@ func (s *hospitalBloodService) UpdateHospital(id uint, input *models.HospitalBlo
 	}
 
 	// Untuk stok darah, update hanya jika nilainya lebih besar atau sama dengan 0 (dan disertakan)
+	if input.StockAPos >= 0 {
+		hospital.StockAPos = input.StockAPos
+	}
+	if input.StockANeg >= 0 {
+		hospital.StockANeg = input.StockANeg
+	}
+	if input.StockBPos >= 0 {
+		hospital.StockBPos = input.StockBPos
+	}
+	if input.StockBNeg >= 0 {
+		hospital.StockBNeg = input.StockBNeg
+	}
+	if input.StockABPos >= 0 {
+		hospital.StockABPos = input.StockABPos
+	}
+	if input.StockABNeg >= 0 {
+		hospital.StockABNeg = input.StockABNeg
+	}
+	if input.StockOPos >= 0 {
+		hospital.StockOPos = input.StockOPos
+	}
+	if input.StockONeg >= 0 {
+		hospital.StockONeg = input.StockONeg
+	}
+
+	// Sinkronisasi total stok A, B, AB, O
 	if input.StockA >= 0 {
 		hospital.StockA = input.StockA
+	} else if input.StockAPos >= 0 || input.StockANeg >= 0 {
+		hospital.StockA = hospital.StockAPos + hospital.StockANeg
 	}
+
 	if input.StockB >= 0 {
 		hospital.StockB = input.StockB
+	} else if input.StockBPos >= 0 || input.StockBNeg >= 0 {
+		hospital.StockB = hospital.StockBPos + hospital.StockBNeg
 	}
+
 	if input.StockAB >= 0 {
 		hospital.StockAB = input.StockAB
+	} else if input.StockABPos >= 0 || input.StockABNeg >= 0 {
+		hospital.StockAB = hospital.StockABPos + hospital.StockABNeg
 	}
+
 	if input.StockO >= 0 {
 		hospital.StockO = input.StockO
+	} else if input.StockOPos >= 0 || input.StockONeg >= 0 {
+		hospital.StockO = hospital.StockOPos + hospital.StockONeg
 	}
 
 	// Jika user mengupload gambar baru, update path imagenya. Jika tidak, pakai yang lama.

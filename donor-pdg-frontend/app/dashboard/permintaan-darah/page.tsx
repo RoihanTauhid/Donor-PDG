@@ -88,7 +88,10 @@ export default function PermintaanDarahPage() {
       item.golonganDarah.toLowerCase().includes(search.toLowerCase()) ||
       (item.rumahSakit && item.rumahSakit.toLowerCase().includes(search.toLowerCase()));
 
-    const matchBlood = selectedBloodType === "all" || item.golonganDarah === selectedBloodType;
+    const matchBlood =
+      selectedBloodType === "all" ||
+      item.golonganDarah === selectedBloodType ||
+      (selectedBloodType.length <= 2 && item.golonganDarah.startsWith(selectedBloodType));
     return matchSearch && matchBlood;
   });
 
@@ -186,20 +189,20 @@ export default function PermintaanDarahPage() {
           />
         </div>
 
-        {/* Blood Type Filter Tabs */}
+        {/* Blood Type Filter Tabs (8 Subtypes) */}
         <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-          <span className="text-xs text-grey-medium mr-1 hidden lg:inline">Golongan:</span>
-          {["all", "A", "B", "AB", "O"].map((type) => (
+          <span className="text-xs text-grey-medium mr-1 hidden lg:inline">Filter:</span>
+          {["all", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((type) => (
             <button
               key={type}
               onClick={() => setSelectedBloodType(type)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                 selectedBloodType === type
                   ? "bg-primary text-white shadow-xs"
                   : "bg-white text-grey-dark border border-grey-medium/30 hover:border-primary"
               }`}
             >
-              {type === "all" ? "Semua" : `Gol. ${type}`}
+              {type === "all" ? "Semua Golongan" : type}
             </button>
           ))}
         </div>

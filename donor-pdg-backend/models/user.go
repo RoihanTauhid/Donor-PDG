@@ -11,7 +11,8 @@ type User struct {
 	Email        string     `gorm:"type:varchar(100);uniqueIndex;not null" json:"email" binding:"required,email"`
 	Password     string     `gorm:"type:varchar(255);not null" json:"password,omitempty" binding:"required,min=6"`
 	Role         string     `gorm:"type:varchar(20);default:'user'" json:"role"`
-	BloodType    string     `gorm:"type:varchar(3)" json:"blood_type" binding:"omitempty,oneof=A B AB O"`
+	BloodType    string     `gorm:"type:varchar(10)" json:"blood_type"`
+	Rhesus       string     `gorm:"type:varchar(5);default:'+'" json:"rhesus"`
 	LastDonation *time.Time `json:"last_donation"`
 	CreatedAt    time.Time  `json:"created_at"`
 	UpdatedAt    time.Time  `json:"updated_at"`

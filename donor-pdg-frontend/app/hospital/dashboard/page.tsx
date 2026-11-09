@@ -12,15 +12,19 @@ export default function HospitalDashboardPage() {
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
 
-  // Form states for stock
-  const [stockA, setStockA] = useState(0);
-  const [stockB, setStockB] = useState(0);
-  const [stockAB, setStockAB] = useState(0);
-  const [stockO, setStockO] = useState(0);
+  // Form states for stock (8 Subtypes: Rh+ & Rh-)
+  const [stockAPos, setStockAPos] = useState(0);
+  const [stockANeg, setStockANeg] = useState(0);
+  const [stockBPos, setStockBPos] = useState(0);
+  const [stockBNeg, setStockBNeg] = useState(0);
+  const [stockABPos, setStockABPos] = useState(0);
+  const [stockABNeg, setStockABNeg] = useState(0);
+  const [stockOPos, setStockOPos] = useState(0);
+  const [stockONeg, setStockONeg] = useState(0);
 
   // Emergency Announcement Modal States
   const [isEmergencyModalOpen, setIsEmergencyModalOpen] = useState(false);
-  const [emergencyBloodType, setEmergencyBloodType] = useState("O");
+  const [emergencyBloodType, setEmergencyBloodType] = useState("O+");
   const [emergencyQuantity, setEmergencyQuantity] = useState(3);
   const [emergencyNote, setEmergencyNote] = useState("");
   const [emergencyContact, setEmergencyContact] = useState("");
@@ -37,10 +41,14 @@ export default function HospitalDashboardPage() {
       setHospital(hospData);
       setDonations(donData);
 
-      setStockA(hospData.stock_a || 0);
-      setStockB(hospData.stock_b || 0);
-      setStockAB(hospData.stock_ab || 0);
-      setStockO(hospData.stock_o || 0);
+      setStockAPos(hospData.stock_a_pos ?? hospData.stock_a ?? 0);
+      setStockANeg(hospData.stock_a_neg ?? 0);
+      setStockBPos(hospData.stock_b_pos ?? hospData.stock_b ?? 0);
+      setStockBNeg(hospData.stock_b_neg ?? 0);
+      setStockABPos(hospData.stock_ab_pos ?? hospData.stock_ab ?? 0);
+      setStockABNeg(hospData.stock_ab_neg ?? 0);
+      setStockOPos(hospData.stock_o_pos ?? hospData.stock_o ?? 0);
+      setStockONeg(hospData.stock_o_neg ?? 0);
     } catch (err: any) {
       setErrorMsg(err.message || "Gagal memuat data dashboard rumah sakit");
     } finally {
@@ -60,13 +68,17 @@ export default function HospitalDashboardPage() {
 
     try {
       await hospitalService.updateMyHospital({
-        stock_a: Number(stockA),
-        stock_b: Number(stockB),
-        stock_ab: Number(stockAB),
-        stock_o: Number(stockO),
+        stock_a_pos: Number(stockAPos),
+        stock_a_neg: Number(stockANeg),
+        stock_b_pos: Number(stockBPos),
+        stock_b_neg: Number(stockBNeg),
+        stock_ab_pos: Number(stockABPos),
+        stock_ab_neg: Number(stockABNeg),
+        stock_o_pos: Number(stockOPos),
+        stock_o_neg: Number(stockONeg),
       });
 
-      setSuccessMsg("Stok kantong darah fisik berhasil diperbarui!");
+      setSuccessMsg("Stok kantong darah fisik (8 Subtipe Rhesus) berhasil diperbarui!");
       setTimeout(() => setSuccessMsg(""), 4000);
     } catch (err: any) {
       setErrorMsg(err.message || "Gagal menyimpan perubahan stok");
@@ -85,7 +97,16 @@ export default function HospitalDashboardPage() {
     setTimeout(() => setSuccessMsg(""), 6000);
   };
 
-  const totalStock = Number(stockA) + Number(stockB) + Number(stockAB) + Number(stockO);
+  const totalStock =
+    Number(stockAPos) +
+    Number(stockANeg) +
+    Number(stockBPos) +
+    Number(stockBNeg) +
+    Number(stockABPos) +
+    Number(stockABNeg) +
+    Number(stockOPos) +
+    Number(stockONeg);
+
   const pendingCount = donations.filter((d) => d.status === "pending").length;
   const approvedCount = donations.filter((d) => d.status === "approved").length;
 
@@ -201,13 +222,13 @@ export default function HospitalDashboardPage() {
         </div>
       </div>
 
-      {/* Rincian Jumlah Stok Darah A, B, AB, O (dan Rhesus) */}
+      {/* Rincian Jumlah Stok Darah 8 Subtipe (A+, A-, B+, B-, AB+, AB-, O+, O-) */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <div>
-            <h3 className="text-lg font-bold text-grey-dark">Rincian Stok Kantong Darah Fisik</h3>
+            <h3 className="text-lg font-bold text-grey-dark">Rincian Stok Kantong Darah Fisik (8 Subtipe Rhesus)</h3>
             <p className="text-xs text-grey-medium">
-              Ketersediaan kantong darah siap pakai di Unit Transfusi Darah (UTD) {hospital?.name || "Rumah Sakit"}.
+              Ketersediaan kantong darah siap pakai di Unit Transfusi Darah (UTD) {hospital?.name || "Rumah Sakit"} berdasarkan sistem Rhesus (+/-).
             </p>
           </div>
           <span className="text-xs font-semibold text-grey-medium hidden sm:inline">
@@ -215,104 +236,92 @@ export default function HospitalDashboardPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {/* Golongan A */}
-          <div className="bg-white rounded-2xl border border-grey-medium/20 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
-                <h4 className="text-3xl font-black text-red-600">A</h4>
-              </div>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                stockA < 5 ? "bg-red-100 text-red-700" : stockA < 10 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
-              }`}>
-                {stockA < 5 ? "Kritis" : stockA < 10 ? "Menipis" : "Aman"}
-              </span>
-            </div>
-            <div className="my-3">
-              <p className="text-2xl font-black text-grey-dark">{stockA} <span className="text-xs font-normal text-grey-medium">Kantong</span></p>
-            </div>
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
-              <span>A+ (Rh+) : <strong>{stockA}</strong></span>
-              <span className="text-gray-400">A- (Rh-) : <strong>0</strong></span>
-            </div>
-          </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-4">
+          {[
+            { type: "A+", base: "A", rhesus: "+", count: stockAPos, color: "text-red-600", bg: "bg-red-50", isRare: false },
+            { type: "A-", base: "A", rhesus: "-", count: stockANeg, color: "text-red-700", bg: "bg-red-50/60", isRare: true },
+            { type: "B+", base: "B", rhesus: "+", count: stockBPos, color: "text-blue-600", bg: "bg-blue-50", isRare: false },
+            { type: "B-", base: "B", rhesus: "-", count: stockBNeg, color: "text-blue-700", bg: "bg-blue-50/60", isRare: true },
+            { type: "AB+", base: "AB", rhesus: "+", count: stockABPos, color: "text-purple-600", bg: "bg-purple-50", isRare: false },
+            { type: "AB-", base: "AB", rhesus: "-", count: stockABNeg, color: "text-purple-700", bg: "bg-purple-50/60", isRare: true },
+            { type: "O+", base: "O", rhesus: "+", count: stockOPos, color: "text-amber-600", bg: "bg-amber-50", isRare: false },
+            { type: "O-", base: "O", rhesus: "-", count: stockONeg, color: "text-amber-700", bg: "bg-amber-50/60", isRare: true },
+          ].map((item) => {
+            const isKosong = item.count === 0;
+            const isKritis = item.count > 0 && item.count < 5;
+            const isMenipis = item.count >= 5 && item.count < 10;
 
-          {/* Golongan B */}
-          <div className="bg-white rounded-2xl border border-grey-medium/20 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
-                <h4 className="text-3xl font-black text-blue-600">B</h4>
-              </div>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                stockB < 5 ? "bg-red-100 text-red-700" : stockB < 10 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
-              }`}>
-                {stockB < 5 ? "Kritis" : stockB < 10 ? "Menipis" : "Aman"}
-              </span>
-            </div>
-            <div className="my-3">
-              <p className="text-2xl font-black text-grey-dark">{stockB} <span className="text-xs font-normal text-grey-medium">Kantong</span></p>
-            </div>
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
-              <span>B+ (Rh+) : <strong>{stockB}</strong></span>
-              <span className="text-gray-400">B- (Rh-) : <strong>0</strong></span>
-            </div>
-          </div>
+            return (
+              <div
+                key={item.type}
+                className="bg-white rounded-2xl border border-grey-medium/20 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden"
+              >
+                {item.isRare && (
+                  <span className="absolute top-2 right-2 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                    Rh- Langka
+                  </span>
+                )}
+                <div className="flex items-start justify-between">
+                  <div>
+                    <span className="text-[11px] font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
+                    <h4 className={`text-3xl font-black ${item.color}`}>{item.type}</h4>
+                    <span className="text-[10px] text-grey-medium font-medium">
+                      {item.rhesus === "+" ? "Rhesus Positif" : "Rhesus Negatif"}
+                    </span>
+                  </div>
+                  {!item.isRare && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        isKosong
+                          ? "bg-red-100 text-red-700"
+                          : isKritis
+                          ? "bg-red-100 text-red-700"
+                          : isMenipis
+                          ? "bg-amber-100 text-amber-700"
+                          : "bg-green-100 text-green-700"
+                      }`}
+                    >
+                      {isKosong ? "Kosong" : isKritis ? "Kritis" : isMenipis ? "Menipis" : "Aman"}
+                    </span>
+                  )}
+                </div>
 
-          {/* Golongan AB */}
-          <div className="bg-white rounded-2xl border border-grey-medium/20 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
-                <h4 className="text-3xl font-black text-purple-600">AB</h4>
-              </div>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                stockAB < 5 ? "bg-red-100 text-red-700" : stockAB < 10 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
-              }`}>
-                {stockAB < 5 ? "Kritis" : stockAB < 10 ? "Menipis" : "Aman"}
-              </span>
-            </div>
-            <div className="my-3">
-              <p className="text-2xl font-black text-grey-dark">{stockAB} <span className="text-xs font-normal text-grey-medium">Kantong</span></p>
-            </div>
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
-              <span>AB+ (Rh+) : <strong>{stockAB}</strong></span>
-              <span className="text-gray-400">AB- (Rh-) : <strong>0</strong></span>
-            </div>
-          </div>
+                <div className="my-3">
+                  <p className="text-2xl font-black text-grey-dark">
+                    {item.count}{" "}
+                    <span className="text-xs font-normal text-grey-medium">Kantong</span>
+                  </p>
+                </div>
 
-          {/* Golongan O */}
-          <div className="bg-white rounded-2xl border border-grey-medium/20 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
-                <h4 className="text-3xl font-black text-amber-600">O</h4>
+                <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px]">
+                  <span className="text-grey-medium">Status Fisik:</span>
+                  <span
+                    className={`font-bold ${
+                      isKosong
+                        ? "text-red-600"
+                        : isKritis
+                        ? "text-red-500"
+                        : isMenipis
+                        ? "text-amber-600"
+                        : "text-green-600"
+                    }`}
+                  >
+                    {isKosong ? "Perlu Donor Segera" : isKritis ? "Stok Kritis" : isMenipis ? "Perlu Ditambah" : "Tersedia Aman"}
+                  </span>
+                </div>
               </div>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                stockO < 5 ? "bg-red-100 text-red-700" : stockO < 10 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
-              }`}>
-                {stockO < 5 ? "Kritis" : stockO < 10 ? "Menipis" : "Aman"}
-              </span>
-            </div>
-            <div className="my-3">
-              <p className="text-2xl font-black text-grey-dark">{stockO} <span className="text-xs font-normal text-grey-medium">Kantong</span></p>
-            </div>
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
-              <span>O+ (Rh+) : <strong>{stockO}</strong></span>
-              <span className="text-gray-400">O- (Rh-) : <strong>0</strong></span>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Blood Stock Update Form */}
+      {/* Blood Stock Update Form (8 Subtypes) */}
       <div className="bg-white rounded-2xl border border-grey-medium/20 p-6 md:p-8 shadow-xs">
         <div className="flex items-center justify-between pb-4 border-b border-grey-medium/10 mb-6">
           <div>
-            <h3 className="text-lg font-bold text-grey-dark">Kelola & Update Stok Kantong Darah</h3>
+            <h3 className="text-lg font-bold text-grey-dark">Kelola & Update Stok Kantong Darah (8 Subtipe)</h3>
             <p className="text-xs text-grey-medium mt-0.5">
-              Perbarui jumlah fisik kantong darah secara berkala setelah proses transfusi atau penerimaan donor.
+              Perbarui jumlah fisik kantong darah secara akurat untuk setiap tipe ABO dan Rhesus (+/-).
             </p>
           </div>
           <span className="text-xs font-bold text-primary bg-red-50 px-2.5 py-1 rounded-lg">
@@ -321,128 +330,284 @@ export default function HospitalDashboardPage() {
         </div>
 
         <form onSubmit={handleSaveStock} className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* Golongan Darah A */}
-            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
-              <div className="flex items-center justify-between mb-2">
+            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50 space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-gray-200/60">
                 <span className="text-sm font-extrabold text-grey-dark">Golongan A</span>
                 <span className="w-7 h-7 rounded-full bg-red-100 text-red-700 text-xs font-bold flex items-center justify-center">A</span>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStockA(Math.max(0, stockA - 1))}
-                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
-                >
-                  -
-                </button>
-                <input
-                  type="number"
-                  min="0"
-                  value={stockA}
-                  onChange={(e) => setStockA(Math.max(0, parseInt(e.target.value) || 0))}
-                  className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setStockA(stockA + 1)}
-                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
-                >
-                  +
-                </button>
+              
+              {/* A+ */}
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-bold text-grey-dark">A+ (Rh Positif)</span>
+                  <span className="text-[10px] text-gray-500 font-medium">Umum</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStockAPos(Math.max(0, stockAPos - 1))}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min="0"
+                    value={stockAPos}
+                    onChange={(e) => setStockAPos(Math.max(0, parseInt(e.target.value) || 0))}
+                    className="w-full text-center font-bold text-base bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setStockAPos(stockAPos + 1)}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* A- */}
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-bold text-red-700">A- (Rh Negatif)</span>
+                  <span className="text-[10px] text-amber-700 font-bold bg-amber-100 px-1.5 py-0.2 rounded">Langka</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStockANeg(Math.max(0, stockANeg - 1))}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min="0"
+                    value={stockANeg}
+                    onChange={(e) => setStockANeg(Math.max(0, parseInt(e.target.value) || 0))}
+                    className="w-full text-center font-bold text-base bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setStockANeg(stockANeg + 1)}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Golongan Darah B */}
-            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
-              <div className="flex items-center justify-between mb-2">
+            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50 space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-gray-200/60">
                 <span className="text-sm font-extrabold text-grey-dark">Golongan B</span>
                 <span className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">B</span>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStockB(Math.max(0, stockB - 1))}
-                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
-                >
-                  -
-                </button>
-                <input
-                  type="number"
-                  min="0"
-                  value={stockB}
-                  onChange={(e) => setStockB(Math.max(0, parseInt(e.target.value) || 0))}
-                  className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setStockB(stockB + 1)}
-                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
-                >
-                  +
-                </button>
+              
+              {/* B+ */}
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-bold text-grey-dark">B+ (Rh Positif)</span>
+                  <span className="text-[10px] text-gray-500 font-medium">Umum</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStockBPos(Math.max(0, stockBPos - 1))}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min="0"
+                    value={stockBPos}
+                    onChange={(e) => setStockBPos(Math.max(0, parseInt(e.target.value) || 0))}
+                    className="w-full text-center font-bold text-base bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setStockBPos(stockBPos + 1)}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* B- */}
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-bold text-blue-700">B- (Rh Negatif)</span>
+                  <span className="text-[10px] text-amber-700 font-bold bg-amber-100 px-1.5 py-0.2 rounded">Langka</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStockBNeg(Math.max(0, stockBNeg - 1))}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min="0"
+                    value={stockBNeg}
+                    onChange={(e) => setStockBNeg(Math.max(0, parseInt(e.target.value) || 0))}
+                    className="w-full text-center font-bold text-base bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setStockBNeg(stockBNeg + 1)}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Golongan Darah AB */}
-            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
-              <div className="flex items-center justify-between mb-2">
+            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50 space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-gray-200/60">
                 <span className="text-sm font-extrabold text-grey-dark">Golongan AB</span>
                 <span className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">AB</span>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStockAB(Math.max(0, stockAB - 1))}
-                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
-                >
-                  -
-                </button>
-                <input
-                  type="number"
-                  min="0"
-                  value={stockAB}
-                  onChange={(e) => setStockAB(Math.max(0, parseInt(e.target.value) || 0))}
-                  className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setStockAB(stockAB + 1)}
-                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
-                >
-                  +
-                </button>
+              
+              {/* AB+ */}
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-bold text-grey-dark">AB+ (Rh Positif)</span>
+                  <span className="text-[10px] text-gray-500 font-medium">Umum</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStockABPos(Math.max(0, stockABPos - 1))}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min="0"
+                    value={stockABPos}
+                    onChange={(e) => setStockABPos(Math.max(0, parseInt(e.target.value) || 0))}
+                    className="w-full text-center font-bold text-base bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setStockABPos(stockABPos + 1)}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* AB- */}
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-bold text-purple-700">AB- (Rh Negatif)</span>
+                  <span className="text-[10px] text-amber-700 font-bold bg-amber-100 px-1.5 py-0.2 rounded">Langka</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStockABNeg(Math.max(0, stockABNeg - 1))}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min="0"
+                    value={stockABNeg}
+                    onChange={(e) => setStockABNeg(Math.max(0, parseInt(e.target.value) || 0))}
+                    className="w-full text-center font-bold text-base bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setStockABNeg(stockABNeg + 1)}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
 
             {/* Golongan Darah O */}
-            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50">
-              <div className="flex items-center justify-between mb-2">
+            <div className="p-4 rounded-xl border border-grey-medium/20 bg-gray-50/50 space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-gray-200/60">
                 <span className="text-sm font-extrabold text-grey-dark">Golongan O</span>
                 <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-700 text-xs font-bold flex items-center justify-center">O</span>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStockO(Math.max(0, stockO - 1))}
-                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
-                >
-                  -
-                </button>
-                <input
-                  type="number"
-                  min="0"
-                  value={stockO}
-                  onChange={(e) => setStockO(Math.max(0, parseInt(e.target.value) || 0))}
-                  className="w-full text-center font-bold text-lg bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setStockO(stockO + 1)}
-                  className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
-                >
-                  +
-                </button>
+              
+              {/* O+ */}
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-bold text-grey-dark">O+ (Rh Positif)</span>
+                  <span className="text-[10px] text-gray-500 font-medium">Umum</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStockOPos(Math.max(0, stockOPos - 1))}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min="0"
+                    value={stockOPos}
+                    onChange={(e) => setStockOPos(Math.max(0, parseInt(e.target.value) || 0))}
+                    className="w-full text-center font-bold text-base bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setStockOPos(stockOPos + 1)}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              {/* O- */}
+              <div>
+                <div className="flex items-center justify-between text-xs mb-1.5">
+                  <span className="font-bold text-amber-700">O- (Rh Negatif)</span>
+                  <span className="text-[10px] text-amber-700 font-bold bg-amber-100 px-1.5 py-0.2 rounded">Langka</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setStockONeg(Math.max(0, stockONeg - 1))}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    -
+                  </button>
+                  <input
+                    type="number"
+                    min="0"
+                    value={stockONeg}
+                    onChange={(e) => setStockONeg(Math.max(0, parseInt(e.target.value) || 0))}
+                    className="w-full text-center font-bold text-base bg-white border border-gray-300 rounded-lg py-1 text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setStockONeg(stockONeg + 1)}
+                    className="w-8 h-8 rounded-lg bg-white border border-gray-200 text-gray-700 font-bold hover:bg-gray-100 flex items-center justify-center cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -453,7 +618,7 @@ export default function HospitalDashboardPage() {
               disabled={savingStock}
               className="bg-primary text-white font-bold px-8 py-3 rounded-xl hover:bg-primary/90 transition-all shadow-sm text-sm flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
-              {savingStock ? "Menyimpan Stok..." : "Simpan Perubahan Stok Fisik"}
+              {savingStock ? "Menyimpan Stok..." : "Simpan Perubahan Stok Fisik (8 Subtipe)"}
             </button>
           </div>
         </form>
@@ -569,10 +734,10 @@ export default function HospitalDashboardPage() {
 
               <div>
                 <label className="block text-xs font-bold text-grey-dark mb-1.5">
-                  Pilih Golongan Darah yang Menipis <span className="text-primary">*</span>
+                  Pilih Golongan Darah & Rhesus yang Menipis <span className="text-primary">*</span>
                 </label>
-                <div className="grid grid-cols-4 gap-2">
-                  {["A", "B", "AB", "O"].map((b) => (
+                <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+                  {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((b) => (
                     <button
                       key={b}
                       type="button"

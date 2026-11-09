@@ -7,6 +7,7 @@ export interface UserProfile {
   phone: string;
   role: string;
   blood_type?: string;
+  rhesus?: string;
   gender?: string;
   address?: string;
   birth_date?: string;

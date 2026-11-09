@@ -169,36 +169,79 @@ func (c *HospitalBloodController) UpdateHospital(ctx *gin.Context) {
 	}
 
 	// Untuk stok darah, cek apakah key-nya ada di form-data agar angka 0 tetap bisa dikirim jika memang disengaja
+	input.StockA = -1
+	input.StockB = -1
+	input.StockAB = -1
+	input.StockO = -1
+	input.StockAPos = -1
+	input.StockANeg = -1
+	input.StockBPos = -1
+	input.StockBNeg = -1
+	input.StockABPos = -1
+	input.StockABNeg = -1
+	input.StockOPos = -1
+	input.StockONeg = -1
+
 	if stockAStr := ctx.PostForm("stock_a"); stockAStr != "" {
 		if stockA, err := strconv.Atoi(stockAStr); err == nil {
 			input.StockA = stockA
 		}
-	} else {
-		input.StockA = -1 // Penanda bahwa stok ini tidak diubah
 	}
-
 	if stockBStr := ctx.PostForm("stock_b"); stockBStr != "" {
 		if stockB, err := strconv.Atoi(stockBStr); err == nil {
 			input.StockB = stockB
 		}
-	} else {
-		input.StockB = -1
 	}
-
 	if stockABStr := ctx.PostForm("stock_ab"); stockABStr != "" {
 		if stockAB, err := strconv.Atoi(stockABStr); err == nil {
 			input.StockAB = stockAB
 		}
-	} else {
-		input.StockAB = -1
 	}
-
 	if stockOStr := ctx.PostForm("stock_o"); stockOStr != "" {
 		if stockO, err := strconv.Atoi(stockOStr); err == nil {
 			input.StockO = stockO
 		}
-	} else {
-		input.StockO = -1
+	}
+
+	if val := ctx.PostForm("stock_a_pos"); val != "" {
+		if s, err := strconv.Atoi(val); err == nil {
+			input.StockAPos = s
+		}
+	}
+	if val := ctx.PostForm("stock_a_neg"); val != "" {
+		if s, err := strconv.Atoi(val); err == nil {
+			input.StockANeg = s
+		}
+	}
+	if val := ctx.PostForm("stock_b_pos"); val != "" {
+		if s, err := strconv.Atoi(val); err == nil {
+			input.StockBPos = s
+		}
+	}
+	if val := ctx.PostForm("stock_b_neg"); val != "" {
+		if s, err := strconv.Atoi(val); err == nil {
+			input.StockBNeg = s
+		}
+	}
+	if val := ctx.PostForm("stock_ab_pos"); val != "" {
+		if s, err := strconv.Atoi(val); err == nil {
+			input.StockABPos = s
+		}
+	}
+	if val := ctx.PostForm("stock_ab_neg"); val != "" {
+		if s, err := strconv.Atoi(val); err == nil {
+			input.StockABNeg = s
+		}
+	}
+	if val := ctx.PostForm("stock_o_pos"); val != "" {
+		if s, err := strconv.Atoi(val); err == nil {
+			input.StockOPos = s
+		}
+	}
+	if val := ctx.PostForm("stock_o_neg"); val != "" {
+		if s, err := strconv.Atoi(val); err == nil {
+			input.StockONeg = s
+		}
 	}
 
 	// Tangkap file gambar jika ada
@@ -284,6 +327,14 @@ func (c *HospitalBloodController) UpdateMyHospital(ctx *gin.Context) {
 	input.StockB = -1
 	input.StockAB = -1
 	input.StockO = -1
+	input.StockAPos = -1
+	input.StockANeg = -1
+	input.StockBPos = -1
+	input.StockBNeg = -1
+	input.StockABPos = -1
+	input.StockABNeg = -1
+	input.StockOPos = -1
+	input.StockONeg = -1
 
 	if strings.Contains(ctx.ContentType(), "application/json") {
 		var jsonReq struct {
@@ -297,6 +348,14 @@ func (c *HospitalBloodController) UpdateMyHospital(ctx *gin.Context) {
 			StockB           *int   `json:"stock_b"`
 			StockAB          *int   `json:"stock_ab"`
 			StockO           *int   `json:"stock_o"`
+			StockAPos        *int   `json:"stock_a_pos"`
+			StockANeg        *int   `json:"stock_a_neg"`
+			StockBPos        *int   `json:"stock_b_pos"`
+			StockBNeg        *int   `json:"stock_b_neg"`
+			StockABPos       *int   `json:"stock_ab_pos"`
+			StockABNeg       *int   `json:"stock_ab_neg"`
+			StockOPos        *int   `json:"stock_o_pos"`
+			StockONeg        *int   `json:"stock_o_neg"`
 		}
 
 		if err := ctx.ShouldBindJSON(&jsonReq); err != nil {
@@ -322,6 +381,31 @@ func (c *HospitalBloodController) UpdateMyHospital(ctx *gin.Context) {
 		}
 		if jsonReq.StockO != nil {
 			input.StockO = *jsonReq.StockO
+		}
+
+		if jsonReq.StockAPos != nil {
+			input.StockAPos = *jsonReq.StockAPos
+		}
+		if jsonReq.StockANeg != nil {
+			input.StockANeg = *jsonReq.StockANeg
+		}
+		if jsonReq.StockBPos != nil {
+			input.StockBPos = *jsonReq.StockBPos
+		}
+		if jsonReq.StockBNeg != nil {
+			input.StockBNeg = *jsonReq.StockBNeg
+		}
+		if jsonReq.StockABPos != nil {
+			input.StockABPos = *jsonReq.StockABPos
+		}
+		if jsonReq.StockABNeg != nil {
+			input.StockABNeg = *jsonReq.StockABNeg
+		}
+		if jsonReq.StockOPos != nil {
+			input.StockOPos = *jsonReq.StockOPos
+		}
+		if jsonReq.StockONeg != nil {
+			input.StockONeg = *jsonReq.StockONeg
 		}
 	} else {
 		// Multipart Form-Data
@@ -370,6 +454,47 @@ func (c *HospitalBloodController) UpdateMyHospital(ctx *gin.Context) {
 			}
 		} else {
 			input.StockO = -1
+		}
+
+		if val := ctx.PostForm("stock_a_pos"); val != "" {
+			if s, err := strconv.Atoi(val); err == nil {
+				input.StockAPos = s
+			}
+		}
+		if val := ctx.PostForm("stock_a_neg"); val != "" {
+			if s, err := strconv.Atoi(val); err == nil {
+				input.StockANeg = s
+			}
+		}
+		if val := ctx.PostForm("stock_b_pos"); val != "" {
+			if s, err := strconv.Atoi(val); err == nil {
+				input.StockBPos = s
+			}
+		}
+		if val := ctx.PostForm("stock_b_neg"); val != "" {
+			if s, err := strconv.Atoi(val); err == nil {
+				input.StockBNeg = s
+			}
+		}
+		if val := ctx.PostForm("stock_ab_pos"); val != "" {
+			if s, err := strconv.Atoi(val); err == nil {
+				input.StockABPos = s
+			}
+		}
+		if val := ctx.PostForm("stock_ab_neg"); val != "" {
+			if s, err := strconv.Atoi(val); err == nil {
+				input.StockABNeg = s
+			}
+		}
+		if val := ctx.PostForm("stock_o_pos"); val != "" {
+			if s, err := strconv.Atoi(val); err == nil {
+				input.StockOPos = s
+			}
+		}
+		if val := ctx.PostForm("stock_o_neg"); val != "" {
+			if s, err := strconv.Atoi(val); err == nil {
+				input.StockONeg = s
+			}
 		}
 
 		file, errFile := ctx.FormFile("image")

@@ -98,10 +98,14 @@ export default function StokDarahPage() {
         <div className="grid grid-cols-1 md:hidden gap-6">
           {filteredHospitals.map((item) => {
             const stocks = [
-              { type: "A", qty: item.stock_a },
-              { type: "B", qty: item.stock_b },
-              { type: "AB", qty: item.stock_ab },
-              { type: "O", qty: item.stock_o },
+              { type: "A+", qty: item.stock_a_pos ?? item.stock_a ?? 0, isRare: false },
+              { type: "A-", qty: item.stock_a_neg ?? 0, isRare: true },
+              { type: "B+", qty: item.stock_b_pos ?? item.stock_b ?? 0, isRare: false },
+              { type: "B-", qty: item.stock_b_neg ?? 0, isRare: true },
+              { type: "AB+", qty: item.stock_ab_pos ?? item.stock_ab ?? 0, isRare: false },
+              { type: "AB-", qty: item.stock_ab_neg ?? 0, isRare: true },
+              { type: "O+", qty: item.stock_o_pos ?? item.stock_o ?? 0, isRare: false },
+              { type: "O-", qty: item.stock_o_neg ?? 0, isRare: true },
             ];
 
             return (
@@ -139,8 +143,21 @@ export default function StokDarahPage() {
                         <tbody>
                           {stocks.map((stock) => (
                             <tr key={stock.type} className="border-t border-grey-medium/10 text-grey-dark font-medium text-sm">
-                              <td className="py-2.5 px-4 text-left font-bold text-primary">{stock.type}</td>
-                              <td className="py-2.5 px-4 text-right pr-6">{stock.qty} Kantong</td>
+                              <td className="py-2.5 px-4 text-left font-bold text-primary flex items-center gap-2">
+                                <span>{stock.type}</span>
+                                {stock.isRare && (
+                                  <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">
+                                    Rh-
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-2.5 px-4 text-right pr-6 font-semibold">
+                                {stock.qty > 0 ? (
+                                  <span className="text-grey-dark">{stock.qty} Kantong</span>
+                                ) : (
+                                  <span className="text-red-500 font-bold text-xs">Kosong</span>
+                                )}
+                              </td>
                             </tr>
                           ))}
                         </tbody>
@@ -161,17 +178,21 @@ export default function StokDarahPage() {
             <thead>
               <tr className="bg-[#cc2b3e] text-white text-sm">
                 <th className="py-3.5 px-6 font-semibold text-left">Lokasi Rumah Sakit</th>
-                <th className="py-3.5 px-6 font-semibold">Golongan Darah</th>
+                <th className="py-3.5 px-6 font-semibold">Golongan Darah (8 Subtipe)</th>
                 <th className="py-3.5 px-6 font-semibold">Jumlah Tersedia</th>
               </tr>
             </thead>
             <tbody className="bg-white">
               {filteredHospitals.map((item) => {
                 const stocks = [
-                  { type: "A", qty: item.stock_a },
-                  { type: "B", qty: item.stock_b },
-                  { type: "AB", qty: item.stock_ab },
-                  { type: "O", qty: item.stock_o },
+                  { type: "A+", qty: item.stock_a_pos ?? item.stock_a ?? 0, isRare: false },
+                  { type: "A-", qty: item.stock_a_neg ?? 0, isRare: true },
+                  { type: "B+", qty: item.stock_b_pos ?? item.stock_b ?? 0, isRare: false },
+                  { type: "B-", qty: item.stock_b_neg ?? 0, isRare: true },
+                  { type: "AB+", qty: item.stock_ab_pos ?? item.stock_ab ?? 0, isRare: false },
+                  { type: "AB-", qty: item.stock_ab_neg ?? 0, isRare: true },
+                  { type: "O+", qty: item.stock_o_pos ?? item.stock_o ?? 0, isRare: false },
+                  { type: "O-", qty: item.stock_o_neg ?? 0, isRare: true },
                 ];
 
                 return (
@@ -196,16 +217,25 @@ export default function StokDarahPage() {
                       </div>
                     </td>
                     <td className="py-4 px-6 align-middle">
-                      <div className="flex flex-col gap-2 font-bold text-primary">
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-left font-bold text-primary max-w-xs mx-auto">
                         {stocks.map((s) => (
-                          <span key={s.type}>{s.type}</span>
+                          <div key={s.type} className="flex items-center gap-1.5">
+                            <span>{s.type}</span>
+                            {s.isRare && (
+                              <span className="text-[9px] font-bold bg-amber-100 text-amber-800 px-1 py-0.2 rounded">
+                                Rh-
+                              </span>
+                            )}
+                          </div>
                         ))}
                       </div>
                     </td>
                     <td className="py-4 px-6 align-middle">
-                      <div className="flex flex-col gap-2 font-medium text-grey-dark">
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-left font-medium text-grey-dark max-w-xs mx-auto">
                         {stocks.map((s) => (
-                          <span key={s.type}>{s.qty} Kantong</span>
+                          <span key={s.type} className={s.qty === 0 ? "text-red-500 font-bold" : ""}>
+                            {s.qty > 0 ? `${s.qty} Kantong` : "0 (Kosong)"}
+                          </span>
                         ))}
                       </div>
                     </td>

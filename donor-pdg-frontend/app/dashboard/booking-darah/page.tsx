@@ -15,7 +15,7 @@ export default function BookingDarahPage() {
   const [phone, setPhone] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [gender, setGender] = useState("Laki-laki");
-  const [bloodType, setBloodType] = useState("A");
+  const [bloodType, setBloodType] = useState("A+");
   const [pickupDate, setPickupDate] = useState("");
   const [medicalHistory, setMedicalHistory] = useState("");
 
@@ -29,7 +29,13 @@ export default function BookingDarahPage() {
           setUserProfile(user);
           if (user.name) setName(user.name);
           if (user.phone) setPhone(user.phone);
-          if (user.blood_type) setBloodType(user.blood_type);
+          if (user.blood_type) {
+            let bt = user.blood_type.toUpperCase().trim();
+            if (!bt.endsWith("+") && !bt.endsWith("-")) {
+              bt = bt + (user.rhesus || "+");
+            }
+            setBloodType(bt);
+          }
           if (user.gender) setGender(user.gender);
           if (user.address) setAddress(user.address);
           if (user.birth_date) setBirthDate(user.birth_date);
@@ -162,19 +168,40 @@ export default function BookingDarahPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-grey-dark mb-3">Kebutuhan Darah</label>
-          <div className="flex items-center gap-6">
-            {["A", "AB", "B", "O"].map((b) => (
-              <label key={b} className="flex items-center gap-2 cursor-pointer text-sm text-grey-dark">
+          <label className="block text-sm font-medium text-grey-dark mb-2">
+            Kebutuhan Golongan Darah & Rhesus <span className="text-primary">*</span>
+          </label>
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+            {[
+              { type: "A+", desc: "Umum" },
+              { type: "A-", desc: "Rh-" },
+              { type: "B+", desc: "Umum" },
+              { type: "B-", desc: "Rh-" },
+              { type: "AB+", desc: "Umum" },
+              { type: "AB-", desc: "Rh-" },
+              { type: "O+", desc: "Umum" },
+              { type: "O-", desc: "Rh-" },
+            ].map((item) => (
+              <label
+                key={item.type}
+                className={`flex flex-col items-center justify-center py-2 px-2 rounded-lg border-2 cursor-pointer transition-all text-center ${
+                  bloodType === item.type
+                    ? "border-primary bg-red-50 text-primary shadow-xs font-black"
+                    : "border-gray-200 text-grey-dark hover:border-gray-300 bg-white"
+                }`}
+              >
                 <input
                   type="radio"
                   name="golonganDarah"
-                  value={b}
-                  checked={bloodType === b}
+                  value={item.type}
+                  checked={bloodType === item.type}
                   onChange={(e) => setBloodType(e.target.value)}
-                  className="w-4 h-4 text-primary rounded-sm border-grey-medium focus:ring-primary"
+                  className="sr-only"
                 />
-                <span>{b}</span>
+                <span className="font-bold text-sm">{item.type}</span>
+                <span className={`text-[9px] ${item.desc === "Rh-" ? "text-amber-700 font-bold" : "text-grey-medium"}`}>
+                  {item.desc}
+                </span>
               </label>
             ))}
           </div>

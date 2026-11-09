@@ -105,7 +105,8 @@ export default function PostinganPage() {
     const matchBlood =
       selectedBlood === "all" ||
       !post.bloodTypeNeeded ||
-      post.bloodTypeNeeded.toUpperCase() === selectedBlood.toUpperCase();
+      post.bloodTypeNeeded.toUpperCase() === selectedBlood.toUpperCase() ||
+      post.bloodTypeNeeded.toUpperCase().startsWith(selectedBlood.replace(/[+-]/g, "").toUpperCase());
 
     const query = search.toLowerCase();
     const matchSearch =
@@ -176,14 +177,14 @@ export default function PostinganPage() {
             />
           </div>
 
-          {/* Blood Type Filter */}
+          {/* Blood Type Filter (8 Subtypes) */}
           <div className="flex items-center gap-1.5 self-start md:self-auto overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
-            <span className="text-xs font-semibold text-grey-medium whitespace-nowrap mr-1">Gol. Darah:</span>
-            {["all", "A", "B", "AB", "O"].map((type) => (
+            <span className="text-xs font-semibold text-grey-medium whitespace-nowrap mr-1">Golongan:</span>
+            {["all", "A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((type) => (
               <button
                 key={type}
                 onClick={() => setSelectedBlood(type)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                   selectedBlood === type
                     ? "bg-primary text-white shadow-xs"
                     : "bg-gray-100 text-grey-dark hover:bg-gray-200 border border-gray-200"

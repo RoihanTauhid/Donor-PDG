@@ -15,6 +15,14 @@ type HospitalBlood struct {
 	StockB           int       `gorm:"default:0" json:"stock_b" binding:"gte=0"`
 	StockAB          int       `gorm:"default:0" json:"stock_ab" binding:"gte=0"`
 	StockO           int       `gorm:"default:0" json:"stock_o" binding:"gte=0"`
+	StockAPos        int       `gorm:"default:0" json:"stock_a_pos"`
+	StockANeg        int       `gorm:"default:0" json:"stock_a_neg"`
+	StockBPos        int       `gorm:"default:0" json:"stock_b_pos"`
+	StockBNeg        int       `gorm:"default:0" json:"stock_b_neg"`
+	StockABPos       int       `gorm:"default:0" json:"stock_ab_pos"`
+	StockABNeg       int       `gorm:"default:0" json:"stock_ab_neg"`
+	StockOPos        int       `gorm:"default:0" json:"stock_o_pos"`
+	StockONeg        int       `gorm:"default:0" json:"stock_o_neg"`
 	OperationalDays  string    `gorm:"type:varchar(100);default:'Senin - Sabtu'" json:"operational_days"`
 	OperationalHours string    `gorm:"type:varchar(100);default:'08:00 - 20:00'" json:"operational_hours"`
 	DonationSchedule string    `gorm:"type:text" json:"donation_schedule"`

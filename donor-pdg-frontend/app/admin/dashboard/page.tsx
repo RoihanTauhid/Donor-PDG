@@ -46,11 +46,20 @@ export default function AdminDashboardPage() {
     return userName.toLowerCase().includes(q) || hospitalName.toLowerCase().includes(q);
   });
 
-  // Hitung total stok darah se-Kota Padang (Per Golongan Darah)
-  const cityStockA = hospitals.reduce((acc, h) => acc + (h.stock_a || 0), 0);
-  const cityStockB = hospitals.reduce((acc, h) => acc + (h.stock_b || 0), 0);
-  const cityStockAB = hospitals.reduce((acc, h) => acc + (h.stock_ab || 0), 0);
-  const cityStockO = hospitals.reduce((acc, h) => acc + (h.stock_o || 0), 0);
+  // Hitung total stok darah se-Kota Padang (8 Subtipe Rhesus)
+  const cityStockAPos = hospitals.reduce((acc, h) => acc + (h.stock_a_pos ?? h.stock_a ?? 0), 0);
+  const cityStockANeg = hospitals.reduce((acc, h) => acc + (h.stock_a_neg ?? 0), 0);
+  const cityStockBPos = hospitals.reduce((acc, h) => acc + (h.stock_b_pos ?? h.stock_b ?? 0), 0);
+  const cityStockBNeg = hospitals.reduce((acc, h) => acc + (h.stock_b_neg ?? 0), 0);
+  const cityStockABPos = hospitals.reduce((acc, h) => acc + (h.stock_ab_pos ?? h.stock_ab ?? 0), 0);
+  const cityStockABNeg = hospitals.reduce((acc, h) => acc + (h.stock_ab_neg ?? 0), 0);
+  const cityStockOPos = hospitals.reduce((acc, h) => acc + (h.stock_o_pos ?? h.stock_o ?? 0), 0);
+  const cityStockONeg = hospitals.reduce((acc, h) => acc + (h.stock_o_neg ?? 0), 0);
+
+  const cityStockA = cityStockAPos + cityStockANeg;
+  const cityStockB = cityStockBPos + cityStockBNeg;
+  const cityStockAB = cityStockABPos + cityStockABNeg;
+  const cityStockO = cityStockOPos + cityStockONeg;
   const cityTotalStock = cityStockA + cityStockB + cityStockAB + cityStockO;
 
   return (
@@ -130,15 +139,15 @@ export default function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Total Stok Darah Kota Per Golongan Darah */}
+      {/* Total Stok Darah Kota Per Golongan Darah (8 Subtipe Rhesus) */}
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <div>
             <h2 className="text-lg font-bold text-grey-dark">
-              Total Stok Darah Se-Kota Padang (Per Golongan Darah)
+              Total Stok Darah Se-Kota Padang (8 Subtipe Rhesus)
             </h2>
             <p className="text-xs text-grey-medium">
-              Agregat ketersediaan kantong darah dari seluruh rumah sakit rekanan di Kota Padang.
+              Agregat ketersediaan kantong darah dari seluruh rumah sakit rekanan di Kota Padang untuk tipe Rh+ dan Rh-.
             </p>
           </div>
           <span className="text-xs font-bold text-primary bg-red-50 border border-red-200 px-3 py-1 rounded-full self-start sm:self-auto">
@@ -146,110 +155,71 @@ export default function AdminDashboardPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {/* Total Golongan A */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
-                <h3 className="text-3xl font-black text-red-600">A</h3>
-              </div>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                cityStockA < 10 ? "bg-red-100 text-red-700" : cityStockA < 20 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
-              }`}>
-                {cityStockA < 10 ? "Kritis" : cityStockA < 20 ? "Waspada" : "Aman"}
-              </span>
-            </div>
-            <div className="my-3">
-              <p className="text-3xl font-black text-grey-dark">
-                {loading ? "..." : cityStockA} <span className="text-xs font-normal text-grey-medium">Kantong</span>
-              </p>
-            </div>
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
-              <span>Porsi Pasokan:</span>
-              <span className="font-bold text-grey-dark">
-                {cityTotalStock > 0 ? Math.round((cityStockA / cityTotalStock) * 100) : 0}%
-              </span>
-            </div>
-          </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-4">
+          {[
+            { type: "A+", base: "A", rhesus: "+", count: cityStockAPos, color: "text-red-600", isRare: false },
+            { type: "A-", base: "A", rhesus: "-", count: cityStockANeg, color: "text-red-700", isRare: true },
+            { type: "B+", base: "B", rhesus: "+", count: cityStockBPos, color: "text-blue-600", isRare: false },
+            { type: "B-", base: "B", rhesus: "-", count: cityStockBNeg, color: "text-blue-700", isRare: true },
+            { type: "AB+", base: "AB", rhesus: "+", count: cityStockABPos, color: "text-purple-600", isRare: false },
+            { type: "AB-", base: "AB", rhesus: "-", count: cityStockABNeg, color: "text-purple-700", isRare: true },
+            { type: "O+", base: "O", rhesus: "+", count: cityStockOPos, color: "text-amber-600", isRare: false },
+            { type: "O-", base: "O", rhesus: "-", count: cityStockONeg, color: "text-amber-700", isRare: true },
+          ].map((item) => {
+            const isKosong = item.count === 0;
+            const isKritis = item.count > 0 && item.count < 10;
+            const isWaspada = item.count >= 10 && item.count < 20;
+            const percentage = cityTotalStock > 0 ? Math.round((item.count / cityTotalStock) * 100) : 0;
 
-          {/* Total Golongan B */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
-                <h3 className="text-3xl font-black text-blue-600">B</h3>
-              </div>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                cityStockB < 10 ? "bg-red-100 text-red-700" : cityStockB < 20 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
-              }`}>
-                {cityStockB < 10 ? "Kritis" : cityStockB < 20 ? "Waspada" : "Aman"}
-              </span>
-            </div>
-            <div className="my-3">
-              <p className="text-3xl font-black text-grey-dark">
-                {loading ? "..." : cityStockB} <span className="text-xs font-normal text-grey-medium">Kantong</span>
-              </p>
-            </div>
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
-              <span>Porsi Pasokan:</span>
-              <span className="font-bold text-grey-dark">
-                {cityTotalStock > 0 ? Math.round((cityStockB / cityTotalStock) * 100) : 0}%
-              </span>
-            </div>
-          </div>
+            return (
+              <div
+                key={item.type}
+                className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden"
+              >
+                {item.isRare && (
+                  <span className="absolute top-2 right-2 text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                    Rh- Langka
+                  </span>
+                )}
+                <div className="flex items-start justify-between">
+                  <div>
+                    <span className="text-[11px] font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
+                    <h3 className={`text-3xl font-black ${item.color}`}>{item.type}</h3>
+                    <span className="text-[10px] text-grey-medium font-medium">
+                      {item.rhesus === "+" ? "Rhesus Positif" : "Rhesus Negatif"}
+                    </span>
+                  </div>
+                  {!item.isRare && (
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                        isKosong
+                          ? "bg-red-100 text-red-700"
+                          : isKritis
+                          ? "bg-red-100 text-red-700"
+                          : isWaspada
+                          ? "bg-amber-100 text-amber-700"
+                          : "bg-green-100 text-green-700"
+                      }`}
+                    >
+                      {isKosong ? "Kosong" : isKritis ? "Kritis" : isWaspada ? "Waspada" : "Aman"}
+                    </span>
+                  )}
+                </div>
 
-          {/* Total Golongan AB */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
-                <h3 className="text-3xl font-black text-purple-600">AB</h3>
-              </div>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                cityStockAB < 10 ? "bg-red-100 text-red-700" : cityStockAB < 20 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
-              }`}>
-                {cityStockAB < 10 ? "Kritis" : cityStockAB < 20 ? "Waspada" : "Aman"}
-              </span>
-            </div>
-            <div className="my-3">
-              <p className="text-3xl font-black text-grey-dark">
-                {loading ? "..." : cityStockAB} <span className="text-xs font-normal text-grey-medium">Kantong</span>
-              </p>
-            </div>
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
-              <span>Porsi Pasokan:</span>
-              <span className="font-bold text-grey-dark">
-                {cityTotalStock > 0 ? Math.round((cityStockAB / cityTotalStock) * 100) : 0}%
-              </span>
-            </div>
-          </div>
+                <div className="my-3">
+                  <p className="text-3xl font-black text-grey-dark">
+                    {loading ? "..." : item.count}{" "}
+                    <span className="text-xs font-normal text-grey-medium">Kantong</span>
+                  </p>
+                </div>
 
-          {/* Total Golongan O */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="text-xs font-bold text-grey-medium uppercase tracking-wider">Golongan</span>
-                <h3 className="text-3xl font-black text-amber-600">O</h3>
+                <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
+                  <span>Porsi Kota:</span>
+                  <span className="font-bold text-grey-dark">{percentage}%</span>
+                </div>
               </div>
-              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                cityStockO < 10 ? "bg-red-100 text-red-700" : cityStockO < 20 ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"
-              }`}>
-                {cityStockO < 10 ? "Kritis" : cityStockO < 20 ? "Waspada" : "Aman"}
-              </span>
-            </div>
-            <div className="my-3">
-              <p className="text-3xl font-black text-grey-dark">
-                {loading ? "..." : cityStockO} <span className="text-xs font-normal text-grey-medium">Kantong</span>
-              </p>
-            </div>
-            <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-grey-medium">
-              <span>Porsi Pasokan:</span>
-              <span className="font-bold text-grey-dark">
-                {cityTotalStock > 0 ? Math.round((cityStockO / cityTotalStock) * 100) : 0}%
-              </span>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </div>
 
@@ -258,7 +228,7 @@ export default function AdminDashboardPage() {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-gray-100 pb-4">
           <div>
             <h2 className="text-lg font-bold text-grey-dark">
-              Monitoring Ketersediaan Darah Per Rumah Sakit
+              Monitoring Ketersediaan Darah Per Rumah Sakit (8 Subtipe)
             </h2>
             <p className="text-xs text-grey-medium">
               Data stok fisik yang diperbarui langsung oleh Petugas Bank Darah masing-masing rumah sakit.
@@ -278,18 +248,27 @@ export default function AdminDashboardPage() {
             <thead className="bg-gray-50 text-grey-dark font-bold text-xs uppercase border-b border-gray-200">
               <tr>
                 <th className="py-3 px-4">Nama Rumah Sakit</th>
-                <th className="py-3 px-3 text-center">Gol. A</th>
-                <th className="py-3 px-3 text-center">Gol. B</th>
-                <th className="py-3 px-3 text-center">Gol. AB</th>
-                <th className="py-3 px-3 text-center">Gol. O</th>
+                <th className="py-3 px-3 text-center">Gol. A (Rh+ / Rh-)</th>
+                <th className="py-3 px-3 text-center">Gol. B (Rh+ / Rh-)</th>
+                <th className="py-3 px-3 text-center">Gol. AB (Rh+ / Rh-)</th>
+                <th className="py-3 px-3 text-center">Gol. O (Rh+ / Rh-)</th>
                 <th className="py-3 px-4 text-center">Total Kantong</th>
                 <th className="py-3 px-4 text-center">Status Pasokan</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {hospitals.map((h) => {
-                const totalHosp = (h.stock_a || 0) + (h.stock_b || 0) + (h.stock_ab || 0) + (h.stock_o || 0);
-                const isCritical = totalHosp < 10 || h.stock_a === 0 || h.stock_b === 0 || h.stock_ab === 0 || h.stock_o === 0;
+                const aPos = h.stock_a_pos ?? h.stock_a ?? 0;
+                const aNeg = h.stock_a_neg ?? 0;
+                const bPos = h.stock_b_pos ?? h.stock_b ?? 0;
+                const bNeg = h.stock_b_neg ?? 0;
+                const abPos = h.stock_ab_pos ?? h.stock_ab ?? 0;
+                const abNeg = h.stock_ab_neg ?? 0;
+                const oPos = h.stock_o_pos ?? h.stock_o ?? 0;
+                const oNeg = h.stock_o_neg ?? 0;
+
+                const totalHosp = aPos + aNeg + bPos + bNeg + abPos + abNeg + oPos + oNeg;
+                const isCritical = totalHosp < 10 || (aPos + aNeg) === 0 || (bPos + bNeg) === 0 || (abPos + abNeg) === 0 || (oPos + oNeg) === 0;
 
                 return (
                   <tr key={h.id} className="hover:bg-gray-50/60 transition-colors">
@@ -297,10 +276,26 @@ export default function AdminDashboardPage() {
                       <p className="font-bold text-grey-dark">{h.name}</p>
                       <p className="text-[11px] text-grey-medium">{h.address}</p>
                     </td>
-                    <td className="py-3.5 px-3 text-center font-bold text-grey-dark">{h.stock_a}</td>
-                    <td className="py-3.5 px-3 text-center font-bold text-grey-dark">{h.stock_b}</td>
-                    <td className="py-3.5 px-3 text-center font-bold text-grey-dark">{h.stock_ab}</td>
-                    <td className="py-3.5 px-3 text-center font-bold text-grey-dark">{h.stock_o}</td>
+                    <td className="py-3.5 px-3 text-center">
+                      <span className="font-bold text-grey-dark">{aPos}</span>
+                      <span className="text-[11px] text-gray-400 mx-1">/</span>
+                      <span className="font-semibold text-red-600 text-xs">{aNeg}</span>
+                    </td>
+                    <td className="py-3.5 px-3 text-center">
+                      <span className="font-bold text-grey-dark">{bPos}</span>
+                      <span className="text-[11px] text-gray-400 mx-1">/</span>
+                      <span className="font-semibold text-blue-600 text-xs">{bNeg}</span>
+                    </td>
+                    <td className="py-3.5 px-3 text-center">
+                      <span className="font-bold text-grey-dark">{abPos}</span>
+                      <span className="text-[11px] text-gray-400 mx-1">/</span>
+                      <span className="font-semibold text-purple-600 text-xs">{abNeg}</span>
+                    </td>
+                    <td className="py-3.5 px-3 text-center">
+                      <span className="font-bold text-grey-dark">{oPos}</span>
+                      <span className="text-[11px] text-gray-400 mx-1">/</span>
+                      <span className="font-semibold text-amber-600 text-xs">{oNeg}</span>
+                    </td>
                     <td className="py-3.5 px-4 text-center font-extrabold text-primary text-sm">
                       {totalHosp}
                     </td>
