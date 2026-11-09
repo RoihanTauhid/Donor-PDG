@@ -63,6 +63,19 @@ export default function StokDarahPage() {
             />
           </div>
         </div>
+
+        {/* Info Legend Rhesus */}
+        <div className="mt-3 flex flex-wrap items-center justify-center text-xs text-grey-medium gap-x-4 gap-y-1 bg-gray-50/80 max-w-xl mx-auto py-1.5 px-4 rounded-full border border-gray-200/60">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-red-600"></span>
+            <span><strong>A, B, AB, O</strong> : Rh Positif</span>
+          </span>
+          <span className="text-gray-300 hidden sm:inline">•</span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span><strong className="text-red-700">A-, B-, AB-, O-</strong> : Rh Negatif</span>
+          </span>
+        </div>
       </div>
 
       {/* Loading State */}
@@ -97,26 +110,28 @@ export default function StokDarahPage() {
       {!loading && !error && filteredHospitals.length > 0 && (
         <div className="grid grid-cols-1 md:hidden gap-6">
           {filteredHospitals.map((item) => {
-            const stocks = [
-              { type: "A+", qty: item.stock_a_pos ?? item.stock_a ?? 0, isRare: false },
-              { type: "A-", qty: item.stock_a_neg ?? 0, isRare: true },
-              { type: "B+", qty: item.stock_b_pos ?? item.stock_b ?? 0, isRare: false },
-              { type: "B-", qty: item.stock_b_neg ?? 0, isRare: true },
-              { type: "AB+", qty: item.stock_ab_pos ?? item.stock_ab ?? 0, isRare: false },
-              { type: "AB-", qty: item.stock_ab_neg ?? 0, isRare: true },
-              { type: "O+", qty: item.stock_o_pos ?? item.stock_o ?? 0, isRare: false },
-              { type: "O-", qty: item.stock_o_neg ?? 0, isRare: true },
-            ];
+            const aPos = item.stock_a_pos ?? item.stock_a ?? 0;
+            const aNeg = item.stock_a_neg ?? 0;
+            const bPos = item.stock_b_pos ?? item.stock_b ?? 0;
+            const bNeg = item.stock_b_neg ?? 0;
+            const abPos = item.stock_ab_pos ?? item.stock_ab ?? 0;
+            const abNeg = item.stock_ab_neg ?? 0;
+            const oPos = item.stock_o_pos ?? item.stock_o ?? 0;
+            const oNeg = item.stock_o_neg ?? 0;
+            const total = aPos + aNeg + bPos + bNeg + abPos + abNeg + oPos + oNeg;
 
             return (
               <div key={item.id} className="flex flex-col rounded-2xl overflow-hidden shadow-sm bg-white border border-grey-medium/20">
                 {/* Top Image */}
-                <div className="w-full h-48 relative bg-gray-100">
+                <div className="w-full h-44 relative bg-gray-100">
                   <img
                     src={hospitalService.getImageUrl(item.image)}
                     alt={item.name}
                     className="w-full h-full object-cover"
                   />
+                  <div className="absolute top-3 right-3 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full text-xs font-extrabold text-primary shadow-xs">
+                    Total: {total} Kantong
+                  </div>
                 </div>
 
                 {/* Content */}
@@ -132,36 +147,67 @@ export default function StokDarahPage() {
                       <span>{item.operational_days || "Senin - Sabtu"} • {item.operational_hours || "08:00 - 20:00 WIB"}</span>
                     </div>
 
-                    <div className="w-full overflow-hidden rounded-lg border border-grey-medium/20">
-                      <table className="w-full text-center">
-                        <thead>
-                          <tr className="bg-[#cc2b3e] text-white text-xs font-semibold">
-                            <th className="py-2.5 px-4 text-left">Golongan Darah</th>
-                            <th className="py-2.5 px-4 text-right pr-6">Jumlah Tersedia</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {stocks.map((stock) => (
-                            <tr key={stock.type} className="border-t border-grey-medium/10 text-grey-dark font-medium text-sm">
-                              <td className="py-2.5 px-4 text-left font-bold text-primary flex items-center gap-2">
-                                <span>{stock.type}</span>
-                                {stock.isRare && (
-                                  <span className="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded">
-                                    Rh-
-                                  </span>
-                                )}
-                              </td>
-                              <td className="py-2.5 px-4 text-right pr-6 font-semibold">
-                                {stock.qty > 0 ? (
-                                  <span className="text-grey-dark">{stock.qty} Kantong</span>
-                                ) : (
-                                  <span className="text-red-500 font-bold text-xs">Kosong</span>
-                                )}
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                    {/* 4 Group Grid (A, B, AB, O with A & A-) */}
+                    <div className="grid grid-cols-2 gap-2.5">
+                      {/* Golongan A */}
+                      <div className="p-2.5 rounded-xl border border-red-100 bg-red-50/30 flex flex-col justify-between">
+                        <span className="text-[11px] font-black text-red-700 uppercase">Golongan A</span>
+                        <div className="mt-2 space-y-1">
+                          <div className="flex items-center justify-between text-xs bg-white px-2 py-1 rounded border border-gray-100 font-bold">
+                            <span className="text-red-700">A</span>
+                            <span className="text-grey-dark">{aPos} <span className="font-normal text-[10px] text-grey-medium">ktg</span></span>
+                          </div>
+                          <div className="flex items-center justify-between text-xs bg-white px-2 py-1 rounded border border-gray-100 font-bold">
+                            <span className="text-red-600">A-</span>
+                            <span className="text-grey-dark">{aNeg} <span className="font-normal text-[10px] text-grey-medium">ktg</span></span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Golongan B */}
+                      <div className="p-2.5 rounded-xl border border-blue-100 bg-blue-50/30 flex flex-col justify-between">
+                        <span className="text-[11px] font-black text-blue-700 uppercase">Golongan B</span>
+                        <div className="mt-2 space-y-1">
+                          <div className="flex items-center justify-between text-xs bg-white px-2 py-1 rounded border border-gray-100 font-bold">
+                            <span className="text-blue-700">B</span>
+                            <span className="text-grey-dark">{bPos} <span className="font-normal text-[10px] text-grey-medium">ktg</span></span>
+                          </div>
+                          <div className="flex items-center justify-between text-xs bg-white px-2 py-1 rounded border border-gray-100 font-bold">
+                            <span className="text-blue-600">B-</span>
+                            <span className="text-grey-dark">{bNeg} <span className="font-normal text-[10px] text-grey-medium">ktg</span></span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Golongan AB */}
+                      <div className="p-2.5 rounded-xl border border-purple-100 bg-purple-50/30 flex flex-col justify-between">
+                        <span className="text-[11px] font-black text-purple-700 uppercase">Golongan AB</span>
+                        <div className="mt-2 space-y-1">
+                          <div className="flex items-center justify-between text-xs bg-white px-2 py-1 rounded border border-gray-100 font-bold">
+                            <span className="text-purple-700">AB</span>
+                            <span className="text-grey-dark">{abPos} <span className="font-normal text-[10px] text-grey-medium">ktg</span></span>
+                          </div>
+                          <div className="flex items-center justify-between text-xs bg-white px-2 py-1 rounded border border-gray-100 font-bold">
+                            <span className="text-purple-600">AB-</span>
+                            <span className="text-grey-dark">{abNeg} <span className="font-normal text-[10px] text-grey-medium">ktg</span></span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Golongan O */}
+                      <div className="p-2.5 rounded-xl border border-amber-100 bg-amber-50/30 flex flex-col justify-between">
+                        <span className="text-[11px] font-black text-amber-700 uppercase">Golongan O</span>
+                        <div className="mt-2 space-y-1">
+                          <div className="flex items-center justify-between text-xs bg-white px-2 py-1 rounded border border-gray-100 font-bold">
+                            <span className="text-amber-700">O</span>
+                            <span className="text-grey-dark">{oPos} <span className="font-normal text-[10px] text-grey-medium">ktg</span></span>
+                          </div>
+                          <div className="flex items-center justify-between text-xs bg-white px-2 py-1 rounded border border-gray-100 font-bold">
+                            <span className="text-amber-600">O-</span>
+                            <span className="text-grey-dark">{oNeg} <span className="font-normal text-[10px] text-grey-medium">ktg</span></span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -176,33 +222,36 @@ export default function StokDarahPage() {
         <div className="hidden md:block w-full overflow-hidden rounded-xl shadow-sm border border-grey-medium/20">
           <table className="w-full text-center">
             <thead>
-              <tr className="bg-[#cc2b3e] text-white text-sm">
-                <th className="py-3.5 px-6 font-semibold text-left">Lokasi Rumah Sakit</th>
-                <th className="py-3.5 px-6 font-semibold">Golongan Darah (8 Subtipe)</th>
-                <th className="py-3.5 px-6 font-semibold">Jumlah Tersedia</th>
+              <tr className="bg-[#cc2b3e] text-white text-xs uppercase tracking-wider font-bold">
+                <th className="py-3.5 px-6 text-left w-2/5">Lokasi Rumah Sakit</th>
+                <th className="py-3.5 px-4">Gol. A</th>
+                <th className="py-3.5 px-4">Gol. B</th>
+                <th className="py-3.5 px-4">Gol. AB</th>
+                <th className="py-3.5 px-4">Gol. O</th>
+                <th className="py-3.5 px-5">Total Stok</th>
               </tr>
             </thead>
-            <tbody className="bg-white">
+            <tbody className="bg-white divide-y divide-gray-100">
               {filteredHospitals.map((item) => {
-                const stocks = [
-                  { type: "A+", qty: item.stock_a_pos ?? item.stock_a ?? 0, isRare: false },
-                  { type: "A-", qty: item.stock_a_neg ?? 0, isRare: true },
-                  { type: "B+", qty: item.stock_b_pos ?? item.stock_b ?? 0, isRare: false },
-                  { type: "B-", qty: item.stock_b_neg ?? 0, isRare: true },
-                  { type: "AB+", qty: item.stock_ab_pos ?? item.stock_ab ?? 0, isRare: false },
-                  { type: "AB-", qty: item.stock_ab_neg ?? 0, isRare: true },
-                  { type: "O+", qty: item.stock_o_pos ?? item.stock_o ?? 0, isRare: false },
-                  { type: "O-", qty: item.stock_o_neg ?? 0, isRare: true },
-                ];
+                const aPos = item.stock_a_pos ?? item.stock_a ?? 0;
+                const aNeg = item.stock_a_neg ?? 0;
+                const bPos = item.stock_b_pos ?? item.stock_b ?? 0;
+                const bNeg = item.stock_b_neg ?? 0;
+                const abPos = item.stock_ab_pos ?? item.stock_ab ?? 0;
+                const abNeg = item.stock_ab_neg ?? 0;
+                const oPos = item.stock_o_pos ?? item.stock_o ?? 0;
+                const oNeg = item.stock_o_neg ?? 0;
+                const total = aPos + aNeg + bPos + bNeg + abPos + abNeg + oPos + oNeg;
 
                 return (
-                  <tr key={item.id} className="border-b border-grey-medium/20 text-grey-dark text-sm hover:bg-gray-50/50 transition-colors">
-                    <td className="py-4 px-6 text-left w-1/2">
-                      <div className="flex items-center gap-5">
+                  <tr key={item.id} className="text-grey-dark text-sm hover:bg-gray-50/60 transition-colors">
+                    {/* Hospital Info */}
+                    <td className="py-4 px-6 text-left">
+                      <div className="flex items-center gap-4">
                         <img
                           src={hospitalService.getImageUrl(item.image)}
                           alt={item.name}
-                          className="w-28 h-20 object-cover rounded-lg shadow-sm border border-gray-100 flex-shrink-0"
+                          className="w-24 h-18 object-cover rounded-lg shadow-xs border border-gray-100 flex-shrink-0"
                         />
                         <div>
                           <p className="font-bold text-grey-dark mb-0.5 text-base">{item.name}</p>
@@ -216,27 +265,68 @@ export default function StokDarahPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="py-4 px-6 align-middle">
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-left font-bold text-primary max-w-xs mx-auto">
-                        {stocks.map((s) => (
-                          <div key={s.type} className="flex items-center gap-1.5">
-                            <span>{s.type}</span>
-                            {s.isRare && (
-                              <span className="text-[9px] font-bold bg-amber-100 text-amber-800 px-1 py-0.2 rounded">
-                                Rh-
-                              </span>
-                            )}
-                          </div>
-                        ))}
+
+                    {/* Golongan A (A & A-) */}
+                    <td className="py-4 px-3 align-middle">
+                      <div className="inline-flex flex-col gap-1.5 min-w-[76px]">
+                        <div className="flex items-center justify-between px-2.5 py-1 rounded bg-red-50 border border-red-100 text-xs">
+                          <span className="font-black text-red-700">A</span>
+                          <span className="font-extrabold text-grey-dark">{aPos}</span>
+                        </div>
+                        <div className="flex items-center justify-between px-2.5 py-1 rounded bg-gray-50 border border-gray-200 text-xs">
+                          <span className="font-black text-red-600">A-</span>
+                          <span className="font-extrabold text-grey-dark">{aNeg}</span>
+                        </div>
                       </div>
                     </td>
-                    <td className="py-4 px-6 align-middle">
-                      <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-left font-medium text-grey-dark max-w-xs mx-auto">
-                        {stocks.map((s) => (
-                          <span key={s.type} className={s.qty === 0 ? "text-red-500 font-bold" : ""}>
-                            {s.qty > 0 ? `${s.qty} Kantong` : "0 (Kosong)"}
-                          </span>
-                        ))}
+
+                    {/* Golongan B (B & B-) */}
+                    <td className="py-4 px-3 align-middle">
+                      <div className="inline-flex flex-col gap-1.5 min-w-[76px]">
+                        <div className="flex items-center justify-between px-2.5 py-1 rounded bg-blue-50 border border-blue-100 text-xs">
+                          <span className="font-black text-blue-700">B</span>
+                          <span className="font-extrabold text-grey-dark">{bPos}</span>
+                        </div>
+                        <div className="flex items-center justify-between px-2.5 py-1 rounded bg-gray-50 border border-gray-200 text-xs">
+                          <span className="font-black text-blue-600">B-</span>
+                          <span className="font-extrabold text-grey-dark">{bNeg}</span>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Golongan AB (AB & AB-) */}
+                    <td className="py-4 px-3 align-middle">
+                      <div className="inline-flex flex-col gap-1.5 min-w-[76px]">
+                        <div className="flex items-center justify-between px-2.5 py-1 rounded bg-purple-50 border border-purple-100 text-xs">
+                          <span className="font-black text-purple-700">AB</span>
+                          <span className="font-extrabold text-grey-dark">{abPos}</span>
+                        </div>
+                        <div className="flex items-center justify-between px-2.5 py-1 rounded bg-gray-50 border border-gray-200 text-xs">
+                          <span className="font-black text-purple-600">AB-</span>
+                          <span className="font-extrabold text-grey-dark">{abNeg}</span>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Golongan O (O & O-) */}
+                    <td className="py-4 px-3 align-middle">
+                      <div className="inline-flex flex-col gap-1.5 min-w-[76px]">
+                        <div className="flex items-center justify-between px-2.5 py-1 rounded bg-amber-50 border border-amber-100 text-xs">
+                          <span className="font-black text-amber-700">O</span>
+                          <span className="font-extrabold text-grey-dark">{oPos}</span>
+                        </div>
+                        <div className="flex items-center justify-between px-2.5 py-1 rounded bg-gray-50 border border-gray-200 text-xs">
+                          <span className="font-black text-amber-600">O-</span>
+                          <span className="font-extrabold text-grey-dark">{oNeg}</span>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* Total Stok */}
+                    <td className="py-4 px-5 align-middle">
+                      <div className="font-black text-primary text-base">
+                        {total}
+                        <span className="text-[11px] font-normal text-grey-medium block mt-0.5">Kantong</span>
                       </div>
                     </td>
                   </tr>
