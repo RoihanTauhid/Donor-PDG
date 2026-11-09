@@ -70,7 +70,7 @@ export default function ButuhDarahPage() {
       <>
         <TableCard
           titlePrimary="DAFTAR POSTINGAN"
-          titleSecondary="BUTUH DARAH"
+          titleSecondary="TERVERIFIKASI"
           showBackButton={true}
           onBack={() => { setView("table"); setSearch(""); }}
           onSearch={setSearch}

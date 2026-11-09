@@ -174,7 +174,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   <circle cx="9" cy="7" r="4" />
                   <line x1="19" x2="23" y1="11" y2="11" />
                 </svg>
-                <span>Butuh Darah</span>
+                <span>Permintaan Postingan</span>
               </Link>
             </li>
             <li>
