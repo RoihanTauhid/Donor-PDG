@@ -38,6 +38,25 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col items-center py-12 px-6 relative">
+      {/* Tombol Kembali ke Beranda di sudut kiri atas */}
+      <div className="absolute top-6 left-6 sm:top-8 sm:left-8 z-10">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-grey-dark hover:text-primary transition-colors text-xs font-semibold px-3 py-2 rounded-xl hover:bg-gray-100 group"
+          title="Kembali ke Beranda"
+        >
+          <svg
+            className="w-4 h-4 transition-transform group-hover:-translate-x-0.5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span className="hidden sm:inline">Kembali ke Beranda</span>
+        </Link>
+      </div>
+
       <div className="w-full max-w-sm flex flex-col items-center">
         {/* Logo */}
         <div className="mb-12 text-center">

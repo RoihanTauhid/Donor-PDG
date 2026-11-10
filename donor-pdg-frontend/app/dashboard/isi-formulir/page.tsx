@@ -223,44 +223,90 @@ export default function IsiFormulirPage() {
         </div>
 
         <div>
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between mb-2.5">
             <label className="block text-xs sm:text-sm font-semibold text-grey-dark">
               Golongan Darah & Rhesus Anda <span className="text-primary">*</span>
             </label>
             <span className="text-[11px] text-grey-medium">Pilih sesuai kartu golongan darah / KTP</span>
           </div>
-          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+
+          {/* 4 Kolom Golongan: Positif di Atas, Negatif di Bawah */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
             {[
-              { type: "A+", desc: "Umum" },
-              { type: "A-", desc: "Rh-" },
-              { type: "B+", desc: "Umum" },
-              { type: "B-", desc: "Rh-" },
-              { type: "AB+", desc: "Umum" },
-              { type: "AB-", desc: "Rh-" },
-              { type: "O+", desc: "Umum" },
-              { type: "O-", desc: "Rh-" },
-            ].map((item) => (
-              <label
-                key={item.type}
-                className={`flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border-2 cursor-pointer transition-all text-center ${
-                  bloodType === item.type
-                    ? "border-primary bg-red-50 text-primary shadow-xs ring-2 ring-primary/20"
-                    : "border-gray-200 text-grey-dark hover:border-gray-300 bg-white"
-                }`}
+              {
+                group: "Golongan A",
+                options: [
+                  { type: "A+", desc: "Rh+ (Umum)" },
+                  { type: "A-", desc: "Rh- (Langka)" },
+                ],
+              },
+              {
+                group: "Golongan B",
+                options: [
+                  { type: "B+", desc: "Rh+ (Umum)" },
+                  { type: "B-", desc: "Rh- (Langka)" },
+                ],
+              },
+              {
+                group: "Golongan AB",
+                options: [
+                  { type: "AB+", desc: "Rh+ (Umum)" },
+                  { type: "AB-", desc: "Rh- (Langka)" },
+                ],
+              },
+              {
+                group: "Golongan O",
+                options: [
+                  { type: "O+", desc: "Rh+ (Umum)" },
+                  { type: "O-", desc: "Rh- (Langka)" },
+                ],
+              },
+            ].map((col) => (
+              <div
+                key={col.group}
+                className="bg-gray-50/70 border border-gray-200/80 rounded-xl p-2.5 flex flex-col gap-2"
               >
-                <input
-                  type="radio"
-                  name="bloodType"
-                  value={item.type}
-                  checked={bloodType === item.type}
-                  onChange={(e) => setBloodType(e.target.value)}
-                  className="sr-only"
-                />
-                <span className="font-extrabold text-base leading-tight">{item.type}</span>
-                <span className={`text-[9px] mt-0.5 font-medium ${item.desc === "Rh-" ? "text-amber-700 font-bold" : "text-grey-medium"}`}>
-                  {item.desc}
+                <span className="text-[11px] font-bold text-grey-dark uppercase text-center block pb-1 border-b border-gray-200/60">
+                  {col.group}
                 </span>
-              </label>
+
+                {col.options.map((item) => {
+                  const isSelected = bloodType === item.type;
+                  const isNeg = item.type.includes("-");
+
+                  return (
+                    <label
+                      key={item.type}
+                      className={`flex items-center justify-between py-2 px-2.5 rounded-lg border-2 cursor-pointer transition-all ${
+                        isSelected
+                          ? "border-primary bg-red-50 text-primary shadow-xs ring-2 ring-primary/20 font-bold"
+                          : "border-gray-200 bg-white text-grey-dark hover:border-gray-300"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="bloodType"
+                        value={item.type}
+                        checked={isSelected}
+                        onChange={(e) => setBloodType(e.target.value)}
+                        className="sr-only"
+                      />
+                      <span className={`text-sm font-extrabold ${isNeg ? "text-red-700" : ""}`}>
+                        {item.type}
+                      </span>
+                      <span
+                        className={`text-[9px] px-1.5 py-0.2 rounded font-semibold ${
+                          isNeg
+                            ? "bg-amber-100 text-amber-800"
+                            : "text-grey-medium"
+                        }`}
+                      >
+                        {item.desc}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
             ))}
           </div>
         </div>

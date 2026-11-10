@@ -14,7 +14,23 @@ export default function SuratRujukanPage() {
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [scheduleInfo, setScheduleInfo] = useState<{ date: string; time: string } | null>(null);
+  const [donorDetails, setDonorDetails] = useState<{
+    hospitalName: string;
+    hospitalId: number;
+    date: string;
+    time: string;
+    donorName: string;
+    bloodType: string;
+  }>({
+    hospitalName: "Rumah Sakit",
+    hospitalId: 1,
+    date: "",
+    time: "",
+    donorName: "",
+    bloodType: "",
+  });
 
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -43,9 +59,23 @@ export default function SuratRujukanPage() {
 
       const date = sessionStorage.getItem("donation_date") || "";
       const time = sessionStorage.getItem("donation_time") || "";
+      const hospitalId = Number(sessionStorage.getItem("donation_hospital_id") || "1");
+      const hospitalName = sessionStorage.getItem("donation_hospital_name") || "Rumah Sakit";
+      const donorName = sessionStorage.getItem("donor_name") || "Pendonor";
+      const bloodType = sessionStorage.getItem("donor_blood_type") || "-";
+
       if (date && time) {
         setScheduleInfo({ date, time });
       }
+
+      setDonorDetails({
+        hospitalName,
+        hospitalId,
+        date,
+        time,
+        donorName,
+        bloodType,
+      });
     }
   }, [router]);
 
@@ -112,22 +142,27 @@ export default function SuratRujukanPage() {
     }
   };
 
-  const handleSelesai = async () => {
+  const handleClickSelesai = () => {
+    // Tampilkan modal konfirmasi terlebih dahulu sebelum submit final
+    setShowConfirmModal(true);
+  };
+
+  const handleExecuteSubmit = async () => {
     setLoading(true);
     setError("");
 
     try {
-      let hospitalId = 1;
-      let scheduleDate = "";
-      let scheduleTime = "";
+      let hospitalId = donorDetails.hospitalId || 1;
+      let scheduleDate = donorDetails.date;
+      let scheduleTime = donorDetails.time;
 
       if (typeof window !== "undefined") {
         const storedId = sessionStorage.getItem("donation_hospital_id");
         if (storedId) {
           hospitalId = Number(storedId);
         }
-        scheduleDate = sessionStorage.getItem("donation_date") || "";
-        scheduleTime = sessionStorage.getItem("donation_time") || "";
+        scheduleDate = sessionStorage.getItem("donation_date") || scheduleDate;
+        scheduleTime = sessionStorage.getItem("donation_time") || scheduleTime;
       }
 
       // Kirim permohonan donasi beserta surat rujukan dan jadwal
@@ -144,13 +179,21 @@ export default function SuratRujukanPage() {
         sessionStorage.removeItem("donor_step_formulir");
         sessionStorage.removeItem("donor_step_jadwal");
         sessionStorage.removeItem("donation_hospital_id");
+        sessionStorage.removeItem("donation_hospital_name");
         sessionStorage.removeItem("donation_date");
         sessionStorage.removeItem("donation_time");
+        sessionStorage.removeItem("donor_name");
+        sessionStorage.removeItem("donor_phone");
+        sessionStorage.removeItem("donor_blood_type");
+        sessionStorage.removeItem("donor_rhesus");
+        sessionStorage.removeItem("donor_address");
       }
 
+      setShowConfirmModal(false);
       setShowModal(true);
     } catch (err: any) {
       setError(err.message || "Gagal mengirim pengajuan donor darah");
+      setShowConfirmModal(false);
     } finally {
       setLoading(false);
     }
@@ -331,10 +374,10 @@ export default function SuratRujukanPage() {
         </button>
 
         <button
-          onClick={handleSelesai}
+          onClick={handleClickSelesai}
           type="button"
           disabled={loading}
-          className="w-full sm:w-auto flex items-center justify-center space-x-2 bg-primary text-white px-10 py-2.5 rounded-lg hover:bg-primary/90 transition-colors shadow-sm font-semibold disabled:opacity-50"
+          className="w-full sm:w-auto flex items-center justify-center space-x-2 bg-primary text-white px-10 py-2.5 rounded-lg hover:bg-primary/90 transition-colors shadow-sm font-semibold disabled:opacity-50 cursor-pointer"
         >
           {loading ? (
             <>
@@ -349,6 +392,109 @@ export default function SuratRujukanPage() {
           )}
         </button>
       </div>
+
+      {/* Confirmation Modal Sebelum Kirim */}
+      {showConfirmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 sm:p-7 relative border border-gray-100 animate-in zoom-in-95 duration-150">
+            {/* Header */}
+            <div className="flex items-start gap-3.5 pb-4 border-b border-gray-100">
+              <div className="w-12 h-12 rounded-2xl bg-red-50 text-primary flex items-center justify-center flex-shrink-0 text-2xl">
+                🩸
+              </div>
+              <div>
+                <h3 className="text-lg font-extrabold text-grey-dark">
+                  Konfirmasi Pengajuan Donor Darah
+                </h3>
+                <p className="text-xs text-grey-medium mt-0.5">
+                  Mohon periksa kembali jadwal dan rumah sakit tujuan sebelum mengirim permohonan.
+                </p>
+              </div>
+            </div>
+
+            {/* Pertanyaan Utama */}
+            <div className="my-5 p-4 rounded-xl bg-red-50/50 border border-red-100 text-xs sm:text-sm text-grey-dark leading-relaxed">
+              <p>
+                Apakah Anda yakin ingin mendonorkan darah di{" "}
+                <strong className="text-primary font-bold">
+                  {donorDetails.hospitalName || "Rumah Sakit Tujuan"}
+                </strong>{" "}
+                pada tanggal{" "}
+                <strong className="text-grey-dark font-bold">
+                  {donorDetails.date || "Sesuai Jadwal"}
+                </strong>{" "}
+                pukul{" "}
+                <strong className="text-grey-dark font-bold">
+                  {donorDetails.time || "Sesi Pilihan"}
+                </strong>
+                ?
+              </p>
+            </div>
+
+            {/* Rincian Ringkas Data */}
+            <div className="bg-gray-50/80 rounded-xl p-3.5 border border-gray-200/60 space-y-2 text-xs mb-6">
+              <div className="flex justify-between items-center py-1 border-b border-gray-200/50">
+                <span className="text-grey-medium">Nama Calon Pendonor:</span>
+                <span className="font-bold text-grey-dark">{donorDetails.donorName || "Pendonor"}</span>
+              </div>
+              <div className="flex justify-between items-center py-1 border-b border-gray-200/50">
+                <span className="text-grey-medium">Golongan Darah:</span>
+                <span className="font-extrabold text-primary px-2 py-0.5 rounded bg-red-100 text-xs">
+                  {donorDetails.bloodType || "-"}
+                </span>
+              </div>
+              <div className="flex justify-between items-center py-1 border-b border-gray-200/50">
+                <span className="text-grey-medium">Rumah Sakit:</span>
+                <span className="font-bold text-grey-dark text-right">{donorDetails.hospitalName}</span>
+              </div>
+              <div className="flex justify-between items-center py-1 border-b border-gray-200/50">
+                <span className="text-grey-medium">Jadwal Donor:</span>
+                <span className="font-bold text-grey-dark text-right">{donorDetails.date} ({donorDetails.time})</span>
+              </div>
+              <div className="flex justify-between items-center py-1">
+                <span className="text-grey-medium">Dokumen Rujukan:</span>
+                <span className="font-medium text-grey-dark">
+                  {selectedFile ? (
+                    <span className="text-green-700 font-semibold">✓ Dilampirkan ({selectedFile.name})</span>
+                  ) : (
+                    <span className="text-gray-400 italic">Tanpa Surat Rujukan</span>
+                  )}
+                </span>
+              </div>
+            </div>
+
+            {/* Tombol Konfirmasi */}
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+              <button
+                type="button"
+                onClick={() => setShowConfirmModal(false)}
+                disabled={loading}
+                className="px-4 py-2.5 rounded-xl border border-gray-300 text-grey-dark hover:bg-gray-50 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Periksa Kembali
+              </button>
+              <button
+                type="button"
+                onClick={handleExecuteSubmit}
+                disabled={loading}
+                className="px-6 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {loading ? (
+                  <>
+                    <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    <span>Mengirim...</span>
+                  </>
+                ) : (
+                  <span>Ya, Saya Yakin Kirim ➜</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Success Modal */}
       {showModal && (

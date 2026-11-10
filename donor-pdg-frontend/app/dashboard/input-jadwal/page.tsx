@@ -96,6 +96,7 @@ export default function InputJadwalPage() {
     if (typeof window !== "undefined") {
       sessionStorage.setItem("donor_step_jadwal", "true");
       sessionStorage.setItem("donation_hospital_id", selectedHospitalId);
+      sessionStorage.setItem("donation_hospital_name", selectedHospital?.name || "Rumah Sakit");
       sessionStorage.setItem("donation_date", finalDate);
       sessionStorage.setItem("donation_time", selectedTime);
     }
