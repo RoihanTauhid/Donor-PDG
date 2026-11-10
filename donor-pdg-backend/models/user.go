@@ -17,8 +17,10 @@ type User struct {
 	Rhesus       string     `gorm:"type:varchar(5);default:'+'" json:"rhesus"`
 	Gender       string     `gorm:"type:varchar(20)" json:"gender"`
 	BirthDate    string     `gorm:"type:varchar(30)" json:"birth_date"`
-	KtpImage     string     `gorm:"type:varchar(255)" json:"ktp_image"`
-	LastDonation *time.Time `json:"last_donation"`
+	KtpImage        string     `gorm:"type:varchar(255)" json:"ktp_image"`
+	Status          string     `gorm:"type:varchar(20);default:'pending'" json:"status"` // 'pending', 'approved', 'rejected'
+	RejectionReason string     `gorm:"type:text" json:"rejection_reason"`
+	LastDonation    *time.Time `json:"last_donation"`
 	CreatedAt    time.Time  `json:"created_at"`
 	UpdatedAt    time.Time  `json:"updated_at"`
 }

@@ -94,6 +94,33 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
+      {/* Pending User Verification Notice Banner */}
+      {stats && (stats.pending_users ?? 0) > 0 && (
+        <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs animate-in fade-in">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-xs sm:text-sm font-bold text-amber-900">
+                Ada {stats.pending_users} calon pendonor baru menunggu validasi KTP & persetujuan akun
+              </p>
+              <p className="text-[11px] text-amber-700">
+                Pemeriksaan data KTP dan NIK diperlukan sebelum pengguna dapat mengakses fitur pendonoran darah.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/admin/dashboard/verifikasi-user"
+            className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shadow-xs transition-colors shrink-0 whitespace-nowrap"
+          >
+            Validasi Sekarang →
+          </Link>
+        </div>
+      )}
+
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* Total Stok Kota */}
@@ -116,14 +143,21 @@ export default function AdminDashboardPage() {
           </Link>
         </div>
 
-        {/* Pendonor Terdaftar */}
+        {/* Pendonor Terdaftar & Verifikasi */}
         <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-6 shadow-xs">
-          <p className="text-xs font-semibold text-grey-medium uppercase">Pendonor Terdaftar</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-semibold text-grey-medium uppercase">Pendonor Terdaftar</p>
+            {(stats?.pending_users ?? 0) > 0 && (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                {stats?.pending_users} Menunggu
+              </span>
+            )}
+          </div>
           <h2 className="text-4xl font-extrabold text-grey-dark my-2">
             {loading ? "..." : stats?.total_users ?? 0}
           </h2>
-          <Link href="/admin/dashboard/pendonor" className="text-xs font-bold text-primary hover:underline">
-            Lihat Data Pendonor →
+          <Link href="/admin/dashboard/verifikasi-user" className="text-xs font-bold text-primary hover:underline">
+            Verifikasi Calon Pendonor →
           </Link>
         </div>
 

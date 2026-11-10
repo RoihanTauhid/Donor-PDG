@@ -3,18 +3,19 @@ DAFTAR AKUN SISTEM DONOR PDG (3 ROLE: ADMIN, RUMAH SAKIT, PENDONOR)
 ================================================================================
 
 1. ROLE PENDONOR (USER)
-   - Status   : Database telah di-reset (bersih). Silakan daftarkan akun baru di menu Registrasi!
-   - Rekomendasi Data Registrasi Testing:
-     * Nama     : Pendonor Uji Coba
-     * Email    : pendonor@example.com (atau email bebas)
-     * Password : password123
-     * No. Telp : 081234567890
-   - Dashboard: /dashboard/stok-darah
-   - Fitur Baru:
-     * Alur donor bertahap (Persyaratan centang 2 checkbox -> Isi Formulir -> Input Jadwal -> Rujukan).
-     * Format tanggal baku Bahasa Indonesia (contoh: 13 November 2026).
-     * Booking darah dengan kebutuhan spesifik & riwayat booking.
-     * Halaman Postingan resmi (read-only) untuk panggilan darurat dari RS & Admin.
+   - Akun Terdaftar (Sudah Disetujui):
+     * Email    : roihanntauhidd@gmail.com
+     * Password : password123 (atau sesuai yang didaftarkan)
+     * Status   : approved (Aktif)
+   - Alur Pendaftaran Baru & Verifikasi Keamanan:
+     * Saat warga mendaftar (Nama, NIK, Tgl Lahir, Golongan Darah, Alamat, Foto KTP), status akun otomatis "pending".
+     * User belum dapat login sebelum akun divalidasi oleh Super Admin demi mencegah penyusup/data fiktif.
+     * Super Admin memvalidasi foto KTP & NIK di menu "Verifikasi Akun", lalu klik "Setujui" (atau "Tolak" jika data tidak valid).
+     * Setelah disetujui, user dapat langsung login ke Dashboard (/dashboard).
+   - Fitur User:
+     * Dashboard interaktif & rekap riwayat donor / pemesanan darah.
+     * Kartu Identitas Digital Pendonor di menu Profil (/dashboard/profil).
+     * Form donor & booking terisi otomatis dari data registrasi KTP.
 
 2. ROLE RUMAH SAKIT (HOSPITAL)
    - Akun 1 (Semen Padang Hospital):
@@ -45,6 +46,7 @@ DAFTAR AKUN SISTEM DONOR PDG (3 ROLE: ADMIN, RUMAH SAKIT, PENDONOR)
      * Role     : admin
      * Dashboard: /admin/dashboard
    - Fitur    :
+     * Validasi & Verifikasi Akun Pengguna (/admin/dashboard/verifikasi-user): Mencocokkan berkas foto KTP & NIK pendaftar sebelum menyetujui akun (mencegah akun fiktif/penyusup).
      * Mendaftarkan & verifikasi akun Rumah Sakit resmi (mencegah faskes fiktif).
      * Monitoring stok darah agregat seluruh faskes se-Kota Padang.
      * Audit log pemantauan seluruh riwayat permohonan donor & booking darah se-kota (read-only audit).

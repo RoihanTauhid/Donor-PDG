@@ -34,6 +34,7 @@ export interface CreateDonationPayload {
 
 export interface AdminStats {
   total_users: number;
+  pending_users?: number;
   total_hospitals: number;
   total_donations: number;
   pending_donations: number;

@@ -32,6 +32,7 @@ type donationService struct {
 
 type AdminStatsResponse struct {
 	TotalUsers       int64 `json:"total_users"`
+	PendingUsers     int64 `json:"pending_users"`
 	TotalHospitals   int64 `json:"total_hospitals"`
 	TotalDonations   int64 `json:"total_donations"`
 	PendingDonations int64 `json:"pending_donations"`
@@ -238,15 +239,17 @@ func (s *donationService) GetAdminStats() (AdminStatsResponse, error) {
 	}
 
 	// 2. Jika tidak ada di Redis, hitung dari Database menggunakan config.DB
-	var totalUsers, totalHospitals, totalDonations, pendingDonations int64
+	var totalUsers, pendingUsers, totalHospitals, totalDonations, pendingDonations int64
 
-	config.DB.Model(&models.User{}).Count(&totalUsers)
+	config.DB.Model(&models.User{}).Where("role = ?", "user").Count(&totalUsers)
+	config.DB.Model(&models.User{}).Where("role = ? AND status = ?", "user", "pending").Count(&pendingUsers)
 	config.DB.Model(&models.HospitalBlood{}).Count(&totalHospitals)
 	config.DB.Model(&models.Donation{}).Count(&totalDonations)
 	config.DB.Model(&models.Donation{}).Where("status = ?", "pending").Count(&pendingDonations)
 
 	stats := AdminStatsResponse{
 		TotalUsers:       totalUsers,
+		PendingUsers:     pendingUsers,
 		TotalHospitals:   totalHospitals,
 		TotalDonations:   totalDonations,
 		PendingDonations: pendingDonations,

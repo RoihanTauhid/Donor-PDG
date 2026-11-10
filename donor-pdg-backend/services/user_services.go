@@ -20,6 +20,9 @@ type UserService interface {
 	Login(email string, password string) (string, error)
 	GetProfile(id uint) (*models.User, error)
 	UpdateProfile(id uint, input *models.User) (*models.User, error)
+	GetAllUsers(role string, status string, search string) ([]models.User, error)
+	VerifyUser(id uint, status string, rejectionReason string) (*models.User, error)
+	DeleteUser(id uint) error
 }
 
 type userService struct {
@@ -44,10 +47,20 @@ func (s *userService) Register(user *models.User) error {
 	}
 
 	user.Password = string(hashedPassword)
+	if user.Role == "" {
+		user.Role = "user"
+	}
+	// Akun user (pendonor) wajib divalidasi oleh Super Admin sebelum bisa login
+	if user.Role == "user" {
+		user.Status = "pending"
+	} else {
+		user.Status = "approved"
+	}
+
 	return s.repo.Create(user)
 }
 
-// Login menangani proses verifikasi email dan password
+// Login menangani proses verifikasi email dan password serta status verifikasi
 func (s *userService) Login(email string, password string) (string, error) {
 	// 1. Cari user berdasarkan email
 	user, err := s.repo.FindByEmail(email)
@@ -61,7 +74,21 @@ func (s *userService) Login(email string, password string) (string, error) {
 		return "", errors.New("email atau password salah")
 	}
 
-	// 3. Jika password cocok, buatkan Token JWT
+	// 3. Verifikasi status akun untuk role user (pendonor)
+	if user.Role == "user" {
+		if user.Status == "pending" {
+			return "", errors.New("Akun Anda sedang dalam proses verifikasi oleh Super Admin. Harap menunggu hingga data identitas & KTP Anda divalidasi demi keamanan.")
+		}
+		if user.Status == "rejected" {
+			msg := "Pendaftaran akun Anda ditolak oleh Super Admin."
+			if user.RejectionReason != "" {
+				msg += " Alasan: " + user.RejectionReason
+			}
+			return "", errors.New(msg)
+		}
+	}
+
+	// 4. Jika password cocok dan akun disetujui, buatkan Token JWT
 	token, err := utils.GenerateToken(user)
 	if err != nil {
 		return "", err
@@ -149,4 +176,41 @@ func (s *userService) UpdateProfile(id uint, input *models.User) (*models.User, 
 	config.RedisClient.Del(ctx, cacheKey)
 
 	return user, nil
+}
+
+// GetAllUsers mengambil daftar user untuk dashboard admin
+func (s *userService) GetAllUsers(role string, status string, search string) ([]models.User, error) {
+	users, err := s.repo.GetAllUsers(role, status, search)
+	if err != nil {
+		return nil, err
+	}
+	// Kosongkan password demi keamanan
+	for i := range users {
+		users[i].Password = ""
+	}
+	return users, nil
+}
+
+// VerifyUser menyetujui atau menolak akun pengguna oleh Super Admin
+func (s *userService) VerifyUser(id uint, status string, rejectionReason string) (*models.User, error) {
+	user, err := s.repo.UpdateStatus(id, status, rejectionReason)
+	if err != nil {
+		return nil, err
+	}
+
+	// Invalidate cache
+	ctx := context.Background()
+	config.RedisClient.Del(ctx, fmt.Sprintf("user:profile:%d", id))
+	config.RedisClient.Del(ctx, "admin:stats")
+
+	user.Password = ""
+	return user, nil
+}
+
+// DeleteUser menghapus akun pengguna (khusus super admin untuk spam/fake accounts)
+func (s *userService) DeleteUser(id uint) error {
+	ctx := context.Background()
+	config.RedisClient.Del(ctx, fmt.Sprintf("user:profile:%d", id))
+	config.RedisClient.Del(ctx, "admin:stats")
+	return s.repo.Delete(id)
 }

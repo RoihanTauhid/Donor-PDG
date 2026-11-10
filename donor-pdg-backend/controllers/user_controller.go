@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -78,8 +79,8 @@ func (c *UserController) Register(ctx *gin.Context) {
 
 	user.Password = ""
 
-	ctx.JSON(http.StatusOK, gin.H{
-		"message": "Registrasi akun berhasil",
+	ctx.JSON(http.StatusCreated, gin.H{
+		"message": "Pendaftaran berhasil! Akun Anda sedang dalam antrean verifikasi oleh Super Admin PMI Kota Padang demi keamanan data. Anda dapat login setelah identitas Anda divalidasi.",
 		"data":    user,
 	})
 }
@@ -93,6 +94,7 @@ func (c *UserController) Register(ctx *gin.Context) {
 // @Param request body object{email=string,password=string} true "Kredensial Login"
 // @Success 200 {object} map[string]interface{} "Login berhasil"
 // @Failure 401 {object} map[string]interface{} "Unauthorized"
+// @Failure 403 {object} map[string]interface{} "Forbidden (Akun Belum Diverifikasi atau Ditolak)"
 // @Router /login [post]
 func (c *UserController) Login(ctx *gin.Context) {
 	var input struct {
@@ -107,7 +109,12 @@ func (c *UserController) Login(ctx *gin.Context) {
 
 	token, err := c.service.Login(input.Email, input.Password)
 	if err != nil {
-		ctx.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		errStr := err.Error()
+		if strings.Contains(errStr, "proses verifikasi") || strings.Contains(errStr, "ditolak") {
+			ctx.JSON(http.StatusForbidden, gin.H{"error": errStr})
+			return
+		}
+		ctx.JSON(http.StatusUnauthorized, gin.H{"error": errStr})
 		return
 	}
 
@@ -220,5 +227,105 @@ func (c *UserController) UpdateProfile(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Profil berhasil diperbarui",
 		"data":    updatedUser,
+	})
+}
+
+// GetAdminUsers mengambil daftar seluruh pengguna untuk Super Admin
+// @Summary Ambil daftar pengguna (Admin)
+// @Description Menampilkan daftar pengguna yang mendaftar beserta data KTP dan status verifikasi
+// @Tags Admin (User Management)
+// @Produce json
+// @Security BearerAuth
+// @Router /admin/users [get]
+func (c *UserController) GetAdminUsers(ctx *gin.Context) {
+	role := ctx.DefaultQuery("role", "user")
+	status := ctx.Query("status")
+	search := ctx.Query("search")
+
+	users, err := c.service.GetAllUsers(role, status, search)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memuat data pengguna: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Berhasil memuat data pengguna",
+		"data":    users,
+	})
+}
+
+// VerifyUser menyetujui atau menolak akun pengguna
+// @Summary Verifikasi akun pengguna (Admin)
+// @Description Super Admin memvalidasi berkas KTP dan menyetujui (approve) atau menolak (reject) akun user
+// @Tags Admin (User Management)
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path int true "ID Pengguna"
+// @Param request body object{status=string,rejection_reason=string} true "Status Baru (approved/rejected)"
+// @Router /admin/users/{id}/verify [put]
+func (c *UserController) VerifyUser(ctx *gin.Context) {
+	idParam := ctx.Param("id")
+	id, err := strconv.ParseUint(idParam, 10, 32)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID pengguna tidak valid"})
+		return
+	}
+
+	var input struct {
+		Status          string `json:"status" binding:"required"`
+		RejectionReason string `json:"rejection_reason"`
+	}
+
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if input.Status != "approved" && input.Status != "rejected" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Status harus 'approved' atau 'rejected'"})
+		return
+	}
+
+	updatedUser, err := c.service.VerifyUser(uint(id), input.Status, input.RejectionReason)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memverifikasi pengguna: " + err.Error()})
+		return
+	}
+
+	msg := "Akun pengguna berhasil disetujui"
+	if input.Status == "rejected" {
+		msg = "Akun pengguna berhasil ditolak"
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": msg,
+		"data":    updatedUser,
+	})
+}
+
+// DeleteUser menghapus akun pengguna secara permanen (Khusus Admin)
+// @Summary Hapus akun pengguna (Admin)
+// @Description Menghapus akun pengguna dari database (untuk akun spam/fiktif)
+// @Tags Admin (User Management)
+// @Security BearerAuth
+// @Param id path int true "ID Pengguna"
+// @Router /admin/users/{id} [delete]
+func (c *UserController) DeleteUser(ctx *gin.Context) {
+	idParam := ctx.Param("id")
+	id, err := strconv.ParseUint(idParam, 10, 32)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID pengguna tidak valid"})
+		return
+	}
+
+	err = c.service.DeleteUser(uint(id))
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus akun pengguna: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Akun pengguna berhasil dihapus",
 	})
 }

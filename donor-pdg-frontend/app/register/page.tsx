@@ -449,25 +449,41 @@ export default function RegisterPage() {
       {/* Success Modal */}
       {showSuccessModal && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 text-center animate-in fade-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 sm:p-8 text-center animate-in fade-in zoom-in-95 duration-200">
+            <div className="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4 border-4 border-amber-50">
               <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
               </svg>
             </div>
 
-            <h3 className="text-lg font-extrabold text-grey-dark mb-1">
-              Pendaftaran Berhasil!
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 mb-3">
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              Menunggu Validasi Super Admin
+            </div>
+
+            <h3 className="text-lg sm:text-xl font-extrabold text-grey-dark mb-2">
+              Pendaftaran Berhasil Diajukan!
             </h3>
-            <p className="text-xs text-grey-medium mb-6 leading-relaxed">
-              Akun Anda telah terdaftar lengkap beserta data identitas kependudukan. Sekarang Anda dapat login untuk langsung mendonorkan atau memesan darah tanpa repot mengisi NIK lagi.
+            <p className="text-xs text-grey-medium mb-4 leading-relaxed">
+              Data identitas dan dokumen KTP Anda telah tersimpan dengan aman. Demi mencegah data fiktif dan penyusup, Super Admin PMI Kota Padang akan memvalidasi keabsahan data Anda terlebih dahulu sebelum akun diaktifkan.
             </p>
+
+            <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-[11px] text-grey-dark text-left space-y-1.5 mb-6">
+              <div className="flex items-start gap-2">
+                <span className="text-primary font-bold">✓</span>
+                <span>Data NIK, Golongan Darah, dan KTP masuk ke antrean verifikasi resmi.</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <span className="text-primary font-bold">✓</span>
+                <span>Setelah disetujui Super Admin, Anda dapat langsung login dan menggunakan seluruh layanan secara otomatis tanpa perlu mengisi ulang KTP.</span>
+              </div>
+            </div>
 
             <button
               onClick={closeSuccessModal}
-              className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 rounded-xl transition-colors text-xs"
+              className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3.5 rounded-xl transition-colors text-xs shadow-sm"
             >
-              Masuk ke Halaman Login
+              Mengerti & Kembali ke Halaman Login
             </button>
           </div>
         </div>

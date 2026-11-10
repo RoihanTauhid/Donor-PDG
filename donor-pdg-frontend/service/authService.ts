@@ -13,6 +13,8 @@ export interface UserProfile {
   blood_type?: string;
   rhesus?: string;
   ktp_image?: string;
+  status?: string;
+  rejection_reason?: string;
   last_donation?: string;
   created_at?: string;
 }

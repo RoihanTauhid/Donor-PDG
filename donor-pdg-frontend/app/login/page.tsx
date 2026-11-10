@@ -68,9 +68,38 @@ export default function LoginPage() {
 
         <form className="w-full space-y-4" onSubmit={handleLogin}>
           {error && (
-            <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md">
-              {error}
-            </div>
+            error.toLowerCase().includes("verifikasi") ? (
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl text-left space-y-2 animate-in fade-in duration-200">
+                <div className="flex items-center gap-2 text-amber-800 font-bold text-xs">
+                  <svg className="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Akun Menunggu Validasi</span>
+                </div>
+                <p className="text-xs text-amber-700 leading-relaxed">
+                  {error}
+                </p>
+                <div className="text-[11px] text-amber-600/80 pt-1 border-t border-amber-200/60">
+                  Hubungi Call Center PMI / Dinkes jika membutuhkan validasi darurat.
+                </div>
+              </div>
+            ) : error.toLowerCase().includes("ditolak") ? (
+              <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-left space-y-2 animate-in fade-in duration-200">
+                <div className="flex items-center gap-2 text-red-800 font-bold text-xs">
+                  <svg className="w-4 h-4 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                  <span>Pendaftaran Ditolak</span>
+                </div>
+                <p className="text-xs text-red-700 leading-relaxed">
+                  {error}
+                </p>
+              </div>
+            ) : (
+              <div className="p-3 text-xs sm:text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl text-center">
+                {error}
+              </div>
+            )
           )}
 
           {/* Email Input */}
