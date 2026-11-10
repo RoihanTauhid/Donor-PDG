@@ -18,55 +18,8 @@ interface CityBookingItem {
   telepon?: string;
 }
 
-const initialCityBookings: CityBookingItem[] = [
-  {
-    id: 1,
-    namaPasien: "Syahrul Gunawan Asri",
-    golonganDarah: "A+",
-    jumlahKantong: 2,
-    tanggal: "2026-11-12",
-    pickupTime: "08:00 - 10:00 WIB",
-    hospitalName: "RSUP Dr. M. Djamil",
-    keterangan: "Operasi bedah ortopedi darurat",
-    status: "pending",
-  },
-  {
-    id: 2,
-    namaPasien: "Budi Santoso",
-    golonganDarah: "B+",
-    jumlahKantong: 1,
-    tanggal: "2026-11-13",
-    pickupTime: "10:00 - 12:00 WIB",
-    hospitalName: "Semen Padang Hospital",
-    keterangan: "Transfusi darah rutin penderita thalassemia",
-    status: "ready",
-  },
-  {
-    id: 3,
-    namaPasien: "Andi Saputra",
-    golonganDarah: "O+",
-    jumlahKantong: 3,
-    tanggal: "2026-11-10",
-    pickupTime: "13:00 - 15:00 WIB",
-    hospitalName: "RSUD dr. Rasidin",
-    keterangan: "Penanganan anemia gravis pasca melahirkan",
-    status: "completed",
-  },
-  {
-    id: 4,
-    namaPasien: "Citra Kirana",
-    golonganDarah: "AB+",
-    jumlahKantong: 2,
-    tanggal: "2026-11-09",
-    pickupTime: "15:00 - 17:00 WIB",
-    hospitalName: "Semen Padang Hospital",
-    keterangan: "Persiapan tindakan operasi caesar",
-    status: "completed",
-  },
-];
-
 export default function BookingDarahPage() {
-  const [bookings, setBookings] = useState<CityBookingItem[]>(initialCityBookings);
+  const [bookings, setBookings] = useState<CityBookingItem[]>([]);
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [selectedItem, setSelectedItem] = useState<CityBookingItem | null>(null);
@@ -76,21 +29,26 @@ export default function BookingDarahPage() {
       try {
         const local = JSON.parse(localStorage.getItem("local_blood_bookings") || "[]");
         if (local && local.length > 0) {
-          const formattedLocal: CityBookingItem[] = local.map((item: any, idx: number) => ({
+          const validLocal = local.filter(
+            (item: any) =>
+              item.userEmail !== "roihanntauhidd@gmail.com" &&
+              ![101, 102, 103, 104].includes(item.id)
+          );
+          const formattedLocal: CityBookingItem[] = validLocal.map((item: any, idx: number) => ({
             id: item.id || Date.now() + idx,
             namaPasien: item.namaPasien || "Pasien",
             golonganDarah: item.golonganDarah || "O",
             jumlahKantong: item.jumlahKantong || 1,
             tanggal: item.tanggal,
             pickupTime: item.pickupTime || "",
-            hospitalName: item.hospitalName || item.rumahSakit || "RSUP Dr. M. Djamil",
+            hospitalName: item.hospitalName || item.rumahSakit || "Rumah Sakit",
             hospitalAddress: item.hospitalAddress || "",
             keterangan: item.keterangan || "Permintaan kantong darah pasien",
             status: item.status || ("pending" as const),
             referralLetter: item.referralLetter || null,
             telepon: item.telepon || "",
           }));
-          setBookings([...formattedLocal, ...initialCityBookings]);
+          setBookings(formattedLocal);
         }
       } catch (err) {
         console.error("Gagal membaca booking lokal:", err);

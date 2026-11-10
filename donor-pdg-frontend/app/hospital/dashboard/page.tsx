@@ -89,6 +89,30 @@ export default function HospitalDashboardPage() {
 
   const handlePublishEmergency = (e: React.FormEvent) => {
     e.preventDefault();
+    if (typeof window !== "undefined") {
+      try {
+        const existing = JSON.parse(localStorage.getItem("local_official_posts") || "[]");
+        const newPost = {
+          id: Date.now(),
+          authorType: "hospital",
+          authorName: hospital?.name || "Rumah Sakit",
+          authorRoleTitle: "Unit Transfusi Darah / Bank Darah",
+          category: "urgent",
+          title: `Dibutuhkan Segera ${emergencyQuantity} Kantong Darah Golongan ${emergencyBloodType} di ${hospital?.name || "Rumah Sakit"}`,
+          description: emergencyNote || `Stok darah golongan ${emergencyBloodType} menipis. Pendonor sukarela diharapkan segera menuju faskes terkait.`,
+          bloodTypeNeeded: emergencyBloodType,
+          quantityNeeded: Number(emergencyQuantity) || 1,
+          location: hospital?.address || "Kota Padang",
+          date: new Date().toISOString().split("T")[0],
+          contactName: `Petugas UTD ${hospital?.name || "RS"}`,
+          contactPhone: emergencyContact || hospital?.phone || "0751-32371",
+        };
+        localStorage.setItem("local_official_posts", JSON.stringify([newPost, ...existing]));
+      } catch (err) {
+        console.warn("Gagal menyimpan siaran darurat:", err);
+      }
+    }
+
     setSuccessMsg(
       `🚨 Panggilan Darurat Berhasil Disiarkan: Dibutuhkan ${emergencyQuantity} kantong darah Gol. ${emergencyBloodType} di ${hospital?.name || "Rumah Sakit"}!`
     );

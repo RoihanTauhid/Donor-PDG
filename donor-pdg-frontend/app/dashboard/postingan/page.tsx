@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { formatIndonesianDate } from "@/utils/formatDate";
 
 interface OfficialPost {
@@ -32,8 +32,8 @@ const mockOfficialPosts: OfficialPost[] = [
     quantityNeeded: 4,
     location: "Gedung UTD RSUP Dr. M. Djamil, Jl. Perintis Kemerdekaan, Padang",
     date: "2026-11-09",
-    contactName: "dr. Nurul (Petugas UTD)",
-    contactPhone: "081234567890",
+    contactName: "Call Center UTD RSUP M. Djamil",
+    contactPhone: "0751-32371",
   },
   {
     id: 2,
@@ -61,7 +61,7 @@ const mockOfficialPosts: OfficialPost[] = [
     location: "Jl. By Pass KM 7, Pisang, Kec. Pauh, Kota Padang",
     date: "2026-11-08",
     contactName: "Bank Darah SPH",
-    contactPhone: "081166778899",
+    contactPhone: "0751-777888",
   },
   {
     id: 4,
@@ -89,16 +89,29 @@ const mockOfficialPosts: OfficialPost[] = [
     location: "Jl. Air Dingin, Balai Gadang, Koto Tangah, Kota Padang",
     date: "2026-11-07",
     contactName: "Unit Pelayanan Darah RSUD",
-    contactPhone: "081399887766",
+    contactPhone: "0751-499158",
   },
 ];
 
 export default function PostinganPage() {
-  const [posts] = useState<OfficialPost[]>(mockOfficialPosts);
+  const [posts, setPosts] = useState<OfficialPost[]>(mockOfficialPosts);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedBlood, setSelectedBlood] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [activeDetailPost, setActiveDetailPost] = useState<OfficialPost | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const local = JSON.parse(localStorage.getItem("local_official_posts") || "[]");
+        if (local && local.length > 0) {
+          setPosts([...local, ...mockOfficialPosts]);
+        }
+      } catch (e) {
+        console.warn("Gagal memuat postingan darurat lokal:", e);
+      }
+    }
+  }, []);
 
   const filteredPosts = posts.filter((post) => {
     const matchCategory = selectedCategory === "all" || post.category === selectedCategory;
@@ -316,19 +329,31 @@ export default function PostinganPage() {
                   Lihat Selengkapnya →
                 </button>
 
-                <a
-                  href={`https://wa.me/${post.contactPhone.replace(/^0/, "62")}?text=${encodeURIComponent(
-                    `Halo ${post.authorName}, saya ingin menanyakan perihal pengumuman donor darah: "${post.title}"`
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors shadow-xs"
-                >
-                  <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z" />
-                  </svg>
-                  <span>Hubungi Faskes</span>
-                </a>
+                {post.contactPhone.replace(/\D/g, "").startsWith("08") ? (
+                  <a
+                    href={`https://wa.me/${post.contactPhone.replace(/^0/, "62").replace(/\D/g, "")}?text=${encodeURIComponent(
+                      `Halo ${post.authorName}, saya ingin menanyakan perihal pengumuman donor darah: "${post.title}"`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors shadow-xs"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z" />
+                    </svg>
+                    <span>Chat WhatsApp</span>
+                  </a>
+                ) : (
+                  <a
+                    href={`tel:${post.contactPhone.replace(/[^0-9+]/g, "")}`}
+                    className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors shadow-xs"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                    <span>Telepon ({post.contactPhone})</span>
+                  </a>
+                )}
               </div>
             </div>
           ))}
@@ -407,16 +432,25 @@ export default function PostinganPage() {
                 Tutup
               </button>
 
-              <a
-                href={`https://wa.me/${activeDetailPost.contactPhone.replace(/^0/, "62")}?text=${encodeURIComponent(
-                  `Halo ${activeDetailPost.authorName}, saya ingin menanyakan perihal pengumuman donor darah: "${activeDetailPost.title}"`
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-xs"
-              >
-                <span>Chat via WhatsApp</span>
-              </a>
+              {activeDetailPost.contactPhone.replace(/\D/g, "").startsWith("08") ? (
+                <a
+                  href={`https://wa.me/${activeDetailPost.contactPhone.replace(/^0/, "62").replace(/\D/g, "")}?text=${encodeURIComponent(
+                    `Halo ${activeDetailPost.authorName}, saya ingin menanyakan perihal pengumuman donor darah: "${activeDetailPost.title}"`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-xs"
+                >
+                  <span>Chat via WhatsApp</span>
+                </a>
+              ) : (
+                <a
+                  href={`tel:${activeDetailPost.contactPhone.replace(/[^0-9+]/g, "")}`}
+                  className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary/90 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors shadow-xs"
+                >
+                  <span>Telepon ({activeDetailPost.contactPhone})</span>
+                </a>
+              )}
             </div>
           </div>
         </div>

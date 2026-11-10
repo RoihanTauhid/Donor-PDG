@@ -52,7 +52,7 @@ export default function GolDarahPage() {
       const formData = new FormData();
       formData.append("name", name);
       formData.append("address", address);
-      formData.append("phone", phone || "081234567890");
+      formData.append("phone", phone || "0751-00000");
 
       if (imageFile) {
         formData.append("image", imageFile);

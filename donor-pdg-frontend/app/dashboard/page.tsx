@@ -46,13 +46,19 @@ export default function UserDashboardOverviewPage() {
             const raw = localStorage.getItem("local_blood_bookings");
             const localList: any[] = raw ? JSON.parse(raw) : [];
             const userBookings = localList.filter((b) => {
-              if (b.userEmail && currentUser?.email) {
-                return b.userEmail.toLowerCase() === currentUser.email.toLowerCase();
+              if (b.userEmail === "roihanntauhidd@gmail.com" || b.userId === 9) return false;
+              if ([101, 102, 103, 104].includes(b.id)) return false;
+
+              if (currentUser?.email) {
+                if (b.userEmail) {
+                  return b.userEmail.toLowerCase() === currentUser.email.toLowerCase();
+                }
+                if (b.userId && currentUser.id) {
+                  return b.userId === currentUser.id;
+                }
+                return false;
               }
-              if (b.namaPasien && currentUser?.name) {
-                return b.namaPasien.toLowerCase().includes(currentUser.name.toLowerCase());
-              }
-              return true;
+              return false;
             });
             setBookings(userBookings);
           } catch (e) {

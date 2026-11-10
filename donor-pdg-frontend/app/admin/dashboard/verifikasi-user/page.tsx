@@ -125,6 +125,12 @@ export default function VerifikasiUserPage() {
     }
   };
 
+  const formatBloodDisplay = (bt?: string, rh?: string) => {
+    if (!bt) return "-";
+    if (bt.includes("+") || bt.includes("-")) return bt;
+    return `${bt}${rh || "+"}`;
+  };
+
   const getKtpUrl = (path?: string) => {
     if (!path) return "";
     if (path.startsWith("http")) return path;
@@ -328,7 +334,7 @@ export default function VerifikasiUserPage() {
                         {/* Golongan Darah */}
                         <td className="px-4 py-3.5 text-center align-top">
                           <span className="inline-flex items-center justify-center min-w-9 h-9 px-2 rounded-xl bg-red-100 text-primary font-black text-xs shadow-xs">
-                            {user.blood_type ? `${user.blood_type}${user.rhesus || "+"}` : "-"}
+                            {formatBloodDisplay(user.blood_type, user.rhesus)}
                           </span>
                         </td>
 
@@ -460,7 +466,7 @@ export default function VerifikasiUserPage() {
               </div>
               <div>
                 <span className="text-[10px] text-grey-medium block">Gol. Darah</span>
-                <span className="font-bold text-grey-dark">{selectedKtpUser.blood_type ? `${selectedKtpUser.blood_type}${selectedKtpUser.rhesus || "+"}` : "-"}</span>
+                <span className="font-bold text-grey-dark">{formatBloodDisplay(selectedKtpUser.blood_type, selectedKtpUser.rhesus)}</span>
               </div>
               <div>
                 <span className="text-[10px] text-grey-medium block">Tanggal Lahir</span>
@@ -583,3 +589,4 @@ export default function VerifikasiUserPage() {
     </div>
   );
 }
+

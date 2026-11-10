@@ -11,47 +11,9 @@ interface BloodBookingHistory {
   tanggal: string;
   keterangan: string;
   rumahSakit?: string;
+  hospitalPhone?: string;
   status?: "pending" | "ready" | "completed";
 }
-
-const mockBloodRequests: BloodBookingHistory[] = [
-  {
-    id: 101,
-    namaPasien: "Keluarga Roihan",
-    golonganDarah: "O",
-    tanggal: "2026-11-10",
-    rumahSakit: "RSUP Dr. M. Djamil",
-    keterangan: "Operasi caesar darurat di RSUP Dr. M. Djamil",
-    status: "ready",
-  },
-  {
-    id: 102,
-    namaPasien: "Ahmad Fauzan",
-    golonganDarah: "A",
-    tanggal: "2026-11-05",
-    rumahSakit: "RS Semen Padang",
-    keterangan: "Transfusi rutin anemia kronis di RS Semen Padang",
-    status: "completed",
-  },
-  {
-    id: 103,
-    namaPasien: "Siti Rahmawati",
-    golonganDarah: "B",
-    tanggal: "2026-11-13",
-    rumahSakit: "RSUP Dr. M. Djamil",
-    keterangan: "Tindakan bedah ortopedi fraktur tulang panggul",
-    status: "pending",
-  },
-  {
-    id: 104,
-    namaPasien: "Budi Pratama",
-    golonganDarah: "AB",
-    tanggal: "2026-11-14",
-    rumahSakit: "RSUD dr. Rasidin",
-    keterangan: "Transfusi trombosit dan PRC darurat",
-    status: "pending",
-  },
-];
 
 export default function PermintaanDarahPage() {
   const [requestList, setRequestList] = useState<BloodBookingHistory[]>([]);
@@ -63,20 +25,26 @@ export default function PermintaanDarahPage() {
     if (typeof window !== "undefined") {
       try {
         const local = JSON.parse(localStorage.getItem("local_blood_bookings") || "[]");
-        const formattedLocal: BloodBookingHistory[] = local.map((item: any, idx: number) => ({
+        const validLocal = local.filter(
+          (item: any) =>
+            item.userEmail !== "roihanntauhidd@gmail.com" &&
+            ![101, 102, 103, 104].includes(item.id)
+        );
+        const formattedLocal: BloodBookingHistory[] = validLocal.map((item: any, idx: number) => ({
           id: item.id || Date.now() + idx,
           namaPasien: item.namaPasien || "Nama Pasien",
           golonganDarah: item.golonganDarah || "O",
           tanggal: item.tanggal,
           rumahSakit: item.hospitalName || item.rumahSakit || "Rumah Sakit",
+          hospitalPhone: item.hospitalPhone || "",
           keterangan: item.keterangan || "Permintaan kantong darah transfusi",
           status: (item.status || "pending") as any,
         }));
 
-        setRequestList([...formattedLocal, ...mockBloodRequests]);
+        setRequestList(formattedLocal);
       } catch (err) {
         console.error("Gagal membaca daftar permintaan darah:", err);
-        setRequestList(mockBloodRequests);
+        setRequestList([]);
       }
     }
   }, []);
@@ -321,14 +289,16 @@ export default function PermintaanDarahPage() {
               >
                 Tutup
               </button>
-              <a
-                href={`https://wa.me/6281234567890?text=Halo%20saya%20ingin%20menanyakan%20perkembangan%20permintaan%20darah%20untuk%20pasien%20${encodeURIComponent(selectedDetail.namaPasien)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm"
-              >
-                <span>Hubungi Faskes</span>
-              </a>
+              {selectedDetail.hospitalPhone && (
+                <a
+                  href={`https://wa.me/${selectedDetail.hospitalPhone.replace(/^0/, "62").replace(/\D/g, "")}?text=Halo%20${encodeURIComponent(selectedDetail.rumahSakit || "Faskes")}%2C%20saya%20ingin%20menanyakan%20perkembangan%20permintaan%20darah%20untuk%20pasien%20${encodeURIComponent(selectedDetail.namaPasien)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm"
+                >
+                  <span>Hubungi Faskes</span>
+                </a>
+              )}
             </div>
           </div>
         </div>

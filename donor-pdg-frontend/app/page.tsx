@@ -491,19 +491,19 @@ export default function Home() {
           <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10">
             {/* Hospital 1 */}
             <div className="flex flex-col">
-              <h3 className="font-bold text-gray-900 text-base sm:text-lg">Semen Padang Hospital</h3>
+              <h3 className="font-bold text-gray-900 text-base sm:text-lg">RSUP Dr. M. Djamil Padang</h3>
               <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                Jl. Contoh No. 123, Kota Contoh, Kode Pos 12345
+                Jl. Perintis Kemerdekaan No. 1, Sawahan Timur, Kota Padang
               </p>
               <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Telepon: (021) 1234-5678 / (021) 9876-5432
+                Telepon: (0751) 32371
               </p>
               <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Email: info@rumahsakitcontoh.com
+                Layanan: Unit Transfusi Darah (UTD) 24 Jam
               </p>
               <div className="mt-3">
                 <a
-                  href="tel:02112345678"
+                  href="tel:075132371"
                   className="inline-flex items-center gap-1.5 bg-[#c92b3c] hover:bg-[#b02231] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition shadow-xs active:scale-95"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -518,17 +518,17 @@ export default function Home() {
             <div className="flex flex-col">
               <h3 className="font-bold text-gray-900 text-base sm:text-lg">Semen Padang Hospital</h3>
               <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                Jl. Contoh No. 123, Kota Contoh, Kode Pos 12345
+                Jl. By Pass KM 7, Pisang, Kec. Pauh, Kota Padang
               </p>
               <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Telepon: (021) 1234-5678 / (021) 9876-5432
+                Telepon: (0751) 777888
               </p>
               <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Email: info@rumahsakitcontoh.com
+                Layanan: Bank Darah Rumah Sakit
               </p>
               <div className="mt-3">
                 <a
-                  href="tel:02112345678"
+                  href="tel:0751777888"
                   className="inline-flex items-center gap-1.5 bg-[#c92b3c] hover:bg-[#b02231] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition shadow-xs active:scale-95"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -541,19 +541,19 @@ export default function Home() {
 
             {/* Hospital 3 */}
             <div className="flex flex-col">
-              <h3 className="font-bold text-gray-900 text-base sm:text-lg">Semen Padang Hospital</h3>
+              <h3 className="font-bold text-gray-900 text-base sm:text-lg">RSUD dr. Rasidin Padang</h3>
               <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                Jl. Contoh No. 123, Kota Contoh, Kode Pos 12345
+                Jl. Air Dingin, Balai Gadang, Kec. Koto Tangah, Kota Padang
               </p>
               <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Telepon: (021) 1234-5678 / (021) 9876-5432
+                Telepon: (0751) 499158
               </p>
               <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Email: info@rumahsakitcontoh.com
+                Layanan: Unit Pelayanan Darah RSUD
               </p>
               <div className="mt-3">
                 <a
-                  href="tel:02112345678"
+                  href="tel:0751499158"
                   className="inline-flex items-center gap-1.5 bg-[#c92b3c] hover:bg-[#b02231] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition shadow-xs active:scale-95"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -566,19 +566,19 @@ export default function Home() {
 
             {/* Hospital 4 */}
             <div className="flex flex-col">
-              <h3 className="font-bold text-gray-900 text-base sm:text-lg">Semen Padang Hospital</h3>
+              <h3 className="font-bold text-gray-900 text-base sm:text-lg">UDD PMI Kota Padang</h3>
               <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                Jl. Contoh No. 123, Kota Contoh, Kode Pos 12345
+                Jl. Ujung Gurun No. 2, Padang Pasir, Kec. Padang Barat, Kota Padang
               </p>
               <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Telepon: (021) 1234-5678 / (021) 9876-5432
+                Telepon: (0751) 22345
               </p>
               <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Email: info@rumahsakitcontoh.com
+                Layanan: Unit Donor Darah Pusat Kota Padang
               </p>
               <div className="mt-3">
                 <a
-                  href="tel:02112345678"
+                  href="tel:075122345"
                   className="inline-flex items-center gap-1.5 bg-[#c92b3c] hover:bg-[#b02231] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition shadow-xs active:scale-95"
                 >
                   <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -4,26 +4,28 @@ import React, { useState, useMemo } from "react";
 import TableCard from "@/components/ui/TableCard";
 import ModalConfirm from "@/components/ui/ModalConfirm";
 
-// Dummy Data
-const initialTableData = [
-  { id: 1, name: "Syahrul Gunawan Asri", title: "Dibutuhkan segera Golongan darah A...", date: "20 Januari 2024" },
-  { id: 2, name: "Budi Santoso", title: "Dibutuhkan segera Golongan darah B...", date: "21 Januari 2024" },
-  { id: 3, name: "Andi Saputra", title: "Dibutuhkan segera Golongan darah O...", date: "22 Januari 2024" },
-];
+// Data permohonan postingan (bersih tanpa dummy user)
+interface ButuhDarahTableItem {
+  id: number;
+  name: string;
+  title: string;
+  date: string;
+}
 
-const initialGridData = [
-  { id: 1, title: "Dibutuhkan 5 kantong darah golongan A, Lubeg sekitarnya", author: "Syahrul M", phone: "089577908854" },
-  { id: 2, title: "Dibutuhkan 2 kantong darah golongan AB, Kuranji sekitarnya", author: "Syahrul M", phone: "089577908854" },
-  { id: 3, title: "Dibutuhkan 7 kantong darah golongan O, Tabing sekitarnya", author: "Syahrul M", phone: "089577908854" },
-];
+interface ButuhDarahGridItem {
+  id: number;
+  title: string;
+  author: string;
+  phone: string;
+}
 
 export default function ButuhDarahPage() {
   const [view, setView] = useState<"table" | "grid">("table");
   const [search, setSearch] = useState("");
   
   // States for data
-  const [tableData, setTableData] = useState(initialTableData);
-  const [gridData, setGridData] = useState(initialGridData);
+  const [tableData, setTableData] = useState<ButuhDarahTableItem[]>([]);
+  const [gridData, setGridData] = useState<ButuhDarahGridItem[]>([]);
 
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);

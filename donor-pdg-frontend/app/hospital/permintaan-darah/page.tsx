@@ -28,78 +28,6 @@ interface BloodRequestItem {
   createdAt?: string;
 }
 
-// Seed / Initial Requests untuk memastikan faskes memiliki data percontohan jika local storage masih kosong
-const defaultHospitalRequests: BloodRequestItem[] = [
-  {
-    id: 101,
-    namaPasien: "Syahrul Gunawan Asri",
-    identityNumber: "1371012345670001",
-    alamat: "Gedung Bedah Teratai Lt. 2 Ruang 204",
-    telepon: "081234567891",
-    golonganDarah: "A+",
-    jumlahKantong: 2,
-    hospitalName: "RSUP Dr. M. Djamil",
-    rumahSakit: "RSUP Dr. M. Djamil",
-    tanggal: "12 November 2026",
-    pickupDate: "2026-11-12",
-    pickupTime: "08:00 - 10:00 WIB (Sesi Pagi)",
-    keterangan: "Operasi bedah ortopedi darurat fraktur femur sinistra.",
-    status: "pending",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 102,
-    namaPasien: "Budi Santoso",
-    identityNumber: "1371012345670002",
-    alamat: "Ruang Rawat Inap Anak Melati No. 12",
-    telepon: "081398765432",
-    golonganDarah: "B+",
-    jumlahKantong: 1,
-    hospitalName: "Semen Padang Hospital",
-    rumahSakit: "Semen Padang Hospital",
-    tanggal: "13 November 2026",
-    pickupDate: "2026-11-13",
-    pickupTime: "10:00 - 12:00 WIB (Sesi Siang)",
-    keterangan: "Transfusi darah rutin penderita thalassemia mayor Hb 6.8.",
-    status: "ready",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 103,
-    namaPasien: "Citra Kirana",
-    identityNumber: "1371012345670003",
-    alamat: "Kamar Bersalin Kebidanan Ruang 101",
-    telepon: "082187654321",
-    golonganDarah: "AB+",
-    jumlahKantong: 2,
-    hospitalName: "Semen Padang Hospital",
-    rumahSakit: "Semen Padang Hospital",
-    tanggal: "09 November 2026",
-    pickupDate: "2026-11-09",
-    pickupTime: "15:00 - 17:00 WIB (Sesi Sore)",
-    keterangan: "Persiapan tindakan operasi caesar dengan riwayat anemia gestasional.",
-    status: "completed",
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 104,
-    namaPasien: "Ahmad Fauzi",
-    identityNumber: "1371012345670004",
-    alamat: "ICU Pusat Lt. 1",
-    telepon: "085274123456",
-    golonganDarah: "O+",
-    jumlahKantong: 3,
-    hospitalName: "RSUP Dr. M. Djamil",
-    rumahSakit: "RSUP Dr. M. Djamil",
-    tanggal: "11 November 2026",
-    pickupDate: "2026-11-11",
-    pickupTime: "19:00 - 21:00 WIB (Darurat/Malam)",
-    keterangan: "Perdarahan masif pasca kecelakaan lalu lintas.",
-    status: "pending",
-    createdAt: new Date().toISOString(),
-  },
-];
-
 export default function HospitalPermintaanDarahPage() {
   const [hospital, setHospital] = useState<HospitalData | null>(null);
   const [requests, setRequests] = useState<BloodRequestItem[]>([]);
@@ -130,13 +58,12 @@ export default function HospitalPermintaanDarahPage() {
         const raw = localStorage.getItem("local_blood_bookings");
         const localList: BloodRequestItem[] = raw ? JSON.parse(raw) : [];
 
-        // Gabungkan data lokal dengan default mock
-        const combined = [...localList];
-        defaultHospitalRequests.forEach((seed) => {
-          if (!combined.some((item) => item.id === seed.id)) {
-            combined.push(seed);
-          }
-        });
+        // Filter keluar data dummy lama & akun lama yang telah dihapus
+        const combined = localList.filter(
+          (item) =>
+            item.userEmail !== "roihanntauhidd@gmail.com" &&
+            ![101, 102, 103, 104].includes(item.id)
+        );
 
         // Filter data khusus untuk rumah sakit yang sedang login
         const myHospName = (myHosp?.name || "").toLowerCase().trim();
@@ -180,21 +107,12 @@ export default function HospitalPermintaanDarahPage() {
         const raw = localStorage.getItem("local_blood_bookings");
         let localList: BloodRequestItem[] = raw ? JSON.parse(raw) : [];
 
-        // Jika item belum ada di local_blood_bookings (berasal dari default seed), tambahkan ke local
-        const existsInLocal = localList.some((item) => item.id === id);
-        if (!existsInLocal) {
-          const seedItem = defaultHospitalRequests.find((s) => s.id === id);
-          if (seedItem) {
-            localList.push({ ...seedItem, status: newStatus });
+        localList = localList.map((item) => {
+          if (item.id === id) {
+            return { ...item, status: newStatus };
           }
-        } else {
-          localList = localList.map((item) => {
-            if (item.id === id) {
-              return { ...item, status: newStatus };
-            }
-            return item;
-          });
-        }
+          return item;
+        });
 
         localStorage.setItem("local_blood_bookings", JSON.stringify(localList));
 

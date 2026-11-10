@@ -52,19 +52,22 @@ export default function RiwayatBookingPage() {
           const raw = localStorage.getItem("local_blood_bookings");
           const local: any[] = raw ? JSON.parse(raw) : [];
 
-          // Hanya tampilkan data milik user yang sedang login
+          // Hanya tampilkan data milik user yang sedang login (dan bersihkan dummy/akun lama)
           const userOnlyBookings: BookingRecord[] = local
             .filter((item) => {
-              // Jika ada userEmail, harus cocok dengan email user yang login
-              if (item.userEmail && currentUser?.email) {
-                return item.userEmail.toLowerCase() === currentUser.email.toLowerCase();
+              if (item.userEmail === "roihanntauhidd@gmail.com" || item.userId === 9) return false;
+              if ([101, 102, 103, 104].includes(item.id)) return false;
+
+              if (currentUser?.email) {
+                if (item.userEmail) {
+                  return item.userEmail.toLowerCase() === currentUser.email.toLowerCase();
+                }
+                if (item.userId && currentUser.id) {
+                  return item.userId === currentUser.id;
+                }
+                return false;
               }
-              // Jika ada namaPasien dan nama user cocok
-              if (item.namaPasien && currentUser?.name) {
-                return item.namaPasien.toLowerCase().includes(currentUser.name.toLowerCase());
-              }
-              // Jika belum ada metadata email (booking lokal di sesi yang sama)
-              return true;
+              return false;
             })
             .map((item, idx) => ({
               id: item.id || Date.now() + idx,
@@ -395,14 +398,25 @@ export default function RiwayatBookingPage() {
               >
                 Tutup
               </button>
-              <a
-                href={`https://wa.me/${(selectedDetail.hospitalPhone || "081122334455").replace(/^0/, "62").replace(/\D/g, "")}?text=Halo%20${encodeURIComponent(selectedDetail.rumahSakit || "Faskes")}%2C%20saya%20ingin%20mengonfirmasi%20pengambilan%20booking%20darah%20pasien%20${encodeURIComponent(selectedDetail.namaPasien)}%20golongan%20${encodeURIComponent(selectedDetail.golonganDarah)}`}
-                target="_blank"
-                rel="noreferrer"
-                className="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm"
-              >
-                <span>Konfirmasi ke Faskes</span>
-              </a>
+              {selectedDetail.hospitalPhone && (
+                selectedDetail.hospitalPhone.replace(/\D/g, "").startsWith("08") ? (
+                  <a
+                    href={`https://wa.me/${selectedDetail.hospitalPhone.replace(/^0/, "62").replace(/\D/g, "")}?text=Halo%20${encodeURIComponent(selectedDetail.rumahSakit || "Faskes")}%2C%20saya%20ingin%20mengonfirmasi%20pengambilan%20booking%20darah%20pasien%20${encodeURIComponent(selectedDetail.namaPasien)}%20golongan%20${encodeURIComponent(selectedDetail.golonganDarah)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm"
+                  >
+                    <span>Chat Faskes (WA)</span>
+                  </a>
+                ) : (
+                  <a
+                    href={`tel:${selectedDetail.hospitalPhone.replace(/[^0-9+]/g, "")}`}
+                    className="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm"
+                  >
+                    <span>Telepon ({selectedDetail.hospitalPhone})</span>
+                  </a>
+                )
+              )}
             </div>
           </div>
         </div>

@@ -3,51 +3,25 @@
 import React, { useState, useEffect } from "react";
 import { formatIndonesianDate } from "@/utils/formatDate";
 
-const initialBookingData = [
-  {
-    id: 1,
-    namaPasien: "Imam Rahmad",
-    golonganDarah: "O",
-    tanggal: "11 Februari 2024",
-    keterangan: "Pasien menderita penyakit yang membutuhkan transfusi darah secara rutin."
-  },
-  {
-    id: 2,
-    namaPasien: "Siti Rahmawati",
-    golonganDarah: "A",
-    tanggal: "12 Februari 2024",
-    keterangan: "Kebutuhan pasca operasi melahirkan di RSUP M Djamil."
-  },
-  {
-    id: 3,
-    namaPasien: "Budi Pratama",
-    golonganDarah: "B",
-    tanggal: "14 Februari 2024",
-    keterangan: "Kebutuhan transfusi rutin thalasemia."
-  },
-  {
-    id: 4,
-    namaPasien: "Ahmad Fauzi",
-    golonganDarah: "AB",
-    tanggal: "15 Februari 2024",
-    keterangan: "Penanganan anemia gravis di RSUD dr. Rasidin."
-  },
-];
-
 export default function DaftarBookingPage() {
   const [search, setSearch] = useState("");
-  const [bookings, setBookings] = useState(initialBookingData);
+  const [bookings, setBookings] = useState<any[]>([]);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       try {
         const local = JSON.parse(localStorage.getItem("local_blood_bookings") || "[]");
         if (local && local.length > 0) {
-          const formattedLocal = local.map((item: any) => ({
+          const validLocal = local.filter(
+            (item: any) =>
+              item.userEmail !== "roihanntauhidd@gmail.com" &&
+              ![101, 102, 103, 104].includes(item.id)
+          );
+          const formattedLocal = validLocal.map((item: any) => ({
             ...item,
             tanggal: formatIndonesianDate(item.tanggal),
           }));
-          setBookings([...formattedLocal, ...initialBookingData]);
+          setBookings(formattedLocal);
         }
       } catch (err) {
         console.error("Gagal membaca booking lokal:", err);
