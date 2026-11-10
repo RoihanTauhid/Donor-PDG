@@ -3,7 +3,11 @@ package controllers
 import (
 	"donor-pdg-backend/models"
 	"donor-pdg-backend/services"
+	"fmt"
 	"net/http"
+	"path/filepath"
+	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -28,9 +32,42 @@ func NewUserController(service services.UserService) *UserController {
 // @Router /register [post]
 func (c *UserController) Register(ctx *gin.Context) {
 	var user models.User
-	if err := ctx.ShouldBindJSON(&user); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
+
+	contentType := ctx.ContentType()
+	if strings.Contains(contentType, "multipart/form-data") {
+		user.Name = ctx.PostForm("name")
+		user.Phone = ctx.PostForm("phone")
+		user.Email = ctx.PostForm("email")
+		user.Password = ctx.PostForm("password")
+		user.NIK = ctx.PostForm("nik")
+		user.Address = ctx.PostForm("address")
+		user.Gender = ctx.PostForm("gender")
+		user.BirthDate = ctx.PostForm("birth_date")
+		user.BloodType = ctx.PostForm("blood_type")
+		user.Rhesus = ctx.PostForm("rhesus")
+		if user.Rhesus == "" {
+			user.Rhesus = "+"
+		}
+
+		if user.Name == "" || user.Phone == "" || user.Email == "" || user.Password == "" {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nama, nomor telepon, email, dan password wajib diisi"})
+			return
+		}
+
+		file, errFile := ctx.FormFile("ktp_image")
+		if errFile == nil {
+			ext := filepath.Ext(file.Filename)
+			filename := fmt.Sprintf("ktp_%d%s", time.Now().UnixNano(), ext)
+			savePath := filepath.Join("uploads", filename)
+			if err := ctx.SaveUploadedFile(file, savePath); err == nil {
+				user.KtpImage = "/" + savePath
+			}
+		}
+	} else {
+		if err := ctx.ShouldBindJSON(&user); err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
 	}
 
 	err := c.service.Register(&user)
@@ -38,6 +75,8 @@ func (c *UserController) Register(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+
+	user.Password = ""
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Registrasi akun berhasil",
@@ -138,33 +177,44 @@ func (c *UserController) UpdateProfile(ctx *gin.Context) {
 
 	id := uint(userID.(float64))
 
-	// 2. Tangkap data JSON yang dikirim
-	var input struct {
-		Name      string `json:"name"`
-		Phone     string `json:"phone"`
-		Email     string `json:"email" binding:"omitempty,email"`
-		BloodType string `json:"blood_type" binding:"omitempty,oneof=A B AB O"`
-	}
-	if err := ctx.ShouldBindJSON(&input); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
+	var updateData models.User
+
+	contentType := ctx.ContentType()
+	if strings.Contains(contentType, "multipart/form-data") {
+		updateData.Name = ctx.PostForm("name")
+		updateData.Phone = ctx.PostForm("phone")
+		updateData.Email = ctx.PostForm("email")
+		updateData.BloodType = ctx.PostForm("blood_type")
+		updateData.Rhesus = ctx.PostForm("rhesus")
+		updateData.NIK = ctx.PostForm("nik")
+		updateData.Address = ctx.PostForm("address")
+		updateData.Gender = ctx.PostForm("gender")
+		updateData.BirthDate = ctx.PostForm("birth_date")
+
+		file, errFile := ctx.FormFile("ktp_image")
+		if errFile == nil {
+			ext := filepath.Ext(file.Filename)
+			filename := fmt.Sprintf("ktp_%d%s", time.Now().UnixNano(), ext)
+			savePath := filepath.Join("uploads", filename)
+			if err := ctx.SaveUploadedFile(file, savePath); err == nil {
+				updateData.KtpImage = "/" + savePath
+			}
+		}
+	} else {
+		if err := ctx.ShouldBindJSON(&updateData); err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
 	}
 
-	updateData := models.User{
-		Name:      input.Name,
-		Phone:     input.Phone,
-		Email:     input.Email,
-		BloodType: input.BloodType,
-	}
-
-	// 3. Panggil service untuk melakukan update
+	// 2. Panggil service untuk melakukan update
 	updatedUser, err := c.service.UpdateProfile(id, &updateData)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui profil"})
 		return
 	}
 
-	// 4. Kosongkan password sebelum dikirim kembali demi keamanan
+	// 3. Kosongkan password sebelum dikirim kembali demi keamanan
 	updatedUser.Password = ""
 
 	ctx.JSON(http.StatusOK, gin.H{

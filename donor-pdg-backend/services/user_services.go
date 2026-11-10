@@ -115,8 +115,26 @@ func (s *userService) UpdateProfile(id uint, input *models.User) (*models.User, 
 	if input.BloodType != "" {
 		user.BloodType = input.BloodType
 	}
+	if input.Rhesus != "" {
+		user.Rhesus = input.Rhesus
+	}
 	if input.Email != "" {
 		user.Email = input.Email
+	}
+	if input.NIK != "" {
+		user.NIK = input.NIK
+	}
+	if input.Address != "" {
+		user.Address = input.Address
+	}
+	if input.Gender != "" {
+		user.Gender = input.Gender
+	}
+	if input.BirthDate != "" {
+		user.BirthDate = input.BirthDate
+	}
+	if input.KtpImage != "" {
+		user.KtpImage = input.KtpImage
 	}
 
 	// 3. Simpan perubahan ke repository

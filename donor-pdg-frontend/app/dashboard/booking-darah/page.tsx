@@ -52,6 +52,7 @@ export default function BookingDarahPage() {
           setUserProfile(user);
           if (user.name) setName(user.name);
           if (user.phone) setPhone(user.phone);
+          if (user.nik) setIdentityNumber(user.nik);
           if (user.blood_type) {
             let bt = user.blood_type.toUpperCase().trim();
             if (!bt.endsWith("+") && !bt.endsWith("-")) {

@@ -11,11 +11,40 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // Step 1: Akun & Login
   const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Step 2: Data Identitas KTP
+  const [nik, setNik] = useState("");
+  const [birthDate, setBirthDate] = useState("");
+  const [gender, setGender] = useState("Laki-laki");
+  const [bloodType, setBloodType] = useState("A+");
+  const [address, setAddress] = useState("");
+
+  // Step 3: Foto KTP
+  const [ktpFile, setKtpFile] = useState<File | null>(null);
+  const [ktpPreview, setKtpPreview] = useState<string | null>(null);
+
+  const handleKtpChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Ukuran foto KTP maksimal 5MB");
+        return;
+      }
+      setKtpFile(file);
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        setKtpPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,11 +57,33 @@ export default function RegisterPage() {
       return;
     }
 
+    if (nik.length < 16) {
+      setError("NIK harus berupa 16 digit angka sesuai KTP");
+      setLoading(false);
+      return;
+    }
+
     try {
-      await authService.register({ name, phone, email, password });
+      const formData = new FormData();
+      formData.append("name", name);
+      formData.append("email", email);
+      formData.append("phone", phone);
+      formData.append("password", password);
+      formData.append("nik", nik);
+      formData.append("birth_date", birthDate);
+      formData.append("gender", gender);
+      formData.append("blood_type", bloodType);
+      formData.append("rhesus", bloodType.includes("-") ? "-" : "+");
+      formData.append("address", address);
+
+      if (ktpFile) {
+        formData.append("ktp_image", ktpFile);
+      }
+
+      await authService.register(formData);
       setShowSuccessModal(true);
     } catch (err: any) {
-      setError(err.message || "Pendaftaran gagal, silakan coba lagi");
+      setError(err.message || "Pendaftaran gagal, silakan periksa data yang dimasukkan.");
     } finally {
       setLoading(false);
     }
@@ -40,130 +91,383 @@ export default function RegisterPage() {
 
   const closeSuccessModal = () => {
     setShowSuccessModal(false);
-    router.push('/login');
+    router.push("/login");
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center py-12 px-6 relative">
-      
-      {/* Close button */}
-      <div className="absolute top-8 right-6 z-10">
-        <Link href="/" className="text-grey-dark hover:text-black p-2 transition-colors inline-block">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="18" x2="6" y1="6" y2="18"/>
-            <line x1="6" x2="18" y1="6" y2="18"/>
+    <div className="min-h-screen bg-gray-50 flex flex-col items-center py-8 sm:py-12 px-4 sm:px-6 relative">
+      {/* Tombol Kembali ke Beranda */}
+      <div className="w-full max-w-2xl flex items-center justify-between mb-6">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-grey-dark hover:text-primary transition-colors text-xs font-semibold px-3 py-2 rounded-xl hover:bg-white bg-white/70 border border-gray-200/60 shadow-2xs group"
+          title="Kembali ke Beranda"
+        >
+          <svg
+            className="w-4 h-4 transition-transform group-hover:-translate-x-0.5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
           </svg>
+          <span>Kembali ke Beranda</span>
+        </Link>
+
+        <Link href="/login" className="text-xs font-semibold text-primary hover:underline">
+          Sudah punya akun? Masuk
         </Link>
       </div>
 
-      <div className="w-full max-w-sm flex flex-col pt-8">
-        {/* Logo */}
-        <div className="mb-12 text-center">
-          <h1 className="text-2xl font-bold">
-            <span className="text-primary">Donor.</span>
-            <span className="text-black">Pdg</span>
-          </h1>
+      <div className="w-full max-w-2xl bg-white rounded-3xl border border-grey-medium/20 shadow-xs p-6 sm:p-10">
+        {/* Brand Header */}
+        <div className="text-center mb-8">
+          <Link href="/" className="inline-block">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              <span className="text-primary">Donor</span>
+              <span className="text-grey-dark">.Pdg</span>
+            </h1>
+          </Link>
+          <h2 className="text-lg sm:text-xl font-bold text-grey-dark mt-2">
+            Registrasi Akun Pendonor Darah
+          </h2>
+          <p className="text-xs text-grey-medium mt-1 max-w-md mx-auto">
+            Lengkapi data identitas Anda satu kali untuk kemudahan verifikasi donor darah dan pemesanan kantong darah di Kota Padang.
+          </p>
         </div>
 
-        <h2 className="text-lg font-bold text-black mb-6">
-          Buat Akun Baru
-        </h2>
+        {error && (
+          <div className="p-3.5 mb-6 text-xs sm:text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl flex items-center gap-2">
+            <svg className="w-4 h-4 shrink-0 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{error}</span>
+          </div>
+        )}
 
-        <form className="w-full space-y-4" onSubmit={handleRegister}>
-          {error && (
-            <div className="p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-md">
-              {error}
+        <form onSubmit={handleRegister} className="space-y-6">
+          {/* SEKSI 1: AKUN LOGIN */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+              <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[11px] font-bold">1</span>
+              <h3 className="font-bold text-xs uppercase tracking-wider text-grey-dark">Informasi Akun Login</h3>
             </div>
-          )}
-          
-          <div>
-            <input 
-              type="text" 
-              placeholder="Nama Lengkap" 
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg border border-grey-medium/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm font-medium"
-              required
-            />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-grey-dark mb-1">
+                  Nama Lengkap Sesuai KTP <span className="text-primary">*</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="Contoh: Muhammad Ilham"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm font-medium"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-grey-dark mb-1">
+                  Nomor Telepon / WhatsApp <span className="text-primary">*</span>
+                </label>
+                <input
+                  type="tel"
+                  placeholder="Contoh: 081234567890"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm font-medium"
+                  required
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-grey-dark mb-1">
+                Alamat Email (Username Login) <span className="text-primary">*</span>
+              </label>
+              <input
+                type="email"
+                placeholder="emailanda@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm font-medium"
+                required
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-grey-dark mb-1">
+                  Password <span className="text-primary">*</span>
+                </label>
+                <input
+                  type="password"
+                  placeholder="Minimal 6 karakter"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm font-medium"
+                  required
+                  minLength={6}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-grey-dark mb-1">
+                  Konfirmasi Password <span className="text-primary">*</span>
+                </label>
+                <input
+                  type="password"
+                  placeholder="Ulangi password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm font-medium"
+                  required
+                  minLength={6}
+                />
+              </div>
+            </div>
           </div>
-          <div>
-            <input 
-              type="tel" 
-              placeholder="Nomor Telepon" 
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg border border-grey-medium/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm font-medium"
-              required
-            />
+
+          {/* SEKSI 2: DATA IDENTITAS KTP */}
+          <div className="space-y-4 pt-2">
+            <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+              <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[11px] font-bold">2</span>
+              <h3 className="font-bold text-xs uppercase tracking-wider text-grey-dark">Data Identitas Kependudukan (KTP)</h3>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div className="sm:col-span-1">
+                <label className="block text-xs font-semibold text-grey-dark mb-1">
+                  NIK (16 Digit Angka) <span className="text-primary">*</span>
+                </label>
+                <input
+                  type="text"
+                  maxLength={16}
+                  placeholder="1371xxxxxxxxxxxx"
+                  value={nik}
+                  onChange={(e) => setNik(e.target.value.replace(/\D/g, ""))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm font-mono font-medium"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-grey-dark mb-1">
+                  Tanggal Lahir <span className="text-primary">*</span>
+                </label>
+                <input
+                  type="date"
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm font-medium"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-grey-dark mb-1">
+                  Jenis Kelamin <span className="text-primary">*</span>
+                </label>
+                <select
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm font-medium bg-white"
+                  required
+                >
+                  <option value="Laki-laki">Laki-laki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Golongan Darah & Rhesus (4 Kolom Vertikal) */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-xs font-semibold text-grey-dark">
+                  Golongan Darah & Rhesus Anda <span className="text-primary">*</span>
+                </label>
+                <span className="text-[10px] text-grey-medium">Pilih sesuai kartu golongan darah / KTP</span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {[
+                  {
+                    group: "Golongan A",
+                    options: [
+                      { type: "A+", desc: "Rh+" },
+                      { type: "A-", desc: "Rh-" },
+                    ],
+                  },
+                  {
+                    group: "Golongan B",
+                    options: [
+                      { type: "B+", desc: "Rh+" },
+                      { type: "B-", desc: "Rh-" },
+                    ],
+                  },
+                  {
+                    group: "Golongan AB",
+                    options: [
+                      { type: "AB+", desc: "Rh+" },
+                      { type: "AB-", desc: "Rh-" },
+                    ],
+                  },
+                  {
+                    group: "Golongan O",
+                    options: [
+                      { type: "O+", desc: "Rh+" },
+                      { type: "O-", desc: "Rh-" },
+                    ],
+                  },
+                ].map((col) => (
+                  <div
+                    key={col.group}
+                    className="bg-gray-50/70 border border-gray-200/80 rounded-xl p-2 flex flex-col gap-1.5"
+                  >
+                    <span className="text-[10px] font-bold text-grey-dark uppercase text-center block pb-1 border-b border-gray-200/60">
+                      {col.group}
+                    </span>
+
+                    {col.options.map((item) => {
+                      const isSelected = bloodType === item.type;
+                      const isNeg = item.type.includes("-");
+
+                      return (
+                        <label
+                          key={item.type}
+                          className={`flex items-center justify-between py-1.5 px-2 rounded-lg border cursor-pointer transition-all select-none ${
+                            isSelected
+                              ? "border-primary bg-red-50 text-primary shadow-2xs ring-1 ring-primary/30 font-black"
+                              : "border-gray-200 bg-white text-grey-dark hover:border-gray-300"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="regBloodType"
+                            value={item.type}
+                            checked={isSelected}
+                            onChange={(e) => setBloodType(e.target.value)}
+                            className="sr-only"
+                          />
+                          <span className="font-extrabold text-xs">{item.type}</span>
+                          <span
+                            className={`text-[9px] ${
+                              isNeg ? "text-amber-700 font-bold" : "text-grey-medium"
+                            }`}
+                          >
+                            {item.desc}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-grey-dark mb-1">
+                Alamat Lengkap Sesuai KTP <span className="text-primary">*</span>
+              </label>
+              <textarea
+                rows={2}
+                placeholder="Jl. Perintis Kemerdekaan No. 12, RT 01 / RW 03, Kel. Jati Baru, Kec. Padang Timur, Kota Padang"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm resize-none font-medium"
+                required
+              ></textarea>
+            </div>
           </div>
-          <div>
-            <input 
-              type="email" 
-              placeholder="Alamat Email" 
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg border border-grey-medium/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm font-medium"
-              required
-            />
+
+          {/* SEKSI 3: UPLOAD FOTO KTP */}
+          <div className="space-y-3 pt-2">
+            <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+              <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[11px] font-bold">3</span>
+              <h3 className="font-bold text-xs uppercase tracking-wider text-grey-dark">Foto Kartu Tanda Penduduk (KTP)</h3>
+            </div>
+
+            <div className="p-4 bg-gray-50 border border-dashed border-gray-300 rounded-2xl flex flex-col sm:flex-row items-center gap-4">
+              {ktpPreview ? (
+                <div className="w-36 h-24 rounded-xl overflow-hidden border border-gray-200 shrink-0 bg-white shadow-2xs relative">
+                  <img src={ktpPreview} alt="Pratinjau KTP" className="w-full h-full object-cover" />
+                </div>
+              ) : (
+                <div className="w-20 h-16 rounded-xl bg-gray-200/70 border border-gray-300 flex items-center justify-center text-gray-400 shrink-0">
+                  <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                </div>
+              )}
+
+              <div className="flex-1 text-center sm:text-left">
+                <label className="inline-block cursor-pointer bg-white border border-gray-300 hover:border-primary text-grey-dark hover:text-primary px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs">
+                  <span>{ktpFile ? "Ganti Foto KTP" : "Pilih Foto KTP"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleKtpChange}
+                    className="sr-only"
+                  />
+                </label>
+                <p className="text-[11px] text-grey-medium mt-1">
+                  Format JPG, PNG atau WebP (maks. 5MB). Pastikan NIK dan nama terbaca jelas.
+                </p>
+                {ktpFile && (
+                  <span className="text-[11px] text-green-700 font-semibold block mt-1">
+                    ✓ File siap diunggah: {ktpFile.name}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
-          <div>
-            <input 
-              type="password" 
-              placeholder="Password" 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg border border-grey-medium/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm font-medium"
-              required
-              minLength={6}
-            />
-          </div>
-          <div>
-            <input 
-              type="password" 
-              placeholder="Konfirmasi Password" 
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full px-4 py-3 rounded-lg border border-grey-medium/50 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm font-medium"
-              required
-              minLength={6}
-            />
-          </div>
-          
-          <div className="pt-2">
-            <button 
-              type="submit" 
+
+          {/* Submit Button */}
+          <div className="pt-4">
+            <button
+              type="submit"
               disabled={loading}
-              className="w-full bg-primary hover:bg-primary-dark text-white font-semibold py-3 rounded-lg transition-colors text-sm disabled:opacity-50"
+              className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3.5 rounded-xl transition-all text-xs sm:text-sm shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
             >
-              {loading ? "Memproses..." : "Daftar"}
+              {loading ? (
+                <>
+                  <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  <span>Mendaftarkan Akun Anda...</span>
+                </>
+              ) : (
+                <span>Daftar Akun Pendonor Sekarang</span>
+              )}
             </button>
           </div>
         </form>
       </div>
 
-      {/* Success Modal Overlay */}
+      {/* Success Modal */}
       {showSuccessModal && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg shadow-2xl max-w-sm w-full p-8 relative flex flex-col items-center text-center animate-in fade-in zoom-in duration-200">
-            <button 
-              onClick={closeSuccessModal}
-              className="absolute top-4 right-4 text-grey-dark hover:text-black"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="18" x2="6" y1="6" y2="18"/>
-                <line x1="6" x2="18" y1="6" y2="18"/>
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-xs">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 text-center animate-in fade-in zoom-in-95 duration-200">
+            <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
               </svg>
-            </button>
-            
-            <h3 className="text-sm font-bold text-black mt-8 mb-6">
-              Pendaftaran Akun Berhasil
+            </div>
+
+            <h3 className="text-lg font-extrabold text-grey-dark mb-1">
+              Pendaftaran Berhasil!
             </h3>
-            
-            <button 
+            <p className="text-xs text-grey-medium mb-6 leading-relaxed">
+              Akun Anda telah terdaftar lengkap beserta data identitas kependudukan. Sekarang Anda dapat login untuk langsung mendonorkan atau memesan darah tanpa repot mengisi NIK lagi.
+            </p>
+
+            <button
               onClick={closeSuccessModal}
-              className="bg-primary hover:bg-primary-dark text-white font-bold py-2 px-10 rounded transition-colors text-sm"
+              className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 rounded-xl transition-colors text-xs"
             >
-              OK
+              Masuk ke Halaman Login
             </button>
           </div>
         </div>

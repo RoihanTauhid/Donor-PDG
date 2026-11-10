@@ -1,4 +1,4 @@
-import { API_BASE_URL, getAuthHeaders, setAuthCookies, removeAuthCookies } from "./api";
+import { API_BASE_URL, getAuthHeaders, getAuthHeadersFormData, setAuthCookies, removeAuthCookies } from "./api";
 
 export interface UserProfile {
   id: number;
@@ -6,11 +6,13 @@ export interface UserProfile {
   email: string;
   phone: string;
   role: string;
+  nik?: string;
+  address?: string;
+  gender?: string;
+  birth_date?: string;
   blood_type?: string;
   rhesus?: string;
-  gender?: string;
-  address?: string;
-  birth_date?: string;
+  ktp_image?: string;
   last_donation?: string;
   created_at?: string;
 }
@@ -20,8 +22,13 @@ export interface RegisterPayload {
   phone: string;
   email: string;
   password: string;
-  blood_type?: string;
+  nik?: string;
+  address?: string;
   gender?: string;
+  birth_date?: string;
+  blood_type?: string;
+  rhesus?: string;
+  ktp_image?: string;
 }
 
 export const authService = {
@@ -65,13 +72,14 @@ export const authService = {
   /**
    * Pendaftaran akun baru
    */
-  async register(payload: RegisterPayload): Promise<any> {
+  async register(payload: RegisterPayload | FormData): Promise<any> {
+    const isFormData = typeof FormData !== "undefined" && payload instanceof FormData;
     const res = await fetch(`${API_BASE_URL}/register`, {
       method: "POST",
-      headers: {
+      headers: isFormData ? {} : {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(payload),
+      body: isFormData ? payload : JSON.stringify(payload),
     });
 
     const data = await res.json();
@@ -102,11 +110,12 @@ export const authService = {
   /**
    * Memperbarui data profil user
    */
-  async updateProfile(profileData: Partial<UserProfile>): Promise<any> {
+  async updateProfile(profileData: Partial<UserProfile> | FormData): Promise<any> {
+    const isFormData = typeof FormData !== "undefined" && profileData instanceof FormData;
     const res = await fetch(`${API_BASE_URL}/profile`, {
       method: "PUT",
-      headers: getAuthHeaders(),
-      body: JSON.stringify(profileData),
+      headers: isFormData ? getAuthHeadersFormData() : getAuthHeaders(),
+      body: isFormData ? profileData : JSON.stringify(profileData),
     });
 
     const json = await res.json();

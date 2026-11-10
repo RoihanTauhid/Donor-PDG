@@ -38,6 +38,7 @@ export default function IsiFormulirPage() {
         if (user) {
           if (user.name) setName(user.name);
           if (user.phone) setPhone(user.phone);
+          if (user.nik) setIdentityNumber(user.nik);
           if (user.blood_type) {
             let bt = user.blood_type.toUpperCase().trim();
             if (!bt.endsWith("+") && !bt.endsWith("-")) {
@@ -67,6 +68,10 @@ export default function IsiFormulirPage() {
       await authService.updateProfile({
         name,
         phone,
+        nik: identityNumber,
+        address,
+        gender,
+        birth_date: birthDate,
         blood_type: bloodType,
         rhesus,
       });

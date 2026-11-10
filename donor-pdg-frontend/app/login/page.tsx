@@ -27,7 +27,7 @@ export default function LoginPage() {
       } else if (role === "hospital") {
         router.push("/hospital/dashboard");
       } else {
-        router.push("/dashboard/stok-darah");
+        router.push("/dashboard");
       }
     } catch (err: any) {
       setError(err.message || "Login gagal, silakan periksa email dan password");
