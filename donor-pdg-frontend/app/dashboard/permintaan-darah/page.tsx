@@ -68,9 +68,9 @@ export default function PermintaanDarahPage() {
           namaPasien: item.namaPasien || "Nama Pasien",
           golonganDarah: item.golonganDarah || "O",
           tanggal: item.tanggal,
-          rumahSakit: item.rumahSakit || "RSUP Dr. M. Djamil",
+          rumahSakit: item.hospitalName || item.rumahSakit || "Rumah Sakit",
           keterangan: item.keterangan || "Permintaan kantong darah transfusi",
-          status: "pending" as const,
+          status: (item.status || "pending") as any,
         }));
 
         setRequestList([...formattedLocal, ...mockBloodRequests]);

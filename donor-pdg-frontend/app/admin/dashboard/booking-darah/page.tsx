@@ -7,18 +7,25 @@ interface CityBookingItem {
   id: number;
   namaPasien: string;
   golonganDarah: string;
+  jumlahKantong?: number;
   tanggal: string;
+  pickupTime?: string;
   hospitalName: string;
+  hospitalAddress?: string;
   keterangan: string;
   status: "pending" | "ready" | "completed";
+  referralLetter?: string | null;
+  telepon?: string;
 }
 
 const initialCityBookings: CityBookingItem[] = [
   {
     id: 1,
     namaPasien: "Syahrul Gunawan Asri",
-    golonganDarah: "A",
+    golonganDarah: "A+",
+    jumlahKantong: 2,
     tanggal: "2026-11-12",
+    pickupTime: "08:00 - 10:00 WIB",
     hospitalName: "RSUP Dr. M. Djamil",
     keterangan: "Operasi bedah ortopedi darurat",
     status: "pending",
@@ -26,8 +33,10 @@ const initialCityBookings: CityBookingItem[] = [
   {
     id: 2,
     namaPasien: "Budi Santoso",
-    golonganDarah: "B",
+    golonganDarah: "B+",
+    jumlahKantong: 1,
     tanggal: "2026-11-13",
+    pickupTime: "10:00 - 12:00 WIB",
     hospitalName: "Semen Padang Hospital",
     keterangan: "Transfusi darah rutin penderita thalassemia",
     status: "ready",
@@ -35,8 +44,10 @@ const initialCityBookings: CityBookingItem[] = [
   {
     id: 3,
     namaPasien: "Andi Saputra",
-    golonganDarah: "O",
+    golonganDarah: "O+",
+    jumlahKantong: 3,
     tanggal: "2026-11-10",
+    pickupTime: "13:00 - 15:00 WIB",
     hospitalName: "RSUD dr. Rasidin",
     keterangan: "Penanganan anemia gravis pasca melahirkan",
     status: "completed",
@@ -44,9 +55,11 @@ const initialCityBookings: CityBookingItem[] = [
   {
     id: 4,
     namaPasien: "Citra Kirana",
-    golonganDarah: "AB",
+    golonganDarah: "AB+",
+    jumlahKantong: 2,
     tanggal: "2026-11-09",
-    hospitalName: "RSUP Dr. M. Djamil",
+    pickupTime: "15:00 - 17:00 WIB",
+    hospitalName: "Semen Padang Hospital",
     keterangan: "Persiapan tindakan operasi caesar",
     status: "completed",
   },
@@ -67,10 +80,15 @@ export default function BookingDarahPage() {
             id: item.id || Date.now() + idx,
             namaPasien: item.namaPasien || "Pasien",
             golonganDarah: item.golonganDarah || "O",
+            jumlahKantong: item.jumlahKantong || 1,
             tanggal: item.tanggal,
-            hospitalName: item.hospitalName || "RSUP Dr. M. Djamil",
+            pickupTime: item.pickupTime || "",
+            hospitalName: item.hospitalName || item.rumahSakit || "RSUP Dr. M. Djamil",
+            hospitalAddress: item.hospitalAddress || "",
             keterangan: item.keterangan || "Permintaan kantong darah pasien",
-            status: "pending" as const,
+            status: item.status || ("pending" as const),
+            referralLetter: item.referralLetter || null,
+            telepon: item.telepon || "",
           }));
           setBookings([...formattedLocal, ...initialCityBookings]);
         }
@@ -185,6 +203,7 @@ export default function BookingDarahPage() {
               <tr>
                 <th className="px-4 py-3.5">Nama Pasien</th>
                 <th className="px-4 py-3.5 text-center">Gol. Darah</th>
+                <th className="px-4 py-3.5 text-center">Jumlah</th>
                 <th className="px-4 py-3.5">Rumah Sakit Tujuan</th>
                 <th className="px-4 py-3.5 text-center">Tgl Kebutuhan</th>
                 <th className="px-4 py-3.5">Kebutuhan Darah untuk Apa?</th>
@@ -195,22 +214,33 @@ export default function BookingDarahPage() {
             <tbody className="divide-y divide-gray-100">
               {filteredData.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-10 text-center text-sm text-grey-medium">
+                  <td colSpan={8} className="py-10 text-center text-sm text-grey-medium">
                     Tidak ada data booking darah ditemukan.
                   </td>
                 </tr>
               ) : (
                 filteredData.map((item) => (
                   <tr key={item.id} className="hover:bg-gray-50/70 transition-colors">
-                    <td className="px-4 py-3.5 font-bold text-grey-dark">{item.namaPasien}</td>
+                    <td className="px-4 py-3.5 font-bold text-grey-dark">
+                      {item.namaPasien}
+                      {item.telepon && (
+                        <span className="block text-[11px] font-normal text-grey-medium">{item.telepon}</span>
+                      )}
+                    </td>
                     <td className="px-4 py-3.5 text-center">
-                      <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-red-100 text-primary font-black text-xs">
+                      <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-red-100 text-primary font-black text-xs">
                         {item.golonganDarah}
                       </span>
+                    </td>
+                    <td className="px-4 py-3.5 text-center font-bold text-grey-dark">
+                      {item.jumlahKantong || 1} Ktg
                     </td>
                     <td className="px-4 py-3.5 text-grey-dark font-medium">{item.hospitalName}</td>
                     <td className="px-4 py-3.5 text-center text-grey-dark whitespace-nowrap">
                       {formatIndonesianDate(item.tanggal)}
+                      {item.pickupTime && (
+                        <span className="block text-[10px] text-primary">{item.pickupTime}</span>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 text-grey-dark max-w-xs truncate text-xs">
                       {item.keterangan}
@@ -257,17 +287,27 @@ export default function BookingDarahPage() {
                 <span className="text-grey-medium">Nama Pasien:</span>
                 <span className="font-bold text-grey-dark">{selectedItem.namaPasien}</span>
               </div>
+              {selectedItem.telepon && (
+                <div className="flex justify-between py-1 border-b border-gray-50">
+                  <span className="text-grey-medium">Kontak Pemohon:</span>
+                  <span className="font-medium text-grey-dark">{selectedItem.telepon}</span>
+                </div>
+              )}
               <div className="flex justify-between py-1 border-b border-gray-50">
-                <span className="text-grey-medium">Rumah Sakit:</span>
+                <span className="text-grey-medium">Rumah Sakit Tujuan:</span>
                 <span className="font-semibold text-primary">{selectedItem.hospitalName}</span>
               </div>
               <div className="flex justify-between py-1 border-b border-gray-50">
-                <span className="text-grey-medium">Golongan Darah:</span>
-                <span className="font-extrabold text-primary text-base">{selectedItem.golonganDarah}</span>
+                <span className="text-grey-medium">Golongan Darah & Jumlah:</span>
+                <span className="font-extrabold text-primary text-base">
+                  {selectedItem.golonganDarah} ({selectedItem.jumlahKantong || 1} Kantong)
+                </span>
               </div>
               <div className="flex justify-between py-1 border-b border-gray-50">
-                <span className="text-grey-medium">Tanggal Kebutuhan:</span>
-                <span className="font-medium text-grey-dark">{formatIndonesianDate(selectedItem.tanggal)}</span>
+                <span className="text-grey-medium">Tanggal & Waktu:</span>
+                <span className="font-medium text-grey-dark">
+                  {formatIndonesianDate(selectedItem.tanggal)} {selectedItem.pickupTime ? `(${selectedItem.pickupTime})` : ""}
+                </span>
               </div>
               <div className="py-1">
                 <span className="text-grey-medium block mb-1">Kebutuhan Darah untuk Apa:</span>
@@ -275,6 +315,24 @@ export default function BookingDarahPage() {
                   {selectedItem.keterangan}
                 </p>
               </div>
+
+              {selectedItem.referralLetter && (
+                <div className="pt-2">
+                  <span className="text-grey-medium block mb-1">Dokumen Surat Rujukan:</span>
+                  <a
+                    href={selectedItem.referralLetter}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-primary font-bold hover:underline bg-red-50 px-3 py-1.5 rounded-lg border border-red-100"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    <span>Buka Pratinjau Surat Rujukan Dokter</span>
+                  </a>
+                </div>
+              )}
             </div>
 
             <div className="mt-5 flex justify-end">

@@ -10,10 +10,20 @@ interface BookingRecord {
   userId?: number;
   userEmail?: string;
   namaPasien: string;
+  identityNumber?: string;
+  alamat?: string;
+  telepon?: string;
   golonganDarah: string;
+  jumlahKantong?: number;
   tanggal: string;
+  pickupDate?: string;
+  pickupTime?: string;
   keterangan: string;
   rumahSakit?: string;
+  hospitalName?: string;
+  hospitalAddress?: string;
+  hospitalPhone?: string;
+  referralLetter?: string | null;
   status?: "pending" | "ready" | "completed";
   createdAt?: string;
 }
@@ -61,9 +71,19 @@ export default function RiwayatBookingPage() {
               userId: item.userId || currentUser?.id,
               userEmail: item.userEmail || currentUser?.email,
               namaPasien: item.namaPasien || (currentUser?.name ? `${currentUser.name} (Pasien)` : "Pasien Terdaftar"),
+              identityNumber: item.identityNumber,
+              alamat: item.alamat,
+              telepon: item.telepon,
               golonganDarah: item.golonganDarah || "O",
+              jumlahKantong: item.jumlahKantong || 1,
               tanggal: item.tanggal,
-              rumahSakit: item.rumahSakit || "RSUP Dr. M. Djamil",
+              pickupDate: item.pickupDate,
+              pickupTime: item.pickupTime,
+              rumahSakit: item.hospitalName || item.rumahSakit || "Rumah Sakit",
+              hospitalName: item.hospitalName || item.rumahSakit || "Rumah Sakit",
+              hospitalAddress: item.hospitalAddress,
+              hospitalPhone: item.hospitalPhone,
+              referralLetter: item.referralLetter || null,
               keterangan: item.keterangan || "Pemesanan kantong darah untuk kebutuhan pasien.",
               status: item.status || ("pending" as const),
               createdAt: item.createdAt,
@@ -86,7 +106,8 @@ export default function RiwayatBookingPage() {
     const matchSearch =
       item.namaPasien.toLowerCase().includes(search.toLowerCase()) ||
       item.keterangan.toLowerCase().includes(search.toLowerCase()) ||
-      item.golonganDarah.toLowerCase().includes(search.toLowerCase());
+      item.golonganDarah.toLowerCase().includes(search.toLowerCase()) ||
+      (item.rumahSakit && item.rumahSakit.toLowerCase().includes(search.toLowerCase()));
 
     const matchBlood = selectedBloodType === "all" || item.golonganDarah === selectedBloodType;
     return matchSearch && matchBlood;
@@ -239,8 +260,9 @@ export default function RiwayatBookingPage() {
               <thead>
                 <tr className="bg-primary text-white">
                   <th className="py-3.5 px-4 font-semibold">Nama Pasien</th>
-                  <th className="py-3.5 px-4 font-semibold text-center">Golongan Darah</th>
-                  <th className="py-3.5 px-4 font-semibold">Rumah Sakit</th>
+                  <th className="py-3.5 px-4 font-semibold text-center">Gol. Darah</th>
+                  <th className="py-3.5 px-4 font-semibold text-center">Jumlah</th>
+                  <th className="py-3.5 px-4 font-semibold">Rumah Sakit Tujuan</th>
                   <th className="py-3.5 px-4 font-semibold">Tanggal Kebutuhan</th>
                   <th className="py-3.5 px-4 font-semibold">Keterangan</th>
                   <th className="py-3.5 px-4 font-semibold text-center">Status</th>
@@ -258,13 +280,19 @@ export default function RiwayatBookingPage() {
                         {item.golonganDarah}
                       </span>
                     </td>
+                    <td className="py-3.5 px-4 text-center whitespace-nowrap font-bold text-grey-dark text-xs">
+                      {item.jumlahKantong || 1} Ktg
+                    </td>
+                    <td className="py-3.5 px-4 text-grey-dark whitespace-nowrap text-xs font-semibold">
+                      {item.rumahSakit || item.hospitalName || "Rumah Sakit"}
+                    </td>
                     <td className="py-3.5 px-4 text-grey-dark whitespace-nowrap text-xs">
-                      {item.rumahSakit || "RS Semen Padang"}
-                    </td>
-                    <td className="py-3.5 px-4 text-grey-dark whitespace-nowrap">
                       {formatIndonesianDate(item.tanggal)}
+                      {item.pickupTime && (
+                        <span className="block text-[10px] text-primary">{item.pickupTime}</span>
+                      )}
                     </td>
-                    <td className="py-3.5 px-4 text-grey-medium max-w-xs truncate">
+                    <td className="py-3.5 px-4 text-grey-medium max-w-xs truncate text-xs">
                       {item.keterangan}
                     </td>
                     <td className="py-3.5 px-4 text-center whitespace-nowrap">
@@ -300,35 +328,64 @@ export default function RiwayatBookingPage() {
               </button>
             </div>
 
-            <div className="py-4 space-y-3.5 text-xs sm:text-sm">
+            <div className="py-4 space-y-3 text-xs sm:text-sm">
               <div className="flex justify-between items-center py-1 border-b border-grey-medium/10">
                 <span className="text-grey-medium">Nama Pasien:</span>
                 <span className="font-bold text-grey-dark">{selectedDetail.namaPasien}</span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-grey-medium/10">
-                <span className="text-grey-medium">Golongan Darah:</span>
-                <span className="px-2.5 py-0.5 rounded-full font-bold bg-red-50 text-primary border border-primary/20">
-                  {selectedDetail.golonganDarah}
-                </span>
+                <span className="text-grey-medium">Golongan Darah & Jumlah:</span>
+                <div className="flex items-center gap-2">
+                  <span className="px-2.5 py-0.5 rounded-full font-bold bg-red-50 text-primary border border-primary/20">
+                    {selectedDetail.golonganDarah}
+                  </span>
+                  <span className="font-bold text-grey-dark">({selectedDetail.jumlahKantong || 1} Kantong)</span>
+                </div>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-grey-medium/10">
                 <span className="text-grey-medium">Rumah Sakit Tujuan:</span>
-                <span className="font-semibold text-grey-dark">{selectedDetail.rumahSakit || "RS Semen Padang"}</span>
+                <span className="font-bold text-primary">{selectedDetail.rumahSakit || selectedDetail.hospitalName || "Rumah Sakit"}</span>
               </div>
+              {selectedDetail.hospitalAddress && (
+                <div className="flex justify-between items-center py-1 border-b border-grey-medium/10">
+                  <span className="text-grey-medium">Alamat RS:</span>
+                  <span className="text-grey-dark text-right max-w-xs">{selectedDetail.hospitalAddress}</span>
+                </div>
+              )}
               <div className="flex justify-between items-center py-1 border-b border-grey-medium/10">
-                <span className="text-grey-medium">Tanggal Kebutuhan:</span>
-                <span className="font-semibold text-grey-dark">{formatIndonesianDate(selectedDetail.tanggal)}</span>
+                <span className="text-grey-medium">Rencana Pengambilan:</span>
+                <span className="font-semibold text-grey-dark">
+                  {formatIndonesianDate(selectedDetail.tanggal)} {selectedDetail.pickupTime ? `(${selectedDetail.pickupTime})` : ""}
+                </span>
               </div>
               <div className="flex justify-between items-center py-1 border-b border-grey-medium/10">
                 <span className="text-grey-medium">Status Pemesanan:</span>
                 <div>{getStatusBadge(selectedDetail.status)}</div>
               </div>
-              <div className="pt-2">
+              <div className="pt-1">
                 <p className="text-grey-medium mb-1 font-semibold">Keperluan / Keterangan Medis:</p>
-                <div className="p-3 bg-grey-light/30 rounded-xl text-grey-dark leading-relaxed">
+                <div className="p-3 bg-grey-light/30 rounded-xl text-grey-dark leading-relaxed text-xs">
                   {selectedDetail.keterangan}
                 </div>
               </div>
+
+              {selectedDetail.referralLetter && (
+                <div className="pt-2">
+                  <p className="text-grey-medium mb-1 font-semibold">Lampiran Surat Rujukan Dokter:</p>
+                  <a
+                    href={selectedDetail.referralLetter}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs text-primary font-bold hover:underline bg-red-50 px-3 py-1.5 rounded-lg border border-red-100"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    <span>Buka Pratinjau Surat Rujukan</span>
+                  </a>
+                </div>
+              )}
             </div>
 
             <div className="pt-4 border-t border-grey-medium/20 flex gap-3">
@@ -339,12 +396,12 @@ export default function RiwayatBookingPage() {
                 Tutup
               </button>
               <a
-                href={`https://wa.me/6281234567890?text=Halo%20saya%20ingin%20mengonfirmasi%20pengambilan%20booking%20darah%20untuk%20pasien%20${encodeURIComponent(selectedDetail.namaPasien)}`}
+                href={`https://wa.me/${(selectedDetail.hospitalPhone || "081122334455").replace(/^0/, "62").replace(/\D/g, "")}?text=Halo%20${encodeURIComponent(selectedDetail.rumahSakit || "Faskes")}%2C%20saya%20ingin%20mengonfirmasi%20pengambilan%20booking%20darah%20pasien%20${encodeURIComponent(selectedDetail.namaPasien)}%20golongan%20${encodeURIComponent(selectedDetail.golonganDarah)}`}
                 target="_blank"
                 rel="noreferrer"
                 className="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm"
               >
-                <span>Konfirmasi Faskes</span>
+                <span>Konfirmasi ke Faskes</span>
               </a>
             </div>
           </div>
