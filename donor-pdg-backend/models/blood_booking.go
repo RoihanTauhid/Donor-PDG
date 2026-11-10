@@ -23,6 +23,8 @@ type BloodBooking struct {
 	MedicalHistory string        `gorm:"type:text" json:"medical_history"`
 	ReferralLetter string        `gorm:"type:varchar(255)" json:"referral_letter"`
 	Status         string        `gorm:"type:varchar(20);default:'pending'" json:"status"` // pending, ready, completed, rejected
+	StockDeducted  bool          `gorm:"default:false" json:"stock_deducted"`
 	CreatedAt      time.Time     `json:"created_at"`
 	UpdatedAt      time.Time     `json:"updated_at"`
 }
+

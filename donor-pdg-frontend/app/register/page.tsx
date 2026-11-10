@@ -25,22 +25,29 @@ export default function RegisterPage() {
   const [bloodType, setBloodType] = useState("A+");
   const [address, setAddress] = useState("");
 
-  // Step 3: Foto KTP
+  // Step 3: Foto Profil & Foto KTP
+  const [profileFile, setProfileFile] = useState<File | null>(null);
+  const [profilePreview, setProfilePreview] = useState<string | null>(null);
   const [ktpFile, setKtpFile] = useState<File | null>(null);
   const [ktpPreview, setKtpPreview] = useState<string | null>(null);
 
-  const handleKtpChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setFile: (f: File) => void,
+    setPreview: (p: string) => void,
+    label: string
+  ) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       if (file.size > 5 * 1024 * 1024) {
-        alert("Ukuran foto KTP maksimal 5MB");
+        alert(`Ukuran ${label} maksimal 5MB`);
         return;
       }
-      setKtpFile(file);
+      setFile(file);
 
       const reader = new FileReader();
       reader.onload = () => {
-        setKtpPreview(reader.result as string);
+        setPreview(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
@@ -78,6 +85,9 @@ export default function RegisterPage() {
 
       if (ktpFile) {
         formData.append("ktp_image", ktpFile);
+      }
+      if (profileFile) {
+        formData.append("profile_image", profileFile);
       }
 
       await authService.register(formData);
@@ -382,13 +392,52 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* SEKSI 3: UPLOAD FOTO KTP */}
-          <div className="space-y-3 pt-2">
+          {/* SEKSI 3: UPLOAD FOTO PROFIL & FOTO KTP */}
+          <div className="space-y-4 pt-2">
             <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
               <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[11px] font-bold">3</span>
-              <h3 className="font-bold text-xs uppercase tracking-wider text-grey-dark">Foto Kartu Tanda Penduduk (KTP)</h3>
+              <h3 className="font-bold text-xs uppercase tracking-wider text-grey-dark">Foto Profil & Dokumen KTP</h3>
             </div>
 
+            {/* Foto Profil (Untuk Kartu Digital Pendonor) */}
+            <div className="p-4 bg-red-50/30 border border-dashed border-red-200 rounded-2xl flex flex-col sm:flex-row items-center gap-4">
+              {profilePreview ? (
+                <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-primary shrink-0 bg-white shadow-xs">
+                  <img src={profilePreview} alt="Pratinjau Foto Profil" className="w-full h-full object-cover" />
+                </div>
+              ) : (
+                <div className="w-20 h-20 rounded-full bg-white border border-red-200 flex items-center justify-center text-primary/40 shrink-0 shadow-2xs">
+                  <svg className="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </div>
+              )}
+
+              <div className="flex-1 text-center sm:text-left">
+                <p className="text-xs font-bold text-grey-dark mb-1">
+                  Foto Profil (Untuk Kartu Digital Pendonor)
+                </p>
+                <label className="inline-block cursor-pointer bg-white border border-gray-300 hover:border-primary text-grey-dark hover:text-primary px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs">
+                  <span>{profileFile ? "Ganti Foto Profil" : "Upload Foto Profil"}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleImageChange(e, setProfileFile, setProfilePreview, "foto profil")}
+                    className="sr-only"
+                  />
+                </label>
+                <p className="text-[11px] text-grey-medium mt-1">
+                  Foto wajah jelas (JPG/PNG maks. 5MB) akan ditampilkan pada Kartu Digital Pendonor Anda.
+                </p>
+                {profileFile && (
+                  <span className="text-[11px] text-green-700 font-semibold block mt-1">
+                    ✓ Foto profil siap diunggah: {profileFile.name}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Foto KTP (Untuk Verifikasi Admin) */}
             <div className="p-4 bg-gray-50 border border-dashed border-gray-300 rounded-2xl flex flex-col sm:flex-row items-center gap-4">
               {ktpPreview ? (
                 <div className="w-36 h-24 rounded-xl overflow-hidden border border-gray-200 shrink-0 bg-white shadow-2xs relative">
@@ -403,21 +452,24 @@ export default function RegisterPage() {
               )}
 
               <div className="flex-1 text-center sm:text-left">
+                <p className="text-xs font-bold text-grey-dark mb-1">
+                  Foto Kartu Tanda Penduduk (KTP)
+                </p>
                 <label className="inline-block cursor-pointer bg-white border border-gray-300 hover:border-primary text-grey-dark hover:text-primary px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-2xs">
                   <span>{ktpFile ? "Ganti Foto KTP" : "Pilih Foto KTP"}</span>
                   <input
                     type="file"
                     accept="image/*"
-                    onChange={handleKtpChange}
+                    onChange={(e) => handleImageChange(e, setKtpFile, setKtpPreview, "foto KTP")}
                     className="sr-only"
                   />
                 </label>
                 <p className="text-[11px] text-grey-medium mt-1">
-                  Format JPG, PNG atau WebP (maks. 5MB). Pastikan NIK dan nama terbaca jelas.
+                  Format JPG, PNG atau WebP (maks. 5MB). Pastikan NIK dan nama terbaca jelas untuk validasi Super Admin.
                 </p>
                 {ktpFile && (
                   <span className="text-[11px] text-green-700 font-semibold block mt-1">
-                    ✓ File siap diunggah: {ktpFile.name}
+                    ✓ Foto KTP siap diunggah: {ktpFile.name}
                   </span>
                 )}
               </div>

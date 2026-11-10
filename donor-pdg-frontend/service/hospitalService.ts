@@ -35,6 +35,7 @@ export const hospitalService = {
       headers: {
         "Content-Type": "application/json",
       },
+      cache: "no-store",
     });
 
     const json = await res.json();
@@ -54,6 +55,7 @@ export const hospitalService = {
       headers: {
         "Content-Type": "application/json",
       },
+      cache: "no-store",
     });
 
     const json = await res.json();
@@ -71,6 +73,7 @@ export const hospitalService = {
     const res = await fetch(`${API_BASE_URL}/hospital/my-hospital`, {
       method: "GET",
       headers: getAuthHeaders(),
+      cache: "no-store",
     });
 
     const json = await res.json();
@@ -107,6 +110,7 @@ export const hospitalService = {
     const res = await fetch(`${API_BASE_URL}/hospital/donations`, {
       method: "GET",
       headers: getAuthHeaders(),
+      cache: "no-store",
     });
 
     const json = await res.json();

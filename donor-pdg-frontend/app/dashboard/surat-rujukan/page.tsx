@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Stepper from "@/components/user/Stepper";
 import { donationService } from "@/service/donationService";
+import { authService } from "@/service/authService";
 
 export default function SuratRujukanPage() {
   const router = useRouter();
@@ -61,8 +62,8 @@ export default function SuratRujukanPage() {
       const time = sessionStorage.getItem("donation_time") || "";
       const hospitalId = Number(sessionStorage.getItem("donation_hospital_id") || "1");
       const hospitalName = sessionStorage.getItem("donation_hospital_name") || "Rumah Sakit";
-      const donorName = sessionStorage.getItem("donor_name") || "Pendonor";
-      const bloodType = sessionStorage.getItem("donor_blood_type") || "-";
+      const storedName = sessionStorage.getItem("donor_name") || "";
+      const storedBlood = sessionStorage.getItem("donor_blood_type") || "";
 
       if (date && time) {
         setScheduleInfo({ date, time });
@@ -73,9 +74,27 @@ export default function SuratRujukanPage() {
         hospitalId,
         date,
         time,
-        donorName,
-        bloodType,
+        donorName: storedName || "Pendonor",
+        bloodType: storedBlood || "-",
       });
+
+      // Fallback & Sinkronisasi langsung dari Profil Resmi Backend agar tidak pernah kosong ("-")
+      authService
+        .getProfile()
+        .then((user) => {
+          if (user) {
+            let bt = (user.blood_type || "").toUpperCase().trim();
+            if (bt && !bt.endsWith("+") && !bt.endsWith("-")) {
+              bt = bt + (user.rhesus || "+");
+            }
+            setDonorDetails((prev) => ({
+              ...prev,
+              donorName: user.name || prev.donorName,
+              bloodType: bt || (storedBlood && storedBlood !== "-" ? storedBlood : "-"),
+            }));
+          }
+        })
+        .catch(() => {});
     }
   }, [router]);
 

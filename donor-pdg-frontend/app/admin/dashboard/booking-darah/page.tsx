@@ -33,30 +33,38 @@ export default function BookingDarahPage() {
     return `${baseUrl}/${path.replace(/^\//, "")}`;
   };
 
+  const loadBookings = async () => {
+    try {
+      const data: BloodBookingData[] = await bookingService.getAllBookings();
+      const mapped: CityBookingItem[] = data.map((item) => ({
+        id: item.id,
+        namaPasien: item.patient_name,
+        golonganDarah: item.blood_type,
+        jumlahKantong: item.quantity,
+        tanggal: item.pickup_date || item.created_at,
+        pickupTime: item.pickup_time || "",
+        hospitalName: item.hospital?.name || "Rumah Sakit",
+        hospitalAddress: item.hospital?.address || "",
+        keterangan: item.medical_history || "Permintaan kantong darah pasien",
+        status: item.status,
+        referralLetter: getFileUrl(item.referral_letter),
+        telepon: item.phone || "",
+      }));
+      setBookings(mapped);
+    } catch (err) {
+      console.error("Gagal memuat pemesanan darah admin:", err);
+    }
+  };
+
   useEffect(() => {
-    const fetchBookings = async () => {
-      try {
-        const data: BloodBookingData[] = await bookingService.getAllBookings();
-        const mapped: CityBookingItem[] = data.map((item) => ({
-          id: item.id,
-          namaPasien: item.patient_name,
-          golonganDarah: item.blood_type,
-          jumlahKantong: item.quantity,
-          tanggal: item.pickup_date || item.created_at,
-          pickupTime: item.pickup_time || "",
-          hospitalName: item.hospital?.name || "Rumah Sakit",
-          hospitalAddress: item.hospital?.address || "",
-          keterangan: item.medical_history || "Permintaan kantong darah pasien",
-          status: item.status,
-          referralLetter: getFileUrl(item.referral_letter),
-          telepon: item.phone || "",
-        }));
-        setBookings(mapped);
-      } catch (err) {
-        console.error("Gagal memuat pemesanan darah admin:", err);
-      }
+    loadBookings();
+    const onFocus = () => loadBookings();
+    window.addEventListener("focus", onFocus);
+    const interval = setInterval(loadBookings, 15000);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      clearInterval(interval);
     };
-    fetchBookings();
   }, []);
 
   const filteredData = useMemo(() => {
@@ -119,6 +127,16 @@ export default function BookingDarahPage() {
             Pantau arus permohonan kantong darah dari masyarakat ke seluruh bank darah rumah sakit se-Kota Padang.
           </p>
         </div>
+
+        <button
+          onClick={loadBookings}
+          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-grey-dark bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors shadow-xs cursor-pointer"
+        >
+          <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Refresh Data</span>
+        </button>
       </div>
 
       {/* Filter & Search Bar */}

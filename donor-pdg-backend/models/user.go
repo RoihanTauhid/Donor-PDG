@@ -18,6 +18,7 @@ type User struct {
 	Gender       string     `gorm:"type:varchar(20)" json:"gender"`
 	BirthDate    string     `gorm:"type:varchar(30)" json:"birth_date"`
 	KtpImage        string     `gorm:"type:varchar(255)" json:"ktp_image"`
+	ProfileImage    string     `gorm:"type:varchar(255)" json:"profile_image"`
 	Status          string     `gorm:"type:varchar(20);default:'pending'" json:"status"` // 'pending', 'approved', 'rejected'
 	RejectionReason string     `gorm:"type:text" json:"rejection_reason"`
 	LastDonation    *time.Time `json:"last_donation"`

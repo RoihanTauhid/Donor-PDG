@@ -25,6 +25,15 @@ export default function UserProfilePage() {
   const [bloodType, setBloodType] = useState("A+");
   const [ktpFile, setKtpFile] = useState<File | null>(null);
   const [ktpPreview, setKtpPreview] = useState<string | null>(null);
+  const [profileFile, setProfileFile] = useState<File | null>(null);
+  const [profilePreview, setProfilePreview] = useState<string | null>(null);
+
+  const resolveUploadUrl = (path?: string) => {
+    if (!path) return null;
+    if (path.startsWith("http") || path.startsWith("data:")) return path;
+    const base = API_BASE_URL.replace("/api", "");
+    return `${base}/${path.replace(/^\//, "")}`;
+  };
 
   const fetchProfile = async () => {
     setLoading(true);
@@ -49,13 +58,8 @@ export default function UserProfilePage() {
           setBloodType(bt);
         }
 
-        if (user.ktp_image) {
-          const base = API_BASE_URL.replace("/api", "");
-          const fullUrl = user.ktp_image.startsWith("http")
-            ? user.ktp_image
-            : `${base}/${user.ktp_image.replace(/^\//, "")}`;
-          setKtpPreview(fullUrl);
-        }
+        setKtpPreview(resolveUploadUrl(user.ktp_image));
+        setProfilePreview(resolveUploadUrl(user.profile_image));
       }
     } catch (err: any) {
       console.error("Gagal memuat profil:", err);
@@ -69,18 +73,23 @@ export default function UserProfilePage() {
     fetchProfile();
   }, []);
 
-  const handleKtpChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setFile: (f: File) => void,
+    setPreview: (p: string) => void,
+    label: string
+  ) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
       if (file.size > 5 * 1024 * 1024) {
-        alert("Ukuran foto KTP maksimal 5MB");
+        alert(`Ukuran ${label} maksimal 5MB`);
         return;
       }
-      setKtpFile(file);
+      setFile(file);
 
       const reader = new FileReader();
       reader.onload = () => {
-        setKtpPreview(reader.result as string);
+        setPreview(reader.result as string);
       };
       reader.readAsDataURL(file);
     }
@@ -105,6 +114,9 @@ export default function UserProfilePage() {
 
       if (ktpFile) {
         formData.append("ktp_image", ktpFile);
+      }
+      if (profileFile) {
+        formData.append("profile_image", profileFile);
       }
 
       await authService.updateProfile(formData);
@@ -225,18 +237,18 @@ export default function UserProfilePage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 items-center">
               {/* Profile Avatar / Photo */}
               <div className="flex flex-col items-center sm:items-start">
-                <div className="w-24 h-24 rounded-2xl bg-white/10 border-2 border-white/40 p-1 backdrop-blur-xs shadow-lg overflow-hidden flex items-center justify-center">
-                  {ktpPreview ? (
-                    <img src={ktpPreview} alt="Foto KTP" className="w-full h-full object-cover rounded-xl" />
+                <div className="w-28 h-28 rounded-2xl bg-white/15 border-2 border-white/50 p-1 backdrop-blur-xs shadow-lg overflow-hidden flex items-center justify-center">
+                  {profilePreview ? (
+                    <img src={profilePreview} alt={profile?.name || "Foto Profil Pendonor"} className="w-full h-full object-cover rounded-xl" />
                   ) : (
-                    <span className="text-3xl font-black text-white">
+                    <span className="text-4xl font-black text-white">
                       {profile?.name ? profile.name.charAt(0).toUpperCase() : "U"}
                     </span>
                   )}
                 </div>
                 <div className="mt-3 text-center sm:text-left">
                   <span className="text-[10px] text-white/70 block uppercase">Nomor Anggota</span>
-                  <span className="text-xs font-mono font-bold tracking-wider">
+                  <span className="text-xs font-mono font-bold tracking-wider bg-black/20 px-2.5 py-1 rounded-lg inline-block mt-0.5">
                     PDG-USR-{String(profile?.id || 1).padStart(5, "0")}
                   </span>
                 </div>
@@ -480,21 +492,44 @@ export default function UserProfilePage() {
             ></textarea>
           </div>
 
-          {/* Ganti Foto KTP */}
-          <div>
-            <label className="block text-xs font-semibold text-grey-dark mb-1">
-              Foto KTP (Opsional jika ingin memperbarui)
-            </label>
-            <div className="flex items-center gap-4 p-3 bg-gray-50 rounded-2xl border border-dashed border-gray-300">
-              {ktpPreview && (
-                <img src={ktpPreview} alt="KTP" className="w-20 h-14 rounded-lg object-cover border border-gray-200" />
-              )}
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleKtpChange}
-                className="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
-              />
+          {/* Ganti Foto Profil & Foto KTP */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-grey-dark mb-1">
+                Foto Profil Kartu Digital
+              </label>
+              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-2xl border border-dashed border-gray-300">
+                {profilePreview ? (
+                  <img src={profilePreview} alt="Profil" className="w-14 h-14 rounded-full object-cover border border-gray-200 shrink-0" />
+                ) : (
+                  <div className="w-14 h-14 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
+                    {name ? name.charAt(0).toUpperCase() : "U"}
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageFileChange(e, setProfileFile, setProfilePreview, "foto profil")}
+                  className="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-grey-dark mb-1">
+                Foto Dokumen KTP
+              </label>
+              <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-2xl border border-dashed border-gray-300">
+                {ktpPreview && (
+                  <img src={ktpPreview} alt="KTP" className="w-16 h-12 rounded-lg object-cover border border-gray-200 shrink-0" />
+                )}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleImageFileChange(e, setKtpFile, setKtpPreview, "foto KTP")}
+                  className="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
+                />
+              </div>
             </div>
           </div>
 

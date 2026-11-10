@@ -66,3 +66,4 @@ func (r *bloodBookingRepository) UpdateStatus(id uint, status string) (*models.B
 	}
 	return r.FindByID(id)
 }
+

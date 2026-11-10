@@ -122,9 +122,9 @@ export default function HospitalPermintaanDarahPage() {
       }
 
       const statusLabels: Record<string, string> = {
-        ready: "Darah telah disiapkan dan SIAP DIAMBIL oleh keluarga pasien",
-        completed: "Permintaan kantong darah telah SELESAI diserahkan",
-        rejected: "Permintaan kantong darah telah DITOLAK",
+        ready: "Darah telah disiapkan (SIAP DIAMBIL) dan stok rumah sakit telah dikurangi otomatis",
+        completed: "Permintaan kantong darah telah SELESAI diserahkan (stok telah dikurangi)",
+        rejected: "Permintaan kantong darah telah DITOLAK (stok dikembalikan jika sebelumnya dialokasikan)",
       };
 
       setFeedback({
@@ -132,10 +132,12 @@ export default function HospitalPermintaanDarahPage() {
         text: `Status berhasil diperbarui: ${statusLabels[newStatus]}!`,
       });
     } catch (err: any) {
+      const msg = err.message || "Gagal memperbarui status permintaan";
       setFeedback({
         type: "error",
-        text: err.message || "Gagal memperbarui status permintaan",
+        text: msg,
       });
+      alert(msg);
     } finally {
       setActionLoadingId(null);
     }

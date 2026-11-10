@@ -1,9 +1,15 @@
 package services
 
 import (
+	"context"
+	"donor-pdg-backend/config"
 	"donor-pdg-backend/models"
 	"donor-pdg-backend/repositories"
 	"errors"
+	"fmt"
+	"strings"
+
+	"gorm.io/gorm"
 )
 
 type BloodBookingService interface {
@@ -30,6 +36,38 @@ func sanitizeBookingList(bookings []models.BloodBooking) []models.BloodBooking {
 	return bookings
 }
 
+// resolveBloodStockPointers mengembalikan pointer ke subtipe rhesus dan total agregat golongan darah rumah sakit
+func resolveBloodStockPointers(hospital *models.HospitalBlood, bloodType string) (subtype *int, positive *int, negative *int, aggregate *int, err error) {
+	bt := strings.ToUpper(strings.TrimSpace(bloodType))
+	isNeg := strings.HasSuffix(bt, "-")
+	base := strings.TrimRight(bt, "+- ")
+
+	switch base {
+	case "A":
+		if isNeg {
+			return &hospital.StockANeg, &hospital.StockAPos, &hospital.StockANeg, &hospital.StockA, nil
+		}
+		return &hospital.StockAPos, &hospital.StockAPos, &hospital.StockANeg, &hospital.StockA, nil
+	case "B":
+		if isNeg {
+			return &hospital.StockBNeg, &hospital.StockBPos, &hospital.StockBNeg, &hospital.StockB, nil
+		}
+		return &hospital.StockBPos, &hospital.StockBPos, &hospital.StockBNeg, &hospital.StockB, nil
+	case "AB":
+		if isNeg {
+			return &hospital.StockABNeg, &hospital.StockABPos, &hospital.StockABNeg, &hospital.StockAB, nil
+		}
+		return &hospital.StockABPos, &hospital.StockABPos, &hospital.StockABNeg, &hospital.StockAB, nil
+	case "O":
+		if isNeg {
+			return &hospital.StockONeg, &hospital.StockOPos, &hospital.StockONeg, &hospital.StockO, nil
+		}
+		return &hospital.StockOPos, &hospital.StockOPos, &hospital.StockONeg, &hospital.StockO, nil
+	default:
+		return nil, nil, nil, nil, fmt.Errorf("golongan darah '%s' tidak dikenali", bloodType)
+	}
+}
+
 func (s *bloodBookingService) CreateBooking(booking *models.BloodBooking) error {
 	if booking.HospitalID == 0 {
 		return errors.New("rumah sakit tujuan wajib dipilih")
@@ -41,7 +79,13 @@ func (s *bloodBookingService) CreateBooking(booking *models.BloodBooking) error 
 		booking.Quantity = 1
 	}
 	booking.Status = "pending"
-	return s.repo.Create(booking)
+	booking.StockDeducted = false
+
+	if err := s.repo.Create(booking); err != nil {
+		return err
+	}
+	config.RedisClient.Del(context.Background(), "admin:stats")
+	return nil
 }
 
 func (s *bloodBookingService) GetMyBookings(userID uint) ([]models.BloodBooking, error) {
@@ -73,16 +117,69 @@ func (s *bloodBookingService) UpdateBookingStatus(id uint, hospitalID uint, stat
 		return nil, errors.New("status booking tidak valid")
 	}
 
-	existing, err := s.repo.FindByID(id)
+	err := config.DB.Transaction(func(tx *gorm.DB) error {
+		var booking models.BloodBooking
+		if err := tx.First(&booking, id).Error; err != nil {
+			return errors.New("data booking tidak ditemukan")
+		}
+
+		if hospitalID != 0 && booking.HospitalID != hospitalID {
+			return errors.New("anda tidak memiliki izin mengubah permohonan rumah sakit lain")
+		}
+
+		var hospital models.HospitalBlood
+		if err := tx.First(&hospital, booking.HospitalID).Error; err != nil {
+			return errors.New("data rumah sakit tidak ditemukan")
+		}
+
+		qty := booking.Quantity
+		if qty <= 0 {
+			qty = 1
+		}
+
+		shouldDeduct := (status == "ready" || status == "completed") && !booking.StockDeducted
+		shouldRestore := status == "rejected" && booking.StockDeducted
+
+		if shouldDeduct || shouldRestore {
+			subPtr, posPtr, negPtr, aggPtr, err := resolveBloodStockPointers(&hospital, booking.BloodType)
+			if err != nil {
+				return err
+			}
+
+			if shouldDeduct {
+				if *subPtr < qty {
+					return fmt.Errorf("stok golongan darah %s di %s tidak mencukupi (tersedia %d kantong, diminta %d kantong)", booking.BloodType, hospital.Name, *subPtr, qty)
+				}
+				*subPtr -= qty
+				*aggPtr = *posPtr + *negPtr
+				booking.StockDeducted = true
+			} else if shouldRestore {
+				*subPtr += qty
+				*aggPtr = *posPtr + *negPtr
+				booking.StockDeducted = false
+			}
+
+			if err := tx.Save(&hospital).Error; err != nil {
+				return err
+			}
+		}
+
+		booking.Status = status
+		if err := tx.Save(&booking).Error; err != nil {
+			return err
+		}
+
+		return nil
+	})
+
 	if err != nil {
-		return nil, errors.New("data booking tidak ditemukan")
+		return nil, err
 	}
 
-	if hospitalID != 0 && existing.HospitalID != hospitalID {
-		return nil, errors.New("anda tidak memiliki izin mengubah permohonan rumah sakit lain")
-	}
+	// Hapus cache stok RS & statistik admin agar semua panel Super Admin dan User realtime seketika
+	config.RedisClient.Del(context.Background(), "hospitals:all", "admin:stats")
 
-	updated, err := s.repo.UpdateStatus(id, status)
+	updated, err := s.repo.FindByID(id)
 	if err != nil {
 		return nil, err
 	}

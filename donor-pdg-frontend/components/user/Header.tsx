@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { authService, UserProfile } from "@/service/authService";
+import { API_BASE_URL } from "@/service/api";
 
 interface HeaderProps {
   onMenuClick?: () => void;
@@ -81,7 +82,17 @@ export default function Header({ onMenuClick }: HeaderProps) {
             </p>
           </div>
           <div className="h-9 w-9 md:h-10 md:w-10 rounded-full bg-primary/10 overflow-hidden border-2 border-primary/30 flex items-center justify-center text-primary font-bold">
-            {profile?.name ? profile.name.charAt(0).toUpperCase() : "U"}
+            {profile?.profile_image ? (
+              <img
+                src={`${API_BASE_URL.replace(/\/api$/, "")}/${profile.profile_image.replace(/^\//, "")}`}
+                alt={profile.name || "Avatar"}
+                className="w-full h-full object-cover"
+              />
+            ) : profile?.name ? (
+              profile.name.charAt(0).toUpperCase()
+            ) : (
+              "U"
+            )}
           </div>
           <svg className={`w-4 h-4 text-grey-dark transition-transform ${dropdownOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />

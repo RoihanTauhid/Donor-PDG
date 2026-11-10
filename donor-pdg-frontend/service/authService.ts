@@ -13,6 +13,7 @@ export interface UserProfile {
   blood_type?: string;
   rhesus?: string;
   ktp_image?: string;
+  profile_image?: string;
   status?: string;
   rejection_reason?: string;
   last_donation?: string;
@@ -31,6 +32,7 @@ export interface RegisterPayload {
   blood_type?: string;
   rhesus?: string;
   ktp_image?: string;
+  profile_image?: string;
 }
 
 export const authService = {
@@ -99,6 +101,7 @@ export const authService = {
     const res = await fetch(`${API_BASE_URL}/profile`, {
       method: "GET",
       headers: getAuthHeaders(),
+      cache: "no-store",
     });
 
     const json = await res.json();

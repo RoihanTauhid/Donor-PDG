@@ -22,8 +22,34 @@ export default function HospitalJadwalPage() {
   ]);
   const [formatStyle, setFormatStyle] = useState<"detail" | "range">("detail");
   const [operationalDays, setOperationalDays] = useState("Senin - Sabtu");
+  const [timeSlots, setTimeSlots] = useState<{ start: string; end: string }[]>([
+    { start: "08:00", end: "20:00" },
+  ]);
   const [operationalHours, setOperationalHours] = useState("08:00 - 20:00 WIB");
   const [donationSchedule, setDonationSchedule] = useState("");
+
+  const parseHoursToSlots = (text: string): { start: string; end: string }[] => {
+    if (!text || text.toLowerCase().includes("24 jam")) {
+      return [{ start: "00:00", end: "23:59" }];
+    }
+    const matches = [...text.matchAll(/(\d{2}[:.]\d{2})\s*[-–]\s*(\d{2}[:.]\d{2})/g)];
+    if (matches.length > 0) {
+      return matches.map((m) => ({
+        start: m[1].replace(".", ":"),
+        end: m[2].replace(".", ":"),
+      }));
+    }
+    return [{ start: "08:00", end: "20:00" }];
+  };
+
+  const generateHoursFromSlots = (slots: { start: string; end: string }[]): string => {
+    if (slots.length === 0) return "";
+    return (
+      slots
+        .map((s) => `${s.start.replace(":", ".")} - ${s.end.replace(":", ".")}`)
+        .join(" & ") + " WIB"
+    );
+  };
 
   const parseDaysFromString = (text: string): string[] => {
     if (!text) return ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -77,9 +103,11 @@ export default function HospitalJadwalPage() {
       const data = await hospitalService.getMyHospital();
       setHospital(data);
       const daysText = data.operational_days || "Senin - Sabtu";
+      const hoursText = data.operational_hours || "08.00 - 20.00 WIB";
       setOperationalDays(daysText);
       setSelectedDays(parseDaysFromString(daysText));
-      setOperationalHours(data.operational_hours || "08:00 - 20:00 WIB");
+      setOperationalHours(hoursText);
+      setTimeSlots(parseHoursToSlots(hoursText));
       setDonationSchedule(data.donation_schedule || "");
     } catch (err: any) {
       setErrorMsg(err.message || "Gagal memuat jadwal rumah sakit");
@@ -91,6 +119,32 @@ export default function HospitalJadwalPage() {
   useEffect(() => {
     fetchHospital();
   }, []);
+
+  const handleAddTimeSlot = () => {
+    const nextSlots = [...timeSlots, { start: "16:00", end: "20:00" }];
+    setTimeSlots(nextSlots);
+    setOperationalHours(generateHoursFromSlots(nextSlots));
+  };
+
+  const handleRemoveTimeSlot = (index: number) => {
+    if (timeSlots.length <= 1) return;
+    const nextSlots = timeSlots.filter((_, idx) => idx !== index);
+    setTimeSlots(nextSlots);
+    setOperationalHours(generateHoursFromSlots(nextSlots));
+  };
+
+  const handleUpdateTimeSlot = (index: number, field: "start" | "end", value: string) => {
+    const nextSlots = timeSlots.map((slot, idx) =>
+      idx === index ? { ...slot, [field]: value } : slot
+    );
+    setTimeSlots(nextSlots);
+    setOperationalHours(generateHoursFromSlots(nextSlots));
+  };
+
+  const handleApplyHourPreset = (presetText: string) => {
+    setOperationalHours(presetText);
+    setTimeSlots(parseHoursToSlots(presetText));
+  };
 
   const toggleDay = (day: string) => {
     let nextDays: string[];
@@ -308,47 +362,112 @@ export default function HospitalJadwalPage() {
               </div>
             </div>
 
-            {/* Bagian Jam Operasional */}
-            <div className="space-y-3 pb-6 border-b border-gray-100">
-              <label className="block text-xs font-bold text-grey-dark uppercase tracking-wider">
-                Jam Operasional Donor Darah <span className="text-primary">*</span>
-              </label>
+            {/* Bagian Jam Operasional Fleksibel (Mendukung Multi-Sesi per Hari) */}
+            <div className="space-y-4 pb-6 border-b border-gray-100">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <label className="block text-xs font-bold text-grey-dark uppercase tracking-wider">
+                    Jam Operasional Donor Darah <span className="text-primary">*</span>
+                  </label>
+                  <p className="text-[11px] text-grey-medium mt-0.5">
+                    Anda dapat mengatur 1 sesi penuh atau menambahkan 2 sesi waktu operasional (misal Pagi & Sore/Malam).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleAddTimeSlot}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold transition-colors cursor-pointer shrink-0 self-start"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+                  </svg>
+                  <span>Tambah Sesi Jam Operasional</span>
+                </button>
+              </div>
 
-              {/* Preset Jam */}
-              <div className="flex flex-wrap gap-2">
-                {[
-                  "08:00 - 20:00 WIB",
-                  "08:00 - 21:00 WIB",
-                  "08:00 - 16:00 WIB",
-                  "08:00 - 14:00 WIB",
-                  "24 Jam Penuh (UGD / UTD)",
-                ].map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => setOperationalHours(preset)}
-                    className={`text-xs px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
-                      operationalHours === preset
-                        ? "bg-primary text-white border-primary font-bold"
-                        : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
-                    }`}
+              {/* Time Slot Rows */}
+              <div className="space-y-2.5">
+                {timeSlots.map((slot, idx) => (
+                  <div
+                    key={idx}
+                    className="flex flex-wrap sm:flex-nowrap items-center gap-3 bg-gray-50 border border-gray-200 rounded-xl p-3"
                   >
-                    {preset}
-                  </button>
+                    <span className="text-xs font-extrabold text-primary bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg shrink-0">
+                      Sesi {idx + 1}
+                    </span>
+
+                    <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+                      <input
+                        type="time"
+                        value={slot.start}
+                        onChange={(e) => handleUpdateTimeSlot(idx, "start", e.target.value)}
+                        className="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                      />
+                      <span className="text-xs font-bold text-grey-medium">s/d</span>
+                      <input
+                        type="time"
+                        value={slot.end}
+                        onChange={(e) => handleUpdateTimeSlot(idx, "end", e.target.value)}
+                        className="w-full bg-white border border-gray-300 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-bold text-grey-dark focus:ring-2 focus:ring-primary focus:outline-none"
+                      />
+                    </div>
+
+                    {timeSlots.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveTimeSlot(idx)}
+                        className="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                        title="Hapus Sesi Ini"
+                      >
+                        Hapus
+                      </button>
+                    )}
+                  </div>
                 ))}
               </div>
 
-              <input
-                type="text"
-                value={operationalHours}
-                onChange={(e) => setOperationalHours(e.target.value)}
-                placeholder="Contoh: 08:00 - 20:00 WIB atau 24 Jam Penuh"
-                className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-primary focus:outline-none bg-white"
-                required
-              />
-              <p className="text-[11px] text-grey-medium">
-                Tentukan rentang jam donor darah di rumah sakit Anda (misal: 08:00 - 20:00 WIB).
-              </p>
+              {/* Preset Jam Populer (Termasuk 2 Sesi) */}
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-semibold text-grey-medium block">
+                  Preset Cepat:
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    "08.00 - 12.00 & 16.00 - 20.00 WIB",
+                    "08.00 - 20.00 WIB",
+                    "08.00 - 16.00 WIB",
+                    "08.00 - 14.00 WIB",
+                    "24 Jam Penuh (UGD / UTD)",
+                  ].map((preset) => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => handleApplyHourPreset(preset)}
+                      className={`text-xs px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
+                        operationalHours === preset
+                          ? "bg-primary text-white border-primary font-bold"
+                          : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
+                      }`}
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-grey-dark mb-1">
+                  Teks Jam Operasional Final (Dapat Diedit Manual):
+                </label>
+                <input
+                  type="text"
+                  value={operationalHours}
+                  onChange={(e) => setOperationalHours(e.target.value)}
+                  placeholder="Contoh: 08.00 - 12.00 & 16.00 - 20.00 WIB"
+                  className="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-primary focus:outline-none bg-white"
+                  required
+                />
+              </div>
             </div>
 
             {/* Bagian Catatan / Panduan */}

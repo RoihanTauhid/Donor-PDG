@@ -20,21 +20,28 @@ export default function VerifikasiUserPage() {
   const [rejectReason, setRejectReason] = useState("");
   const [processingId, setProcessingId] = useState<number | null>(null);
 
-  const loadUsers = async () => {
+  const loadUsers = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError("");
       const data = await adminUserService.getUsers({ role: "user" });
       setUsers(data);
     } catch (err: any) {
-      setError(err.message || "Gagal memuat data pengguna");
+      if (!silent) setError(err.message || "Gagal memuat data pengguna");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadUsers();
+    loadUsers(false);
+    const onFocus = () => loadUsers(true);
+    window.addEventListener("focus", onFocus);
+    const interval = setInterval(() => loadUsers(true), 15000);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      clearInterval(interval);
+    };
   }, []);
 
   const filteredUsers = useMemo(() => {
@@ -179,8 +186,8 @@ export default function VerifikasiUserPage() {
         </div>
 
         <button
-          onClick={loadUsers}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-grey-dark bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors shadow-xs"
+          onClick={() => loadUsers(false)}
+          className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-grey-dark bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors shadow-xs cursor-pointer"
         >
           <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -311,9 +318,24 @@ export default function VerifikasiUserPage() {
                       <tr key={user.id} className="hover:bg-gray-50/70 transition-colors">
                         {/* Calon Pendonor */}
                         <td className="px-4 py-3.5 align-top">
-                          <p className="font-bold text-grey-dark text-sm">{user.name}</p>
-                          <p className="text-xs text-grey-medium">{user.email}</p>
-                          <p className="text-[11px] text-grey-medium mt-0.5">{user.phone}</p>
+                          <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 overflow-hidden flex items-center justify-center text-primary font-bold text-sm shrink-0">
+                              {user.profile_image ? (
+                                <img
+                                  src={getKtpUrl(user.profile_image)}
+                                  alt={user.name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                user.name?.charAt(0).toUpperCase() || "U"
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-bold text-grey-dark text-sm">{user.name}</p>
+                              <p className="text-xs text-grey-medium">{user.email}</p>
+                              <p className="text-[11px] text-grey-medium mt-0.5">{user.phone}</p>
+                            </div>
+                          </div>
                         </td>
 
                         {/* Identitas KTP */}
@@ -400,8 +422,15 @@ export default function VerifikasiUserPage() {
                                 </button>
                               )}
 
-                              {/* Tombol Tolak */}
-                              {!isRejected && (
+                              {/* Status sudah terverifikasi */}
+                              {isApproved && (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-green-50 text-green-700 text-[11px] font-bold border border-green-200">
+                                  ✓ Terverifikasi
+                                </span>
+                              )}
+
+                              {/* Tombol Tolak hanya muncul jika masih pending (belum diverifikasi) */}
+                              {isPending && (
                                 <button
                                   onClick={() => openRejectModal(user)}
                                   className="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1"

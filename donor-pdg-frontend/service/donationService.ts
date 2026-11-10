@@ -38,6 +38,8 @@ export interface AdminStats {
   total_hospitals: number;
   total_donations: number;
   pending_donations: number;
+  total_bookings?: number;
+  pending_bookings?: number;
 }
 
 export const donationService = {
@@ -88,6 +90,7 @@ export const donationService = {
     const res = await fetch(`${API_BASE_URL}/my-donations`, {
       method: "GET",
       headers: getAuthHeaders(),
+      cache: "no-store",
     });
 
     const json = await res.json();
@@ -105,6 +108,7 @@ export const donationService = {
     const res = await fetch(`${API_BASE_URL}/admin/donations`, {
       method: "GET",
       headers: getAuthHeaders(),
+      cache: "no-store",
     });
 
     const json = await res.json();
@@ -156,6 +160,7 @@ export const donationService = {
     const res = await fetch(`${API_BASE_URL}/admin/stats`, {
       method: "GET",
       headers: getAuthHeaders(),
+      cache: "no-store",
     });
 
     const json = await res.json();

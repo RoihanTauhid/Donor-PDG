@@ -21,6 +21,20 @@ func NewUserController(service services.UserService) *UserController {
 	return &UserController{service: service}
 }
 
+func saveUserUploadedFile(ctx *gin.Context, fieldName string, prefix string) string {
+	file, err := ctx.FormFile(fieldName)
+	if err != nil {
+		return ""
+	}
+	ext := filepath.Ext(file.Filename)
+	filename := fmt.Sprintf("%s_%d%s", prefix, time.Now().UnixNano(), ext)
+	savePath := filepath.Join("uploads", filename)
+	if err := ctx.SaveUploadedFile(file, savePath); err != nil {
+		return ""
+	}
+	return "/" + savePath
+}
+
 // Register menangani proses pendaftaran user baru
 // @Summary Register user baru
 // @Description Mendaftarkan akun pendonor baru ke dalam sistem
@@ -55,14 +69,11 @@ func (c *UserController) Register(ctx *gin.Context) {
 			return
 		}
 
-		file, errFile := ctx.FormFile("ktp_image")
-		if errFile == nil {
-			ext := filepath.Ext(file.Filename)
-			filename := fmt.Sprintf("ktp_%d%s", time.Now().UnixNano(), ext)
-			savePath := filepath.Join("uploads", filename)
-			if err := ctx.SaveUploadedFile(file, savePath); err == nil {
-				user.KtpImage = "/" + savePath
-			}
+		if ktpPath := saveUserUploadedFile(ctx, "ktp_image", "ktp"); ktpPath != "" {
+			user.KtpImage = ktpPath
+		}
+		if profPath := saveUserUploadedFile(ctx, "profile_image", "profile"); profPath != "" {
+			user.ProfileImage = profPath
 		}
 	} else {
 		if err := ctx.ShouldBindJSON(&user); err != nil {
@@ -198,14 +209,11 @@ func (c *UserController) UpdateProfile(ctx *gin.Context) {
 		updateData.Gender = ctx.PostForm("gender")
 		updateData.BirthDate = ctx.PostForm("birth_date")
 
-		file, errFile := ctx.FormFile("ktp_image")
-		if errFile == nil {
-			ext := filepath.Ext(file.Filename)
-			filename := fmt.Sprintf("ktp_%d%s", time.Now().UnixNano(), ext)
-			savePath := filepath.Join("uploads", filename)
-			if err := ctx.SaveUploadedFile(file, savePath); err == nil {
-				updateData.KtpImage = "/" + savePath
-			}
+		if ktpPath := saveUserUploadedFile(ctx, "ktp_image", "ktp"); ktpPath != "" {
+			updateData.KtpImage = ktpPath
+		}
+		if profPath := saveUserUploadedFile(ctx, "profile_image", "profile"); profPath != "" {
+			updateData.ProfileImage = profPath
 		}
 	} else {
 		if err := ctx.ShouldBindJSON(&updateData); err != nil {

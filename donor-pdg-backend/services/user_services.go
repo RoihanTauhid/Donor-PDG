@@ -57,7 +57,11 @@ func (s *userService) Register(user *models.User) error {
 		user.Status = "approved"
 	}
 
-	return s.repo.Create(user)
+	if err := s.repo.Create(user); err != nil {
+		return err
+	}
+	config.RedisClient.Del(context.Background(), "admin:stats")
+	return nil
 }
 
 // Login menangani proses verifikasi email dan password serta status verifikasi
@@ -163,6 +167,9 @@ func (s *userService) UpdateProfile(id uint, input *models.User) (*models.User, 
 	if input.KtpImage != "" {
 		user.KtpImage = input.KtpImage
 	}
+	if input.ProfileImage != "" {
+		user.ProfileImage = input.ProfileImage
+	}
 
 	// 3. Simpan perubahan ke repository
 	err = s.repo.Update(user)
@@ -173,7 +180,7 @@ func (s *userService) UpdateProfile(id uint, input *models.User) (*models.User, 
 	// 4. Hapus cache profil user di Redis agar saat user melihat profil lagi, datanya sudah baru
 	ctx := context.Background()
 	cacheKey := fmt.Sprintf("user:profile:%d", id)
-	config.RedisClient.Del(ctx, cacheKey)
+	config.RedisClient.Del(ctx, cacheKey, "donations:all")
 
 	return user, nil
 }

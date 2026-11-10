@@ -126,3 +126,4 @@ export const bookingService = {
     return result.data || [];
   },
 };
+

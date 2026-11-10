@@ -178,24 +178,6 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
             </li>
             <li>
               <Link
-                href="/admin/dashboard/butuh-darah"
-                onClick={handleLinkClick}
-                className={`flex items-center space-x-3 px-4 py-2 rounded-md font-medium text-sm transition-colors ${
-                  isActive("/admin/dashboard/butuh-darah")
-                    ? "bg-primary text-white shadow-sm shadow-primary/30"
-                    : "text-grey-medium hover:text-primary hover:bg-secondary/50"
-                }`}
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <line x1="19" x2="23" y1="11" y2="11" />
-                </svg>
-                <span>Permintaan Postingan</span>
-              </Link>
-            </li>
-            <li>
-              <Link
                 href="/admin/dashboard/booking-darah"
                 onClick={handleLinkClick}
                 className={`flex items-center space-x-3 px-4 py-2 rounded-md font-medium text-sm transition-colors ${
@@ -205,12 +187,31 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                 }`}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <line x1="19" x2="19" y1="8" y2="14" />
-                  <line x1="22" x2="16" y1="11" y2="11" />
+                  <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                  <rect x="9" y="3" width="6" height="4" rx="1" />
+                  <path d="M12 11v6" />
+                  <path d="M9 14h6" />
                 </svg>
                 <span>Booking Darah</span>
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/admin/dashboard/butuh-darah"
+                onClick={handleLinkClick}
+                className={`flex items-center space-x-3 px-4 py-2 rounded-md font-medium text-sm transition-colors ${
+                  isActive("/admin/dashboard/butuh-darah")
+                    ? "bg-primary text-white shadow-sm shadow-primary/30"
+                    : "text-grey-medium hover:text-primary hover:bg-secondary/50"
+                }`}
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+                  <path d="M18 14h-8" />
+                  <path d="M15 18h-5" />
+                  <path d="M10 6h8v4h-8V6Z" />
+                </svg>
+                <span>Permintaan Postingan</span>
               </Link>
             </li>
           </ul>

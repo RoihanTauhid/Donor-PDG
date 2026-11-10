@@ -7,6 +7,7 @@ import (
 	"donor-pdg-backend/repositories"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strings"
 	"time"
 
@@ -36,6 +37,8 @@ type AdminStatsResponse struct {
 	TotalHospitals   int64 `json:"total_hospitals"`
 	TotalDonations   int64 `json:"total_donations"`
 	PendingDonations int64 `json:"pending_donations"`
+	TotalBookings    int64 `json:"total_bookings"`
+	PendingBookings  int64 `json:"pending_bookings"`
 }
 
 func NewDonationService(dRepo repositories.DonationRepository, uRepo repositories.UserRepository, hRepo repositories.HospitalBloodRepository) DonationService {
@@ -63,10 +66,13 @@ func (s *donationService) CreateDonation(userID uint, hospitalID uint, scheduleD
 		Status:         "pending",
 	}
 
-	// Hapus cache terkait donasi & stats agar data terbaru langsung termuat
-	ctx := context.Background()
-	config.RedisClient.Del(ctx, "donations:all", "admin:stats")
-	return s.donationRepo.Create(&donation)
+	if err := s.donationRepo.Create(&donation); err != nil {
+		return err
+	}
+
+	// Hapus cache terkait donasi & stats setelah data berhasil masuk database
+	config.RedisClient.Del(context.Background(), "donations:all", "admin:stats")
+	return nil
 }
 
 // GetDonationsByHospital mengambil daftar pengajuan donor untuk rumah sakit tertentu
@@ -190,9 +196,9 @@ func (s *donationService) ApproveDonation(donationID uint) error {
 		return nil
 	})
 
-	// Hapus cache terkait donasi & stats agar data terbaru langsung termuat
+	// Hapus cache terkait donasi, rumah sakit, user profil & stats agar data terbaru langsung termuat realtime
 	ctx := context.Background()
-	config.RedisClient.Del(ctx, "donations:all", "admin:stats")
+	config.RedisClient.Del(ctx, "donations:all", "admin:stats", "hospitals:all", fmt.Sprintf("user:profile:%d", donation.UserID))
 
 	return err
 }
@@ -239,13 +245,15 @@ func (s *donationService) GetAdminStats() (AdminStatsResponse, error) {
 	}
 
 	// 2. Jika tidak ada di Redis, hitung dari Database menggunakan config.DB
-	var totalUsers, pendingUsers, totalHospitals, totalDonations, pendingDonations int64
+	var totalUsers, pendingUsers, totalHospitals, totalDonations, pendingDonations, totalBookings, pendingBookings int64
 
 	config.DB.Model(&models.User{}).Where("role = ?", "user").Count(&totalUsers)
 	config.DB.Model(&models.User{}).Where("role = ? AND status = ?", "user", "pending").Count(&pendingUsers)
 	config.DB.Model(&models.HospitalBlood{}).Count(&totalHospitals)
 	config.DB.Model(&models.Donation{}).Count(&totalDonations)
 	config.DB.Model(&models.Donation{}).Where("status = ?", "pending").Count(&pendingDonations)
+	config.DB.Model(&models.BloodBooking{}).Count(&totalBookings)
+	config.DB.Model(&models.BloodBooking{}).Where("status = ?", "pending").Count(&pendingBookings)
 
 	stats := AdminStatsResponse{
 		TotalUsers:       totalUsers,
@@ -253,6 +261,8 @@ func (s *donationService) GetAdminStats() (AdminStatsResponse, error) {
 		TotalHospitals:   totalHospitals,
 		TotalDonations:   totalDonations,
 		PendingDonations: pendingDonations,
+		TotalBookings:    totalBookings,
+		PendingBookings:  pendingBookings,
 	}
 
 	// 3. Simpan hasil perhitungan ke Redis (berlaku selama 5 menit)

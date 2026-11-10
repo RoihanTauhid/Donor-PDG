@@ -23,6 +23,7 @@ export default function BookingDarahPage() {
   const [phone, setPhone] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [gender, setGender] = useState("Laki-laki");
+  const [isIdentityConfirmed, setIsIdentityConfirmed] = useState(false);
 
   // Form Fields - Kebutuhan Darah & Faskes
   const [bloodType, setBloodType] = useState("A+");
@@ -141,6 +142,11 @@ export default function BookingDarahPage() {
 
     if (!selectedHospital) {
       alert("Silakan pilih Rumah Sakit tujuan pengambilan darah.");
+      return;
+    }
+
+    if (!isIdentityConfirmed) {
+      alert("Harap centang konfirmasi bahwa data penanggung jawab sudah benar sesuai profil.");
       return;
     }
 
@@ -435,41 +441,51 @@ export default function BookingDarahPage() {
           </div>
         </div>
 
-        {/* BAGIAN 2: DATA PASIEN & KONTAK PENANGGUNG JAWAB */}
+        {/* BAGIAN 2: DATA PASIEN & KONTAK PENANGGUNG JAWAB (TERKUNCI MENGIKUTI PROFIL) */}
         <div className="bg-white p-5 sm:p-6 rounded-2xl border border-grey-medium/20 shadow-xs space-y-4">
-          <div className="flex items-center gap-2 pb-3 border-b border-gray-100">
-            <span className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">2</span>
-            <h3 className="font-bold text-sm text-grey-dark uppercase tracking-wide">
-              Data Pasien & Penanggung Jawab
-            </h3>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gray-100">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center text-xs font-bold">2</span>
+              <h3 className="font-bold text-sm text-grey-dark uppercase tracking-wide">
+                Data Pasien & Penanggung Jawab
+              </h3>
+            </div>
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 self-start">
+              🔒 Mengikuti Data Profil Akun
+            </span>
+          </div>
+
+          <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-xl text-xs text-blue-900">
+            Data penanggung jawab di bawah ini diambil otomatis dari profil akun Anda dan tidak dapat diubah di halaman ini.{" "}
+            <Link href="/dashboard/profil" className="font-bold underline hover:text-blue-950">
+              Ubah Profil →
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs sm:text-sm font-semibold text-grey-dark mb-1.5">
-                Nama Lengkap Pasien <span className="text-primary">*</span>
+                Nama Lengkap Penanggung Jawab / Pasien
               </label>
               <input
                 type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Nama sesuai rekam medis / KTP"
-                className="w-full bg-white px-3.5 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm"
-                required
+                value={name || "-"}
+                readOnly
+                disabled
+                className="w-full bg-gray-100 px-3.5 py-2.5 rounded-xl border border-gray-200 text-grey-dark/90 font-semibold text-xs sm:text-sm cursor-not-allowed"
               />
             </div>
 
             <div>
               <label className="block text-xs sm:text-sm font-semibold text-grey-dark mb-1.5">
-                NIK / No. Identitas Pasien <span className="text-primary">*</span>
+                NIK / No. Identitas
               </label>
               <input
                 type="text"
-                value={identityNumber}
-                onChange={(e) => setIdentityNumber(e.target.value)}
-                placeholder="16 digit NIK KTP / Kartu Pelajar"
-                className="w-full bg-white px-3.5 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm"
-                required
+                value={identityNumber || "-"}
+                readOnly
+                disabled
+                className="w-full bg-gray-100 px-3.5 py-2.5 rounded-xl border border-gray-200 text-grey-dark/90 font-mono font-semibold text-xs sm:text-sm cursor-not-allowed"
               />
             </div>
           </div>
@@ -477,15 +493,14 @@ export default function BookingDarahPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs sm:text-sm font-semibold text-grey-dark mb-1.5">
-                Nomor Telepon / WhatsApp Penanggung Jawab <span className="text-primary">*</span>
+                Nomor Telepon / WhatsApp Penanggung Jawab
               </label>
               <input
                 type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="Contoh: 081234567890"
-                className="w-full bg-white px-3.5 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm"
-                required
+                value={phone || "-"}
+                readOnly
+                disabled
+                className="w-full bg-gray-100 px-3.5 py-2.5 rounded-xl border border-gray-200 text-grey-dark/90 font-semibold text-xs sm:text-sm cursor-not-allowed"
               />
             </div>
 
@@ -497,8 +512,9 @@ export default function BookingDarahPage() {
                 <input
                   type="date"
                   value={birthDate}
-                  onChange={(e) => setBirthDate(e.target.value)}
-                  className="w-full bg-white px-3 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs"
+                  readOnly
+                  disabled
+                  className="w-full bg-gray-100 px-3 py-2.5 rounded-xl border border-gray-200 text-grey-dark/90 font-semibold text-xs cursor-not-allowed"
                 />
               </div>
 
@@ -506,30 +522,50 @@ export default function BookingDarahPage() {
                 <label className="block text-xs sm:text-sm font-semibold text-grey-dark mb-1.5">
                   Jenis Kelamin
                 </label>
-                <select
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                  className="w-full bg-white px-3 py-2.5 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs font-medium"
-                >
-                  <option value="Laki-laki">Laki-laki</option>
-                  <option value="Perempuan">Perempuan</option>
-                </select>
+                <input
+                  type="text"
+                  value={gender || "-"}
+                  readOnly
+                  disabled
+                  className="w-full bg-gray-100 px-3 py-2.5 rounded-xl border border-gray-200 text-grey-dark/90 font-semibold text-xs cursor-not-allowed"
+                />
               </div>
             </div>
           </div>
 
           <div>
             <label className="block text-xs sm:text-sm font-semibold text-grey-dark mb-1.5">
-              Alamat Domisili / Ruang Rawat Inap Pasien <span className="text-primary">*</span>
+              Alamat Domisili
             </label>
             <textarea
               rows={2}
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="Contoh: Gedung Bedah Lt. 3 Ruang 304, RSUP Dr. M. Djamil, Padang"
-              className="w-full bg-white px-3.5 py-2 rounded-xl border border-grey-medium/40 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-xs sm:text-sm resize-none"
-              required
+              value={address || "-"}
+              readOnly
+              disabled
+              className="w-full bg-gray-100 px-3.5 py-2 rounded-xl border border-gray-200 text-grey-dark/90 font-medium text-xs sm:text-sm resize-none cursor-not-allowed"
             ></textarea>
+          </div>
+
+          {/* Checkbox Konfirmasi Data Penanggung Jawab */}
+          <div className="p-4 bg-amber-50/70 border border-amber-200 rounded-2xl space-y-2">
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isIdentityConfirmed}
+                onChange={(e) => setIsIdentityConfirmed(e.target.checked)}
+                className="mt-0.5 w-5 h-5 accent-primary rounded cursor-pointer shrink-0"
+              />
+              <span className="text-xs sm:text-sm text-grey-dark leading-relaxed">
+                <strong className="font-bold">Apakah data penanggung jawab di atas sudah benar?</strong>{" "}
+                Saya memastikan nama, NIK, dan kontak di atas adalah valid sesuai akun untuk verifikasi bank darah rumah sakit.
+              </span>
+            </label>
+            <div className="pl-8 text-xs text-amber-800">
+              Jika belum benar,{" "}
+              <Link href="/dashboard/profil" className="font-bold text-primary underline hover:text-primary/80">
+                ubah data profil Anda segera →
+              </Link>
+            </div>
           </div>
         </div>
 

@@ -142,17 +142,6 @@ export default function HospitalLayout({
           </button>
         </div>
 
-        {/* Hospital Info Box */}
-        <div className="p-4 mx-4 mt-4 bg-blue-50/60 border border-blue-100 rounded-xl">
-          <p className="text-[10px] uppercase font-bold text-blue-600 tracking-wider">Mitra Rumah Sakit</p>
-          <p className="text-sm font-bold text-grey-dark truncate mt-0.5">
-            {hospital?.name || "Memuat..."}
-          </p>
-          <p className="text-[11px] text-grey-medium truncate mt-0.5">
-            {hospital?.address || "Kota Padang"}
-          </p>
-        </div>
-
         {/* Navigation Menu */}
         <nav className="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
           {menuItems.map((item) => {
@@ -219,8 +208,18 @@ export default function HospitalLayout({
                     Petugas Faskes
                   </p>
                 </div>
-                <div className="h-9 w-9 md:h-10 md:w-10 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center text-sm border-2 border-blue-200">
-                  {hospital?.name ? hospital.name.slice(0, 2).toUpperCase() : "RS"}
+                <div className="h-9 w-9 md:h-10 md:w-10 rounded-full bg-blue-100 text-blue-700 font-bold overflow-hidden flex items-center justify-center text-sm border-2 border-blue-200">
+                  {hospital?.image ? (
+                    <img
+                      src={hospitalService.getImageUrl(hospital.image)}
+                      alt={hospital.name || "RS"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : hospital?.name ? (
+                    hospital.name.slice(0, 2).toUpperCase()
+                  ) : (
+                    "RS"
+                  )}
                 </div>
                 <svg
                   className={`w-4 h-4 text-grey-dark transition-transform ${dropdownOpen ? "rotate-180" : ""}`}
@@ -234,8 +233,8 @@ export default function HospitalLayout({
 
               {/* Dropdown Menu */}
               {dropdownOpen && (
-                <div className="absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-lg border border-gray-100 py-2 animate-in fade-in zoom-in-95 duration-150 z-50">
-                  <div className="px-4 py-2 border-b border-gray-100">
+                <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 animate-in fade-in zoom-in-95 duration-150 z-50 divide-y divide-gray-100">
+                  <div className="px-4 py-3">
                     <p className="text-xs text-grey-medium">Login Faskes sebagai</p>
                     <p className="text-sm font-bold text-grey-dark truncate">
                       {profile?.email || "rs@example.com"}
@@ -245,15 +244,40 @@ export default function HospitalLayout({
                     </p>
                   </div>
 
-                  <button
-                    onClick={handleLogout}
-                    className="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2 transition-colors font-medium"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                    </svg>
-                    <span>Keluar (Logout)</span>
-                  </button>
+                  <div className="py-1">
+                    <Link
+                      href="/hospital/profil"
+                      onClick={() => setDropdownOpen(false)}
+                      className="w-full text-left px-4 py-2 text-sm text-grey-dark hover:bg-gray-50 flex items-center space-x-2.5 transition-colors font-medium"
+                    >
+                      <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                      </svg>
+                      <span>Profil & Kartu Digital RS</span>
+                    </Link>
+                    <Link
+                      href="/hospital/dashboard"
+                      onClick={() => setDropdownOpen(false)}
+                      className="w-full text-left px-4 py-2 text-sm text-grey-dark hover:bg-gray-50 flex items-center space-x-2.5 transition-colors font-medium"
+                    >
+                      <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                      </svg>
+                      <span>Dashboard & Stok Darah</span>
+                    </Link>
+                  </div>
+
+                  <div className="py-1">
+                    <button
+                      onClick={handleLogout}
+                      className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2.5 transition-colors font-medium"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                      </svg>
+                      <span>Keluar (Logout)</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
