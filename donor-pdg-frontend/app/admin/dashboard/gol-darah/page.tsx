@@ -23,20 +23,27 @@ export default function GolDarahPage() {
   const [saving, setSaving] = useState(false);
 
   // Ambil data rumah sakit dari backend
-  const loadHospitals = async () => {
+  const loadHospitals = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const data = await hospitalService.getAll();
       setHospitals(data);
     } catch (err) {
       console.error("Gagal mengambil data rumah sakit:", err);
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadHospitals();
+    loadHospitals(false);
+    const onFocus = () => loadHospitals(true);
+    window.addEventListener("focus", onFocus);
+    const interval = setInterval(() => loadHospitals(true), 15000);
+    return () => {
+      window.removeEventListener("focus", onFocus);
+      clearInterval(interval);
+    };
   }, []);
 
   const handleSaveClick = (e: React.FormEvent) => {
@@ -129,17 +136,29 @@ export default function GolDarahPage() {
                 </div>
               </div>
 
-              {/* Tambah Button */}
-              <button
-                onClick={() => setView("form")}
-                className="w-full sm:w-auto flex items-center justify-center space-x-2 rounded bg-[#00c93a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#00a830]"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <line x1="12" y1="5" x2="12" y2="19" />
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                </svg>
-                <span>Tambah Rumah Sakit</span>
-              </button>
+              {/* Action Buttons */}
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button
+                  onClick={() => loadHospitals(false)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-grey-dark hover:bg-gray-50 transition-colors cursor-pointer"
+                  title="Segarkan Data Stok"
+                >
+                  <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  <span>Refresh</span>
+                </button>
+                <button
+                  onClick={() => setView("form")}
+                  className="flex-1 sm:flex-none flex items-center justify-center space-x-2 rounded bg-[#00c93a] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#00a830] cursor-pointer"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19" />
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                  <span>Tambah Rumah Sakit</span>
+                </button>
+              </div>
             </div>
 
             {/* Loading Indicator */}
@@ -155,85 +174,90 @@ export default function GolDarahPage() {
             ) : (
               /* Table */
               <div className="overflow-x-auto">
-                <table className="w-full text-sm text-left">
+                <table className="w-full text-sm text-left min-w-[780px]">
                   <thead className="bg-grey-light/50 text-grey-dark font-semibold">
                     <tr>
-                      <th className="px-4 py-3 rounded-l-md text-center">Gambar</th>
-                      <th className="px-4 py-3 text-center">Nama/Alamat</th>
-                      <th className="px-4 py-3 text-center">Tipe Gol Darah</th>
-                      <th className="px-4 py-3 text-center">Jumlah Tersedia</th>
-                      <th className="px-4 py-3 rounded-r-md text-center">Aksi</th>
+                      <th className="px-4 py-3 rounded-l-md text-center w-28">Gambar</th>
+                      <th className="px-4 py-3 text-left">Rumah Sakit & Kontak</th>
+                      <th className="px-4 py-3 text-center">Ketersediaan Stok Darah (8 Subtipe Rhesus)</th>
+                      <th className="px-4 py-3 rounded-r-md text-center w-20">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-grey-light/50">
-                    {filteredHospitals.map((hospital) => (
-                      <tr key={hospital.id} className="hover:bg-grey-light/20 transition-colors">
-                        <td className="px-4 py-4 text-center">
-                          <img
-                            src={hospitalService.getImageUrl(hospital.image)}
-                            alt={hospital.name}
-                            className="h-16 w-24 object-cover rounded shadow-xs mx-auto border border-gray-100"
-                          />
-                        </td>
-                        <td className="px-4 py-4 text-center">
-                          <p className="font-semibold text-grey-dark">{hospital.name}</p>
-                          <p className="text-xs text-grey-medium mt-1">{hospital.address}</p>
-                          <p className="text-xs text-primary font-medium mt-0.5">{hospital.phone}</p>
-                        </td>
-                        <td className="px-4 py-4 text-center">
-                          <div className="flex flex-col text-grey-dark space-y-1 font-semibold text-xs">
-                            <span className="text-red-600">Gol. A</span>
-                            <span className="text-blue-600">Gol. B</span>
-                            <span className="text-purple-600">Gol. AB</span>
-                            <span className="text-amber-600">Gol. O</span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4 text-center">
-                          <div className="flex flex-col text-grey-dark space-y-1 font-medium text-xs">
-                            <span>
-                              <strong>{(hospital.stock_a_pos ?? hospital.stock_a ?? 0) + (hospital.stock_a_neg ?? 0)}</strong> ktg{" "}
-                              <span className="text-[10px] text-grey-medium font-normal">
-                                (Rh+ {hospital.stock_a_pos ?? hospital.stock_a ?? 0} / Rh- {hospital.stock_a_neg ?? 0})
-                              </span>
+                    {filteredHospitals.map((hospital) => {
+                      const aPos = hospital.stock_a_pos ?? hospital.stock_a ?? 0;
+                      const aNeg = hospital.stock_a_neg ?? 0;
+                      const bPos = hospital.stock_b_pos ?? hospital.stock_b ?? 0;
+                      const bNeg = hospital.stock_b_neg ?? 0;
+                      const abPos = hospital.stock_ab_pos ?? hospital.stock_ab ?? 0;
+                      const abNeg = hospital.stock_ab_neg ?? 0;
+                      const oPos = hospital.stock_o_pos ?? hospital.stock_o ?? 0;
+                      const oNeg = hospital.stock_o_neg ?? 0;
+                      const totalStock = aPos + aNeg + bPos + bNeg + abPos + abNeg + oPos + oNeg;
+
+                      const bloodGroups = [
+                        { posLabel: "A+", pos: aPos, negLabel: "A-", neg: aNeg, box: "bg-red-50/50 border-red-100", labelColor: "text-red-700" },
+                        { posLabel: "B+", pos: bPos, negLabel: "B-", neg: bNeg, box: "bg-blue-50/50 border-blue-100", labelColor: "text-blue-700" },
+                        { posLabel: "AB+", pos: abPos, negLabel: "AB-", neg: abNeg, box: "bg-purple-50/50 border-purple-100", labelColor: "text-purple-700" },
+                        { posLabel: "O+", pos: oPos, negLabel: "O-", neg: oNeg, box: "bg-amber-50/50 border-amber-100", labelColor: "text-amber-700" },
+                      ];
+
+                      return (
+                        <tr key={hospital.id} className="hover:bg-grey-light/20 transition-colors">
+                          <td className="px-4 py-4 text-center align-top">
+                            <img
+                              src={hospitalService.getImageUrl(hospital.image)}
+                              alt={hospital.name}
+                              className="h-16 w-24 object-cover rounded-lg shadow-xs mx-auto border border-gray-100"
+                            />
+                            <span className="mt-1.5 inline-block text-[10px] font-bold bg-gray-100 text-grey-dark px-2 py-0.5 rounded-full">
+                              Total: {totalStock} ktg
                             </span>
-                            <span>
-                              <strong>{(hospital.stock_b_pos ?? hospital.stock_b ?? 0) + (hospital.stock_b_neg ?? 0)}</strong> ktg{" "}
-                              <span className="text-[10px] text-grey-medium font-normal">
-                                (Rh+ {hospital.stock_b_pos ?? hospital.stock_b ?? 0} / Rh- {hospital.stock_b_neg ?? 0})
-                              </span>
-                            </span>
-                            <span>
-                              <strong>{(hospital.stock_ab_pos ?? hospital.stock_ab ?? 0) + (hospital.stock_ab_neg ?? 0)}</strong> ktg{" "}
-                              <span className="text-[10px] text-grey-medium font-normal">
-                                (Rh+ {hospital.stock_ab_pos ?? hospital.stock_ab ?? 0} / Rh- {hospital.stock_ab_neg ?? 0})
-                              </span>
-                            </span>
-                            <span>
-                              <strong>{(hospital.stock_o_pos ?? hospital.stock_o ?? 0) + (hospital.stock_o_neg ?? 0)}</strong> ktg{" "}
-                              <span className="text-[10px] text-grey-medium font-normal">
-                                (Rh+ {hospital.stock_o_pos ?? hospital.stock_o ?? 0} / Rh- {hospital.stock_o_neg ?? 0})
-                              </span>
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-4 text-center">
-                          <div className="flex items-center justify-center space-x-2">
-                            {/* Delete Button */}
-                            <button
-                              onClick={() => handleDeleteClick(hospital.id)}
-                              className="rounded bg-primary p-2 text-white hover:bg-primary/90 transition shadow-xs"
-                              title="Hapus Rumah Sakit"
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M3 6h18" />
-                                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                              </svg>
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td className="px-4 py-4 align-top">
+                            <p className="font-bold text-grey-dark text-sm">{hospital.name}</p>
+                            <p className="text-xs text-grey-medium mt-1 leading-relaxed">{hospital.address}</p>
+                            <p className="text-xs text-primary font-semibold mt-1">{hospital.phone}</p>
+                          </td>
+                          <td className="px-4 py-4 align-top">
+                            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                              {bloodGroups.map((g) => (
+                                <div key={g.posLabel} className={`rounded-xl border p-2 space-y-1 ${g.box}`}>
+                                  <div className="flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-gray-100 text-xs">
+                                    <span className={`font-black ${g.labelColor}`}>{g.posLabel}</span>
+                                    <span className="font-bold text-grey-dark">
+                                      {g.pos} <span className="text-[10px] font-normal text-grey-medium">kantong</span>
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center justify-between bg-white px-2 py-1 rounded-lg border border-gray-100 text-xs">
+                                    <span className={`font-black ${g.labelColor}`}>{g.negLabel}</span>
+                                    <span className="font-bold text-grey-dark">
+                                      {g.neg} <span className="text-[10px] font-normal text-grey-medium">kantong</span>
+                                    </span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </td>
+                          <td className="px-4 py-4 text-center align-top">
+                            <div className="flex items-center justify-center space-x-2">
+                              {/* Delete Button */}
+                              <button
+                                onClick={() => handleDeleteClick(hospital.id)}
+                                className="rounded-lg bg-primary p-2 text-white hover:bg-primary/90 transition shadow-xs cursor-pointer"
+                                title="Hapus Rumah Sakit"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d="M3 6h18" />
+                                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                                </svg>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
