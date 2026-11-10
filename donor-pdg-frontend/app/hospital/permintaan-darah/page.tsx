@@ -3,6 +3,9 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { hospitalService, HospitalData } from "@/service/hospitalService";
+import { bookingService, BloodBookingData } from "@/service/bookingService";
+import { API_BASE_URL } from "@/service/api";
+import { formatIndonesianDate } from "@/utils/formatDate";
 
 interface BloodRequestItem {
   id: number;
@@ -41,50 +44,54 @@ export default function HospitalPermintaanDarahPage() {
   const [actionLoadingId, setActionLoadingId] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  // Ambil profil RS dan data permohonan booking darah
+  const getFileUrl = (path?: string | null) => {
+    if (!path) return null;
+    if (path.startsWith("http") || path.startsWith("data:")) return path;
+    const baseUrl = API_BASE_URL.replace(/\/api$/, "");
+    return `${baseUrl}/${path.replace(/^\//, "")}`;
+  };
+
+  // Ambil profil RS dan data permohonan booking darah dari backend PostgreSQL
   const loadData = async () => {
     setLoading(true);
     setError("");
     try {
-      let myHosp: HospitalData | null = null;
-      try {
-        myHosp = await hospitalService.getMyHospital();
-        setHospital(myHosp);
-      } catch (err) {
-        console.warn("Gagal memuat profil RS login:", err);
+      const [hospRes, bookingsRes] = await Promise.allSettled([
+        hospitalService.getMyHospital(),
+        bookingService.getHospitalBookings(),
+      ]);
+
+      if (hospRes.status === "fulfilled" && hospRes.value) {
+        setHospital(hospRes.value);
       }
 
-      if (typeof window !== "undefined") {
-        const raw = localStorage.getItem("local_blood_bookings");
-        const localList: BloodRequestItem[] = raw ? JSON.parse(raw) : [];
-
-        // Filter keluar data dummy lama & akun lama yang telah dihapus
-        const combined = localList.filter(
-          (item) =>
-            item.userEmail !== "roihanntauhidd@gmail.com" &&
-            ![101, 102, 103, 104].includes(item.id)
-        );
-
-        // Filter data khusus untuk rumah sakit yang sedang login
-        const myHospName = (myHosp?.name || "").toLowerCase().trim();
-        const myHospId = myHosp?.id;
-
-        const filteredForThisHospital = combined.filter((item) => {
-          if (!myHospName) return true; // Tampilkan semua jika data profil belum terhubung
-
-          const itemName = (item.hospitalName || item.rumahSakit || "").toLowerCase().trim();
-          if (item.hospitalId && myHospId && item.hospitalId === myHospId) return true;
-          if (itemName.includes(myHospName) || myHospName.includes(itemName)) return true;
-
-          // Pencocokan alias umum (misal M. Djamil / Djamil)
-          if (myHospName.includes("djamil") && itemName.includes("djamil")) return true;
-          if (myHospName.includes("semen padang") && itemName.includes("semen padang")) return true;
-          if (myHospName.includes("rasidin") && itemName.includes("rasidin")) return true;
-
-          return false;
-        });
-
-        setRequests(filteredForThisHospital);
+      if (bookingsRes.status === "fulfilled" && bookingsRes.value) {
+        const mapped: BloodRequestItem[] = bookingsRes.value.map((item: BloodBookingData) => ({
+          id: item.id,
+          userId: item.user_id,
+          userEmail: item.user?.email,
+          namaPasien: item.patient_name,
+          identityNumber: item.identity_number,
+          alamat: item.address,
+          telepon: item.phone,
+          golonganDarah: item.blood_type,
+          jumlahKantong: item.quantity,
+          hospitalId: item.hospital_id,
+          hospitalName: item.hospital?.name || "Rumah Sakit",
+          rumahSakit: item.hospital?.name || "Rumah Sakit",
+          hospitalAddress: item.hospital?.address || "",
+          hospitalPhone: item.hospital?.phone || "",
+          tanggal: formatIndonesianDate(item.pickup_date || item.created_at),
+          pickupDate: item.pickup_date,
+          pickupTime: item.pickup_time,
+          keterangan: item.medical_history || "Permintaan kantong darah pasien",
+          referralLetter: getFileUrl(item.referral_letter),
+          status: item.status,
+          createdAt: item.created_at,
+        }));
+        setRequests(mapped);
+      } else {
+        setRequests([]);
       }
     } catch (err: any) {
       setError(err.message || "Gagal memuat data permohonan permintaan darah");
@@ -97,45 +104,33 @@ export default function HospitalPermintaanDarahPage() {
     loadData();
   }, []);
 
-  // Update Status Permohonan (Ready / Completed / Rejected)
-  const handleUpdateStatus = (id: number, newStatus: "ready" | "completed" | "rejected") => {
+  // Update Status Permohonan (Ready / Completed / Rejected) ke backend
+  const handleUpdateStatus = async (id: number, newStatus: "ready" | "completed" | "rejected") => {
     setActionLoadingId(id);
     setFeedback(null);
 
     try {
-      if (typeof window !== "undefined") {
-        const raw = localStorage.getItem("local_blood_bookings");
-        let localList: BloodRequestItem[] = raw ? JSON.parse(raw) : [];
+      await bookingService.updateStatus(id, newStatus);
 
-        localList = localList.map((item) => {
-          if (item.id === id) {
-            return { ...item, status: newStatus };
-          }
-          return item;
-        });
+      // Update state lokal
+      setRequests((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
+      );
 
-        localStorage.setItem("local_blood_bookings", JSON.stringify(localList));
-
-        // Update state lokal
-        setRequests((prev) =>
-          prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
-        );
-
-        if (selectedItem && selectedItem.id === id) {
-          setSelectedItem((prev) => (prev ? { ...prev, status: newStatus } : null));
-        }
-
-        const statusLabels: Record<string, string> = {
-          ready: "Darah telah disiapkan dan SIAP DIAMBIL oleh keluarga pasien",
-          completed: "Permintaan kantong darah telah SELESAI diserahkan",
-          rejected: "Permintaan kantong darah telah DITOLAK",
-        };
-
-        setFeedback({
-          type: "success",
-          text: `Status berhasil diperbarui: ${statusLabels[newStatus]}!`,
-        });
+      if (selectedItem && selectedItem.id === id) {
+        setSelectedItem((prev) => (prev ? { ...prev, status: newStatus } : null));
       }
+
+      const statusLabels: Record<string, string> = {
+        ready: "Darah telah disiapkan dan SIAP DIAMBIL oleh keluarga pasien",
+        completed: "Permintaan kantong darah telah SELESAI diserahkan",
+        rejected: "Permintaan kantong darah telah DITOLAK",
+      };
+
+      setFeedback({
+        type: "success",
+        text: `Status berhasil diperbarui: ${statusLabels[newStatus]}!`,
+      });
     } catch (err: any) {
       setFeedback({
         type: "error",

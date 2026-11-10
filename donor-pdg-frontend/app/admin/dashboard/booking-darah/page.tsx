@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import { bookingService, BloodBookingData } from "@/service/bookingService";
+import { API_BASE_URL } from "@/service/api";
 import { formatIndonesianDate } from "@/utils/formatDate";
 
 interface CityBookingItem {
@@ -13,7 +15,7 @@ interface CityBookingItem {
   hospitalName: string;
   hospitalAddress?: string;
   keterangan: string;
-  status: "pending" | "ready" | "completed";
+  status: "pending" | "ready" | "completed" | "rejected";
   referralLetter?: string | null;
   telepon?: string;
 }
@@ -24,36 +26,37 @@ export default function BookingDarahPage() {
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [selectedItem, setSelectedItem] = useState<CityBookingItem | null>(null);
 
+  const getFileUrl = (path?: string | null) => {
+    if (!path) return null;
+    if (path.startsWith("http") || path.startsWith("data:")) return path;
+    const baseUrl = API_BASE_URL.replace(/\/api$/, "");
+    return `${baseUrl}/${path.replace(/^\//, "")}`;
+  };
+
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    const fetchBookings = async () => {
       try {
-        const local = JSON.parse(localStorage.getItem("local_blood_bookings") || "[]");
-        if (local && local.length > 0) {
-          const validLocal = local.filter(
-            (item: any) =>
-              item.userEmail !== "roihanntauhidd@gmail.com" &&
-              ![101, 102, 103, 104].includes(item.id)
-          );
-          const formattedLocal: CityBookingItem[] = validLocal.map((item: any, idx: number) => ({
-            id: item.id || Date.now() + idx,
-            namaPasien: item.namaPasien || "Pasien",
-            golonganDarah: item.golonganDarah || "O",
-            jumlahKantong: item.jumlahKantong || 1,
-            tanggal: item.tanggal,
-            pickupTime: item.pickupTime || "",
-            hospitalName: item.hospitalName || item.rumahSakit || "Rumah Sakit",
-            hospitalAddress: item.hospitalAddress || "",
-            keterangan: item.keterangan || "Permintaan kantong darah pasien",
-            status: item.status || ("pending" as const),
-            referralLetter: item.referralLetter || null,
-            telepon: item.telepon || "",
-          }));
-          setBookings(formattedLocal);
-        }
+        const data: BloodBookingData[] = await bookingService.getAllBookings();
+        const mapped: CityBookingItem[] = data.map((item) => ({
+          id: item.id,
+          namaPasien: item.patient_name,
+          golonganDarah: item.blood_type,
+          jumlahKantong: item.quantity,
+          tanggal: item.pickup_date || item.created_at,
+          pickupTime: item.pickup_time || "",
+          hospitalName: item.hospital?.name || "Rumah Sakit",
+          hospitalAddress: item.hospital?.address || "",
+          keterangan: item.medical_history || "Permintaan kantong darah pasien",
+          status: item.status,
+          referralLetter: getFileUrl(item.referral_letter),
+          telepon: item.phone || "",
+        }));
+        setBookings(mapped);
       } catch (err) {
-        console.error("Gagal membaca booking lokal:", err);
+        console.error("Gagal memuat pemesanan darah admin:", err);
       }
-    }
+    };
+    fetchBookings();
   }, []);
 
   const filteredData = useMemo(() => {
@@ -84,6 +87,13 @@ export default function BookingDarahPage() {
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-700 border border-green-200">
             <span className="w-1.5 h-1.5 rounded-full bg-green-600"></span>
             Selesai Diambil
+          </span>
+        );
+      case "rejected":
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-700 border border-red-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+            Ditolak RS
           </span>
         );
       default:

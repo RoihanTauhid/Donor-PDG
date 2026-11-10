@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { bookingService, BloodBookingData } from "@/service/bookingService";
 import { formatIndonesianDate } from "@/utils/formatDate";
 
 export default function DaftarBookingPage() {
@@ -8,25 +9,22 @@ export default function DaftarBookingPage() {
   const [bookings, setBookings] = useState<any[]>([]);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    const fetchBookings = async () => {
       try {
-        const local = JSON.parse(localStorage.getItem("local_blood_bookings") || "[]");
-        if (local && local.length > 0) {
-          const validLocal = local.filter(
-            (item: any) =>
-              item.userEmail !== "roihanntauhidd@gmail.com" &&
-              ![101, 102, 103, 104].includes(item.id)
-          );
-          const formattedLocal = validLocal.map((item: any) => ({
-            ...item,
-            tanggal: formatIndonesianDate(item.tanggal),
-          }));
-          setBookings(formattedLocal);
-        }
+        const data: BloodBookingData[] = await bookingService.getMyBookings();
+        const formatted = data.map((item) => ({
+          id: item.id,
+          namaPasien: item.patient_name,
+          golonganDarah: item.blood_type,
+          tanggal: formatIndonesianDate(item.pickup_date || item.created_at),
+          keterangan: item.medical_history || "Pemesanan kantong darah pasien.",
+        }));
+        setBookings(formatted);
       } catch (err) {
-        console.error("Gagal membaca booking lokal:", err);
+        console.error("Gagal memuat daftar booking:", err);
       }
-    }
+    };
+    fetchBookings();
   }, []);
 
   const filteredBookings = bookings.filter((b) =>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authService } from "@/service/authService";
 import { hospitalService, HospitalData } from "@/service/hospitalService";
+import { bookingService } from "@/service/bookingService";
 import { formatIndonesianDate } from "@/utils/formatDate";
 
 export default function BookingDarahPage() {
@@ -151,48 +152,36 @@ export default function BookingDarahPage() {
     setShowConfirmModal(true);
   };
 
-  // Eksekusi final simpan booking
-  const handleExecuteSubmit = () => {
+  // Eksekusi final simpan booking ke Backend PostgreSQL
+  const handleExecuteSubmit = async () => {
     setSubmitting(true);
     try {
-      if (typeof window !== "undefined") {
-        const formattedDate = pickupDate ? formatIndonesianDate(pickupDate) : formatIndonesianDate(new Date());
+      const formData = new FormData();
+      formData.append("hospital_id", selectedHospitalId);
+      formData.append("patient_name", name);
+      formData.append("identity_number", identityNumber);
+      formData.append("address", address);
+      formData.append("phone", phone);
+      formData.append("birth_date", birthDate);
+      formData.append("gender", gender);
+      formData.append("blood_type", bloodType);
+      formData.append("quantity", String(quantity));
+      formData.append("pickup_date", pickupDate);
+      formData.append("pickup_time", pickupTime);
+      formData.append("medical_history", medicalHistory || "Kebutuhan transfusi darah pasien.");
 
-        const newBooking = {
-          id: Date.now(),
-          userId: userProfile?.id,
-          userEmail: userProfile?.email || "",
-          namaPasien: name,
-          identityNumber: identityNumber,
-          alamat: address,
-          telepon: phone,
-          tanggalLahir: birthDate,
-          jenisKelamin: gender,
-          golonganDarah: bloodType,
-          jumlahKantong: quantity,
-          hospitalId: selectedHospital?.id,
-          hospitalName: selectedHospital?.name || "Rumah Sakit",
-          rumahSakit: selectedHospital?.name || "Rumah Sakit",
-          hospitalAddress: selectedHospital?.address || "",
-          hospitalPhone: selectedHospital?.phone || "",
-          tanggal: formattedDate,
-          pickupDate: pickupDate,
-          pickupTime: pickupTime,
-          keterangan: medicalHistory || "Kebutuhan transfusi darah pasien.",
-          referralLetter: referralBase64,
-          status: "pending",
-          createdAt: new Date().toISOString(),
-        };
-
-        const existing = JSON.parse(localStorage.getItem("local_blood_bookings") || "[]");
-        localStorage.setItem("local_blood_bookings", JSON.stringify([newBooking, ...existing]));
+      if (referralFile) {
+        formData.append("referral_letter", referralFile);
       }
+
+      await bookingService.create(formData);
+      bookingService.clearLegacyLocalBookings();
 
       setShowConfirmModal(false);
       setShowSuccessModal(true);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Gagal menyimpan data booking darah:", err);
-      alert("Terjadi kesalahan saat menyimpan pemesanan darah.");
+      alert(err.message || "Terjadi kesalahan saat menyimpan pemesanan darah.");
     } finally {
       setSubmitting(false);
     }

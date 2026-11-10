@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { bookingService, BloodBookingData } from "@/service/bookingService";
 import { formatIndonesianDate } from "@/utils/formatDate";
 
 interface BloodBookingHistory {
@@ -12,7 +13,7 @@ interface BloodBookingHistory {
   keterangan: string;
   rumahSakit?: string;
   hospitalPhone?: string;
-  status?: "pending" | "ready" | "completed";
+  status?: "pending" | "ready" | "completed" | "rejected";
 }
 
 export default function PermintaanDarahPage() {
@@ -22,31 +23,26 @@ export default function PermintaanDarahPage() {
   const [selectedDetail, setSelectedDetail] = useState<BloodBookingHistory | null>(null);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    const fetchBookings = async () => {
       try {
-        const local = JSON.parse(localStorage.getItem("local_blood_bookings") || "[]");
-        const validLocal = local.filter(
-          (item: any) =>
-            item.userEmail !== "roihanntauhidd@gmail.com" &&
-            ![101, 102, 103, 104].includes(item.id)
-        );
-        const formattedLocal: BloodBookingHistory[] = validLocal.map((item: any, idx: number) => ({
-          id: item.id || Date.now() + idx,
-          namaPasien: item.namaPasien || "Nama Pasien",
-          golonganDarah: item.golonganDarah || "O",
-          tanggal: item.tanggal,
-          rumahSakit: item.hospitalName || item.rumahSakit || "Rumah Sakit",
-          hospitalPhone: item.hospitalPhone || "",
-          keterangan: item.keterangan || "Permintaan kantong darah transfusi",
-          status: (item.status || "pending") as any,
+        const data: BloodBookingData[] = await bookingService.getMyBookings();
+        const formatted: BloodBookingHistory[] = data.map((item) => ({
+          id: item.id,
+          namaPasien: item.patient_name,
+          golonganDarah: item.blood_type,
+          tanggal: item.pickup_date || item.created_at,
+          rumahSakit: item.hospital?.name || "Rumah Sakit",
+          hospitalPhone: item.hospital?.phone || "",
+          keterangan: item.medical_history || "Permintaan kantong darah transfusi",
+          status: item.status,
         }));
-
-        setRequestList(formattedLocal);
+        setRequestList(formatted);
       } catch (err) {
-        console.error("Gagal membaca daftar permintaan darah:", err);
+        console.error("Gagal memuat daftar permintaan darah:", err);
         setRequestList([]);
       }
-    }
+    };
+    fetchBookings();
   }, []);
 
   const filteredRequests = requestList.filter((item) => {
@@ -290,14 +286,23 @@ export default function PermintaanDarahPage() {
                 Tutup
               </button>
               {selectedDetail.hospitalPhone && (
-                <a
-                  href={`https://wa.me/${selectedDetail.hospitalPhone.replace(/^0/, "62").replace(/\D/g, "")}?text=Halo%20${encodeURIComponent(selectedDetail.rumahSakit || "Faskes")}%2C%20saya%20ingin%20menanyakan%20perkembangan%20permintaan%20darah%20untuk%20pasien%20${encodeURIComponent(selectedDetail.namaPasien)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm"
-                >
-                  <span>Hubungi Faskes</span>
-                </a>
+                selectedDetail.hospitalPhone.replace(/\D/g, "").startsWith("08") ? (
+                  <a
+                    href={`https://wa.me/${selectedDetail.hospitalPhone.replace(/^0/, "62").replace(/\D/g, "")}?text=Halo%20${encodeURIComponent(selectedDetail.rumahSakit || "Faskes")}%2C%20saya%20ingin%20menanyakan%20perkembangan%20permintaan%20darah%20untuk%20pasien%20${encodeURIComponent(selectedDetail.namaPasien)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 py-2.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm"
+                  >
+                    <span>Chat Faskes (WA)</span>
+                  </a>
+                ) : (
+                  <a
+                    href={`tel:${selectedDetail.hospitalPhone.replace(/[^0-9+]/g, "")}`}
+                    className="flex-1 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-semibold flex items-center justify-center gap-1.5 transition-colors text-xs sm:text-sm"
+                  >
+                    <span>Telepon ({selectedDetail.hospitalPhone})</span>
+                  </a>
+                )
               )}
             </div>
           </div>

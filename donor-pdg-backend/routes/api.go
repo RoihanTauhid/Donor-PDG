@@ -25,6 +25,11 @@ func SetupRouter(r *gin.Engine) {
 	donationService := services.NewDonationService(donationRepo, userRepo, hospitalRepo)
 	donationController := controllers.NewDonationController(donationService, hospitalService)
 
+	// --- Dependency Blood Booking ---
+	bookingRepo := repositories.NewBloodBookingRepository()
+	bookingService := services.NewBloodBookingService(bookingRepo, hospitalRepo)
+	bookingController := controllers.NewBloodBookingController(bookingService, hospitalService)
+
 	// Grouping endpoint API Umum (Publik / Tanpa Login)
 	api := r.Group("/api")
 	{
@@ -45,6 +50,8 @@ func SetupRouter(r *gin.Engine) {
 		protected.PUT("/profile", userController.UpdateProfile)
 		protected.POST("/donations", donationController.CreateDonation)   
 		protected.GET("/my-donations", donationController.GetMyDonations)
+		protected.POST("/bookings", bookingController.CreateBooking)
+		protected.GET("/my-bookings", bookingController.GetMyBookings)
 
 		// --- GRUP KHUSUS RUMAH SAKIT ---
 		hospitalOnly := protected.Group("/hospital")
@@ -55,6 +62,8 @@ func SetupRouter(r *gin.Engine) {
 			hospitalOnly.GET("/donations", donationController.GetHospitalDonations)
 			hospitalOnly.PUT("/donations/:id/approve", donationController.ApproveDonation)
 			hospitalOnly.PUT("/donations/:id/reject", donationController.RejectDonation)
+			hospitalOnly.GET("/bookings", bookingController.GetHospitalBookings)
+			hospitalOnly.PUT("/bookings/:id/status", bookingController.UpdateBookingStatus)
 		}
 
 		// --- GRUP KHUSUS ADMIN ---
@@ -68,6 +77,7 @@ func SetupRouter(r *gin.Engine) {
 			adminOnly.PUT("/admin/donations/:id/approve", donationController.ApproveDonation)
 			adminOnly.PUT("/admin/donations/:id/reject", donationController.RejectDonation)
 			adminOnly.GET("/admin/stats", donationController.GetAdminStats)
+			adminOnly.GET("/admin/bookings", bookingController.GetAllBookings)
 			// User verification & management (Super Admin)
 			adminOnly.GET("/admin/users", userController.GetAdminUsers)
 			adminOnly.PUT("/admin/users/:id/verify", userController.VerifyUser)

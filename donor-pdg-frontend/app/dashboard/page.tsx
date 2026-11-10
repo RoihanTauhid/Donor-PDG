@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { authService, UserProfile } from "@/service/authService";
 import { hospitalService, HospitalData } from "@/service/hospitalService";
+import { bookingService, BloodBookingData } from "@/service/bookingService";
 import { API_BASE_URL, getAuthHeaders } from "@/service/api";
 import { formatIndonesianDate } from "@/utils/formatDate";
 
@@ -40,30 +41,21 @@ export default function UserDashboardOverviewPage() {
           console.warn("Gagal memuat riwayat donasi:", e);
         }
 
-        // 3. Ambil Riwayat Booking Darah User dari localStorage
-        if (typeof window !== "undefined") {
-          try {
-            const raw = localStorage.getItem("local_blood_bookings");
-            const localList: any[] = raw ? JSON.parse(raw) : [];
-            const userBookings = localList.filter((b) => {
-              if (b.userEmail === "roihanntauhidd@gmail.com" || b.userId === 9) return false;
-              if ([101, 102, 103, 104].includes(b.id)) return false;
-
-              if (currentUser?.email) {
-                if (b.userEmail) {
-                  return b.userEmail.toLowerCase() === currentUser.email.toLowerCase();
-                }
-                if (b.userId && currentUser.id) {
-                  return b.userId === currentUser.id;
-                }
-                return false;
-              }
-              return false;
-            });
-            setBookings(userBookings);
-          } catch (e) {
-            console.warn("Gagal membaca booking lokal:", e);
-          }
+        // 3. Ambil Riwayat Booking Darah User dari Backend PostgreSQL
+        try {
+          const bkData: BloodBookingData[] = await bookingService.getMyBookings();
+          setBookings(
+            bkData.map((b) => ({
+              id: b.id,
+              golonganDarah: b.blood_type,
+              hospitalName: b.hospital?.name || "Rumah Sakit",
+              namaPasien: b.patient_name,
+              jumlahKantong: b.quantity,
+              status: b.status,
+            }))
+          );
+        } catch (e) {
+          console.warn("Gagal memuat riwayat booking:", e);
         }
 
         // 4. Ambil Data Rumah Sakit

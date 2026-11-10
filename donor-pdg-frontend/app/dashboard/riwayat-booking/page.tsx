@@ -3,6 +3,8 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { authService, UserProfile } from "@/service/authService";
+import { bookingService, BloodBookingData } from "@/service/bookingService";
+import { API_BASE_URL } from "@/service/api";
 import { formatIndonesianDate } from "@/utils/formatDate";
 
 interface BookingRecord {
@@ -24,7 +26,7 @@ interface BookingRecord {
   hospitalAddress?: string;
   hospitalPhone?: string;
   referralLetter?: string | null;
-  status?: "pending" | "ready" | "completed";
+  status?: "pending" | "ready" | "completed" | "rejected";
   createdAt?: string;
 }
 
@@ -36,63 +38,52 @@ export default function RiwayatBookingPage() {
   const [selectedBloodType, setSelectedBloodType] = useState("all");
   const [selectedDetail, setSelectedDetail] = useState<BookingRecord | null>(null);
 
+  const getFileUrl = (path?: string | null) => {
+    if (!path) return "";
+    if (path.startsWith("http") || path.startsWith("data:")) return path;
+    const baseUrl = API_BASE_URL.replace(/\/api$/, "");
+    return `${baseUrl}/${path.replace(/^\//, "")}`;
+  };
+
   useEffect(() => {
     const fetchUserDataAndBookings = async () => {
       try {
         setLoading(true);
-        let currentUser: UserProfile | null = null;
-        try {
-          currentUser = await authService.getProfile();
-          setProfile(currentUser);
-        } catch (err) {
-          console.warn("Gagal memuat profil user untuk filter booking:", err);
+        const [profileRes, bookingsRes] = await Promise.allSettled([
+          authService.getProfile(),
+          bookingService.getMyBookings(),
+        ]);
+
+        if (profileRes.status === "fulfilled" && profileRes.value) {
+          setProfile(profileRes.value);
         }
 
-        if (typeof window !== "undefined") {
-          const raw = localStorage.getItem("local_blood_bookings");
-          const local: any[] = raw ? JSON.parse(raw) : [];
-
-          // Hanya tampilkan data milik user yang sedang login (dan bersihkan dummy/akun lama)
-          const userOnlyBookings: BookingRecord[] = local
-            .filter((item) => {
-              if (item.userEmail === "roihanntauhidd@gmail.com" || item.userId === 9) return false;
-              if ([101, 102, 103, 104].includes(item.id)) return false;
-
-              if (currentUser?.email) {
-                if (item.userEmail) {
-                  return item.userEmail.toLowerCase() === currentUser.email.toLowerCase();
-                }
-                if (item.userId && currentUser.id) {
-                  return item.userId === currentUser.id;
-                }
-                return false;
-              }
-              return false;
-            })
-            .map((item, idx) => ({
-              id: item.id || Date.now() + idx,
-              userId: item.userId || currentUser?.id,
-              userEmail: item.userEmail || currentUser?.email,
-              namaPasien: item.namaPasien || (currentUser?.name ? `${currentUser.name} (Pasien)` : "Pasien Terdaftar"),
-              identityNumber: item.identityNumber,
-              alamat: item.alamat,
-              telepon: item.telepon,
-              golonganDarah: item.golonganDarah || "O",
-              jumlahKantong: item.jumlahKantong || 1,
-              tanggal: item.tanggal,
-              pickupDate: item.pickupDate,
-              pickupTime: item.pickupTime,
-              rumahSakit: item.hospitalName || item.rumahSakit || "Rumah Sakit",
-              hospitalName: item.hospitalName || item.rumahSakit || "Rumah Sakit",
-              hospitalAddress: item.hospitalAddress,
-              hospitalPhone: item.hospitalPhone,
-              referralLetter: item.referralLetter || null,
-              keterangan: item.keterangan || "Pemesanan kantong darah untuk kebutuhan pasien.",
-              status: item.status || ("pending" as const),
-              createdAt: item.createdAt,
-            }));
-
-          setBookingList(userOnlyBookings);
+        if (bookingsRes.status === "fulfilled" && bookingsRes.value) {
+          const mapped: BookingRecord[] = bookingsRes.value.map((item: BloodBookingData) => ({
+            id: item.id,
+            userId: item.user_id,
+            userEmail: item.user?.email,
+            namaPasien: item.patient_name,
+            identityNumber: item.identity_number,
+            alamat: item.address,
+            telepon: item.phone,
+            golonganDarah: item.blood_type,
+            jumlahKantong: item.quantity,
+            tanggal: item.pickup_date || item.created_at,
+            pickupDate: item.pickup_date,
+            pickupTime: item.pickup_time,
+            rumahSakit: item.hospital?.name || "Rumah Sakit",
+            hospitalName: item.hospital?.name || "Rumah Sakit",
+            hospitalAddress: item.hospital?.address || "",
+            hospitalPhone: item.hospital?.phone || "",
+            referralLetter: item.referral_letter || null,
+            keterangan: item.medical_history || "Pemesanan kantong darah untuk kebutuhan pasien.",
+            status: item.status,
+            createdAt: item.created_at,
+          }));
+          setBookingList(mapped);
+        } else {
+          setBookingList([]);
         }
       } catch (err) {
         console.error("Gagal memuat riwayat booking:", err);
@@ -376,7 +367,7 @@ export default function RiwayatBookingPage() {
                 <div className="pt-2">
                   <p className="text-grey-medium mb-1 font-semibold">Lampiran Surat Rujukan Dokter:</p>
                   <a
-                    href={selectedDetail.referralLetter}
+                    href={getFileUrl(selectedDetail.referralLetter)}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs text-primary font-bold hover:underline bg-red-50 px-3 py-1.5 rounded-lg border border-red-100"
