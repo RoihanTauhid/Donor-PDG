@@ -30,8 +30,16 @@ import (
 // @name Authorization
 
 func main() {
+	// Pastikan folder uploads tersedia
+	if err := os.MkdirAll("uploads", 0755); err != nil {
+		fmt.Printf("⚠️ Gagal membuat folder uploads: %v\n", err)
+	}
+
 	// 1. Inisialisasi Database
 	config.ConnectDB()
+
+	// 2. Inisialisasi Redis Caching
+	config.ConnectRedis()
 
 	// Setup Gin Router
 	r := gin.Default()
@@ -61,12 +69,8 @@ func main() {
 	// Menjadikan folder uploads dapat diakses secara publik oleh frontend/browser
 	r.Static("/uploads", "./uploads")
 
-	// Koneksi Redis
-	config.ConnectRedis()
-
 	// Endpoint swagger untuk dokumentasi API
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 
 	r.Run(":" + port)
-
 }

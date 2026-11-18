@@ -1,0 +1,101 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: donorpdg-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-donor123}
+      POSTGRES_DB: ${DB_NAME:-donorpdg_db}
+      TZ: Asia/Jakarta
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-donorpdg_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - donorpdg-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: donorpdg-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - donorpdg-network
+
+  backend:
+    build:
+      context: ./donor-pdg-backend
+      dockerfile: Dockerfile
+    container_name: donorpdg-backend
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    environment:
+      PORT: 8080
+      DB_HOST: postgres
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-donor123}
+      DB_NAME: ${DB_NAME:-donorpdg_db}
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_DB: ${REDIS_DB:-0}
+      JWT_SECRET: ${JWT_SECRET:-rahasia_negara_donor_pdg_2026}
+      TZ: Asia/Jakarta
+    volumes:
+      - ./donor-pdg-backend/uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - donorpdg-network
+
+  frontend:
+    build:
+      context: ./donor-pdg-frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api}
+        NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-http://localhost:8080}
+    container_name: donorpdg-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api}
+      NEXT_PUBLIC_BACKEND_URL: ${NEXT_PUBLIC_BACKEND_URL:-http://localhost:8080}
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - donorpdg-network
+
+volumes:
+  postgres_data:
+    name: donorpdg_postgres_data
+  redis_data:
+    name: donorpdg_redis_data
+
+networks:
+  donorpdg-network:
+    name: donorpdg-network
+    driver: bridge

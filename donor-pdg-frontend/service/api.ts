@@ -1,5 +1,5 @@
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
-export const BACKEND_URL = "http://localhost:8080";
+export const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || "http://localhost:8080";
 
 /**
  * Mengambil nilai cookie berdasarkan nama pada sisi client (browser)

@@ -51,4 +51,17 @@ DAFTAR AKUN SISTEM DONOR PDG (3 ROLE: ADMIN, RUMAH SAKIT, PENDONOR)
      * Monitoring stok darah agregat seluruh faskes se-Kota Padang.
      * Audit log pemantauan seluruh riwayat permohonan donor & booking darah se-kota (read-only audit).
      * Monitoring stabilitas pasokan darah kota.
+
+================================================================================
+CARA MENJALANKAN DENGAN DOCKER & REDIS:
+================================================================================
+1. Pastikan Docker Desktop aktif.
+2. Di terminal root project (Donor-PDG), jalankan:
+   docker compose up --build -d
+3. Buka browser:
+   - Frontend Website : http://localhost:3000
+   - Backend API Docs : http://localhost:8080/swagger/index.html
+   - Healthcheck      : http://localhost:8080/api/health
+4. Untuk mematikan kontainer:
+   docker compose down
 ================================================================================

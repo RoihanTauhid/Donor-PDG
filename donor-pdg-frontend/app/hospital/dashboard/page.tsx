@@ -305,15 +305,14 @@ export default function HospitalDashboardPage() {
                   </div>
                   {!item.isRare && (
                     <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        isKosong
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${isKosong
                           ? "bg-red-100 text-red-700"
                           : isKritis
-                          ? "bg-red-100 text-red-700"
-                          : isMenipis
-                          ? "bg-amber-100 text-amber-700"
-                          : "bg-green-100 text-green-700"
-                      }`}
+                            ? "bg-red-100 text-red-700"
+                            : isMenipis
+                              ? "bg-amber-100 text-amber-700"
+                              : "bg-green-100 text-green-700"
+                        }`}
                     >
                       {isKosong ? "Kosong" : isKritis ? "Kritis" : isMenipis ? "Menipis" : "Aman"}
                     </span>
@@ -330,15 +329,14 @@ export default function HospitalDashboardPage() {
                 <div className="pt-2 border-t border-gray-100 flex items-center justify-between text-[11px]">
                   <span className="text-grey-medium">Status Fisik:</span>
                   <span
-                    className={`font-bold ${
-                      isKosong
+                    className={`font-bold ${isKosong
                         ? "text-red-600"
                         : isKritis
-                        ? "text-red-500"
-                        : isMenipis
-                        ? "text-amber-600"
-                        : "text-green-600"
-                    }`}
+                          ? "text-red-500"
+                          : isMenipis
+                            ? "text-amber-600"
+                            : "text-green-600"
+                      }`}
                   >
                     {isKosong ? "Perlu Donor Segera" : isKritis ? "Stok Kritis" : isMenipis ? "Perlu Ditambah" : "Tersedia Aman"}
                   </span>
@@ -371,7 +369,7 @@ export default function HospitalDashboardPage() {
                 <span className="text-sm font-extrabold text-grey-dark">Golongan A</span>
                 <span className="w-7 h-7 rounded-full bg-red-100 text-red-700 text-xs font-bold flex items-center justify-center">A</span>
               </div>
-              
+
               {/* A+ */}
               <div>
                 <div className="flex items-center justify-between text-xs mb-1.5">
@@ -441,7 +439,7 @@ export default function HospitalDashboardPage() {
                 <span className="text-sm font-extrabold text-grey-dark">Golongan B</span>
                 <span className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">B</span>
               </div>
-              
+
               {/* B+ */}
               <div>
                 <div className="flex items-center justify-between text-xs mb-1.5">
@@ -511,7 +509,7 @@ export default function HospitalDashboardPage() {
                 <span className="text-sm font-extrabold text-grey-dark">Golongan AB</span>
                 <span className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center">AB</span>
               </div>
-              
+
               {/* AB+ */}
               <div>
                 <div className="flex items-center justify-between text-xs mb-1.5">
@@ -581,7 +579,7 @@ export default function HospitalDashboardPage() {
                 <span className="text-sm font-extrabold text-grey-dark">Golongan O</span>
                 <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-700 text-xs font-bold flex items-center justify-center">O</span>
               </div>
-              
+
               {/* O+ */}
               <div>
                 <div className="flex items-center justify-between text-xs mb-1.5">
@@ -776,11 +774,10 @@ export default function HospitalDashboardPage() {
                       key={b}
                       type="button"
                       onClick={() => setEmergencyBloodType(b)}
-                      className={`py-2 rounded-lg font-black text-xs transition-all border cursor-pointer ${
-                        emergencyBloodType === b
+                      className={`py-2 rounded-lg font-black text-xs transition-all border cursor-pointer ${emergencyBloodType === b
                           ? "bg-primary text-white border-primary shadow-xs"
                           : "bg-gray-50 text-grey-dark border-gray-200 hover:bg-gray-100"
-                      }`}
+                        }`}
                     >
                       {b}
                     </button>
