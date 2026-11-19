@@ -5,6 +5,55 @@ import { useRouter } from "next/navigation";
 import Stepper from "@/components/user/Stepper";
 import { hospitalService, HospitalData } from "@/service/hospitalService";
 
+const ALL_DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+const DAY_INDEX_MAP: { [key: number]: string } = {
+  0: "Minggu",
+  1: "Senin",
+  2: "Selasa",
+  3: "Rabu",
+  4: "Kamis",
+  5: "Jumat",
+  6: "Sabtu",
+};
+
+// Helper: Parse hari operasional dari database menjadi daftar hari yang diizinkan
+const parseOperationalDays = (text?: string): string[] => {
+  if (!text) return ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const lower = text.toLowerCase().trim();
+
+  // Jika buka setiap hari atau 24 jam
+  if (
+    lower.includes("setiap hari") ||
+    lower.includes("24 jam") ||
+    (lower.includes("senin") && lower.includes("minggu") && !lower.includes(","))
+  ) {
+    return [...ALL_DAYS];
+  }
+
+  // Cek range berturutan (contoh: "Senin - Sabtu", "Senin - Jumat", "Senin s/d Jumat")
+  for (let i = 0; i < ALL_DAYS.length; i++) {
+    for (let j = i + 1; j < ALL_DAYS.length; j++) {
+      const p1 = `${ALL_DAYS[i].toLowerCase()} - ${ALL_DAYS[j].toLowerCase()}`;
+      const p2 = `${ALL_DAYS[i].toLowerCase()} s/d ${ALL_DAYS[j].toLowerCase()}`;
+      const p3 = `${ALL_DAYS[i].toLowerCase()} sd ${ALL_DAYS[j].toLowerCase()}`;
+      if (lower.includes(p1) || lower.includes(p2) || lower.includes(p3)) {
+        return ALL_DAYS.slice(i, j + 1);
+      }
+    }
+  }
+
+  // Cek hari spesifik yang tercantum (contoh: "Senin, Rabu, Jumat, Sabtu" atau "Senin dan Kamis")
+  const matched = ALL_DAYS.filter((d) => lower.includes(d.toLowerCase()));
+  return matched.length > 0 ? matched : ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+};
+
+// Helper: Mengecek apakah rumah sakit buka pada hari tertentu
+const isHospitalOpenOnDate = (d: Date, opDays?: string): boolean => {
+  const allowedDays = parseOperationalDays(opDays);
+  const currentDayName = DAY_INDEX_MAP[d.getDay()];
+  return allowedDays.includes(currentDayName);
+};
+
 export default function InputJadwalPage() {
   const router = useRouter();
   const [hospitals, setHospitals] = useState<HospitalData[]>([]);
@@ -74,40 +123,6 @@ export default function InputJadwalPage() {
     [hospitals, selectedHospitalId]
   );
 
-  // Helper: Mengecek apakah rumah sakit buka pada hari tertentu
-  const isHospitalOpenOnDate = (d: Date, opDays?: string): boolean => {
-    if (!opDays) return true;
-    const daysLower = opDays.toLowerCase().trim();
-    const dayIdx = d.getDay(); // 0: Minggu, 1: Senin, ..., 6: Sabtu
-
-    // Jika buka setiap hari atau 24 jam
-    if (
-      daysLower.includes("setiap hari") ||
-      daysLower.includes("senin - minggu") ||
-      daysLower.includes("senin-minggu") ||
-      daysLower.includes("24 jam")
-    ) {
-      return true;
-    }
-
-    // Jika hari Minggu
-    if (dayIdx === 0) {
-      return (
-        daysLower.includes("minggu") &&
-        !daysLower.includes("senin - sabtu") &&
-        !daysLower.includes("senin - jumat")
-      );
-    }
-
-    // Jika hari Sabtu
-    if (dayIdx === 6) {
-      return !daysLower.includes("senin - jumat") && !daysLower.includes("senin-jumat");
-    }
-
-    // Hari kerja (Senin s/d Jumat) umumnya selalu buka
-    return true;
-  };
-
   // Helper: Generate tanggal realtime yang hanya mencakup hari operasional RS terpilih
   const availableDates = useMemo(() => {
     const list: { full: string; dayName: string; dateNum: string; monthName: string; year: number }[] = [];
@@ -117,8 +132,8 @@ export default function InputJadwalPage() {
       "Juli", "Agustus", "September", "Oktober", "November", "Desember"
     ];
 
-    // Periksa hingga 10 hari ke depan untuk menemukan 4 hari operasional terdekat
-    for (let i = 0; i < 10; i++) {
+    // Periksa hingga 21 hari ke depan untuk menemukan 4 hari operasional terdekat
+    for (let i = 0; i < 21; i++) {
       const d = new Date();
       d.setDate(d.getDate() + i);
       const isOpen = isHospitalOpenOnDate(d, selectedHospital?.operational_days);
@@ -209,7 +224,8 @@ export default function InputJadwalPage() {
       return;
     }
 
-    const pickedDate = new Date(dateVal);
+    const [yearStr, monthStr, dayStr] = dateVal.split("-");
+    const pickedDate = new Date(parseInt(yearStr, 10), parseInt(monthStr, 10) - 1, parseInt(dayStr, 10));
     const isOpen = isHospitalOpenOnDate(pickedDate, selectedHospital?.operational_days);
     const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     const dayName = dayNames[pickedDate.getDay()];
@@ -233,7 +249,8 @@ export default function InputJadwalPage() {
 
     const finalDate = customDate
       ? (() => {
-          const d = new Date(customDate);
+          const [yearStr, monthStr, dayStr] = customDate.split("-");
+          const d = new Date(parseInt(yearStr, 10), parseInt(monthStr, 10) - 1, parseInt(dayStr, 10));
           const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
           const months = [
             "Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -276,7 +293,7 @@ export default function InputJadwalPage() {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto">
+    <div className="w-full">
       <Stepper currentStep={3} />
 
       <div className="mb-6">
