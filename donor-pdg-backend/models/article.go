@@ -19,6 +19,7 @@ type Article struct {
 	AuthorName      string         `gorm:"type:varchar(150);not null" json:"author_name"`
 	AuthorRole      string         `gorm:"type:varchar(50);default:'hospital'" json:"author_role"` // 'hospital', 'admin'
 	Status          string         `gorm:"type:varchar(30);default:'pending';index" json:"status"` // 'pending', 'approved', 'rejected'
+	IsPriority      bool           `gorm:"default:false;index" json:"is_priority"`                 // Prioritas Landing Page (2 slot kartu besar)
 	RejectionReason string         `gorm:"type:text" json:"rejection_reason"`
 	ApprovedAt      *time.Time     `json:"approved_at"`
 	CreatedAt       time.Time      `json:"created_at"`

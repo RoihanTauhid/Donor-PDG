@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import TableCard from "@/components/ui/TableCard";
 import ModalConfirm from "@/components/ui/ModalConfirm";
 import { articleService, ArticleData } from "@/service/articleService";
@@ -9,17 +10,11 @@ import { articleService, ArticleData } from "@/service/articleService";
 export default function AdminArtikelPage() {
   const [articles, setArticles] = useState<ArticleData[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"all" | "pending" | "approved" | "rejected">("all");
   const [view, setView] = useState<"list" | "form">("list");
   const [search, setSearch] = useState("");
 
   // Modal Detail / Preview
   const [previewArticle, setPreviewArticle] = useState<ArticleData | null>(null);
-
-  // Modal Tolak Artikel
-  const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
-  const [rejectingId, setRejectingId] = useState<number | null>(null);
-  const [rejectReason, setRejectReason] = useState("");
 
   // Modal Hapus Artikel
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -27,8 +22,8 @@ export default function AdminArtikelPage() {
 
   // Form states untuk Admin Tambah Artikel Baru
   const [newTitle, setNewTitle] = useState("");
-  const [newCategory, setNewCategory] = useState("Edukasi Donor");
-  const [newAuthor, setNewAuthor] = useState("Admin PMI / Dinkes");
+  const [newCategory, setNewCategory] = useState("Tips Kesehatan");
+  const [newAuthor, setNewAuthor] = useState("Admin PMI Kota Padang");
   const [newSummary, setNewSummary] = useState("");
   const [newContent, setNewContent] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -39,6 +34,7 @@ export default function AdminArtikelPage() {
     try {
       setLoading(true);
       const list = await articleService.getAllAdminArticles();
+      // Menu artikel fokus menampilkan artikel yang SUDAH DISETUJUI / AKTIF
       setArticles(list);
     } catch (e) {
       console.error("Gagal memuat artikel admin:", e);
@@ -51,74 +47,58 @@ export default function AdminArtikelPage() {
     fetchArticles();
   }, []);
 
-  const counts = useMemo(() => {
-    return {
-      all: articles.length,
-      pending: articles.filter((a) => a.status === "pending").length,
-      approved: articles.filter((a) => a.status === "approved").length,
-      rejected: articles.filter((a) => a.status === "rejected").length,
-    };
+  // Filter hanya artikel yang sudah approved (aktif terbit)
+  const approvedArticles = useMemo(() => {
+    return articles.filter((a) => a.status === "approved");
   }, [articles]);
 
+  // Jumlah artikel yang menunggu verifikasi di menu Permintaan Postingan
+  const pendingCount = useMemo(() => {
+    return articles.filter((a) => a.status === "pending" && a.author_role === "hospital").length;
+  }, [articles]);
+
+  // Artikel yang saat ini dijadikan prioritas untuk 2 kartu besar di Landing Page
+  const priorityArticles = useMemo(() => {
+    return approvedArticles.filter((a) => a.is_priority);
+  }, [approvedArticles]);
+
   const filteredArticles = useMemo(() => {
-    return articles.filter((a) => {
-      const matchTab = activeTab === "all" || a.status === activeTab;
-      const q = search.toLowerCase();
-      const matchSearch =
-        a.title.toLowerCase().includes(q) ||
-        a.author_name.toLowerCase().includes(q) ||
-        (a.category && a.category.toLowerCase().includes(q));
-      return matchTab && matchSearch;
-    });
-  }, [articles, activeTab, search]);
-
-  const handleApprove = async (id: number) => {
-    try {
-      await articleService.approveArticle(id);
-      setArticles((prev) =>
-        prev.map((a) =>
-          a.id === id ? { ...a, status: "approved", approved_at: new Date().toISOString() } : a
-        )
-      );
-      if (previewArticle && previewArticle.id === id) {
-        setPreviewArticle((prev) => (prev ? { ...prev, status: "approved" } : null));
-      }
-      alert("✅ Artikel berhasil disetujui! Artikel kini otomatis terbit di Landing Page dan Menu Berita Pengguna.");
-    } catch (e) {
-      console.error("Gagal menyetujui artikel:", e);
-      alert("Gagal menyetujui artikel.");
-    }
-  };
-
-  const handleOpenReject = (id: number) => {
-    setRejectingId(id);
-    setRejectReason("");
-    setIsRejectModalOpen(true);
-  };
-
-  const handleConfirmReject = async () => {
-    if (rejectingId !== null) {
-      try {
-        await articleService.rejectArticle(rejectingId, rejectReason);
-        setArticles((prev) =>
-          prev.map((a) =>
-            a.id === rejectingId
-              ? { ...a, status: "rejected", rejection_reason: rejectReason }
-              : a
-          )
+    return approvedArticles
+      .filter((a) => {
+        const q = search.toLowerCase();
+        return (
+          a.title.toLowerCase().includes(q) ||
+          a.author_name.toLowerCase().includes(q) ||
+          (a.category && a.category.toLowerCase().includes(q))
         );
-        if (previewArticle && previewArticle.id === rejectingId) {
-          setPreviewArticle((prev) =>
-            prev ? { ...prev, status: "rejected", rejection_reason: rejectReason } : null
-          );
-        }
-        setIsRejectModalOpen(false);
-        setRejectingId(null);
-        alert("Artikel berhasil ditolak dengan catatan untuk pihak rumah sakit.");
-      } catch (e) {
-        console.error("Gagal menolak artikel:", e);
-        alert("Gagal menolak artikel.");
-      }
+      })
+      .sort((a, b) => (b.is_priority ? 1 : 0) - (a.is_priority ? 1 : 0));
+  }, [approvedArticles, search]);
+
+  const handleTogglePriority = async (id: number) => {
+    const target = approvedArticles.find((a) => a.id === id);
+    if (!target) return;
+
+    // Jika ingin mengaktifkan tapi sudah ada 2 prioritas
+    if (!target.is_priority && priorityArticles.length >= 2) {
+      const confirmSwap = confirm(
+        "Maksimal 2 artikel prioritas di Landing Page.\n\nApakah Anda ingin mengganti artikel prioritas sebelumnya dengan artikel ini?"
+      );
+      if (!confirmSwap) return;
+
+      // Lepas prioritas dari artikel prioritas tertua
+      const oldestPriority = priorityArticles[priorityArticles.length - 1];
+      await articleService.togglePriority(oldestPriority.id);
+    }
+
+    try {
+      const updated = await articleService.togglePriority(id);
+      setArticles((prev) =>
+        prev.map((a) => (a.id === id ? { ...a, is_priority: updated.is_priority } : a))
+      );
+    } catch (e) {
+      console.error("Gagal mengubah status prioritas:", e);
+      alert("Gagal mengubah status prioritas artikel.");
     }
   };
 
@@ -157,7 +137,6 @@ export default function AdminArtikelPage() {
 
     try {
       setSubmitting(true);
-      // Admin create: auto approved
       const newArt: ArticleData = {
         id: Date.now(),
         title: newTitle,
@@ -169,19 +148,19 @@ export default function AdminArtikelPage() {
         author_name: newAuthor || "Admin Publikasi Resmi",
         author_role: "admin",
         status: "approved",
+        is_priority: priorityArticles.length < 2, // Otomatis prioritas jika slot masih kosong
         created_at: new Date().toISOString(),
         approved_at: new Date().toISOString(),
       };
 
       setArticles([newArt, ...articles]);
-      // Also update stored
       const current = await articleService.getAllAdminArticles();
       localStorage.setItem("local_donor_articles_v1", JSON.stringify([newArt, ...current]));
 
       // Reset form
       setNewTitle("");
-      setNewCategory("Edukasi Donor");
-      setNewAuthor("Admin PMI / Dinkes");
+      setNewCategory("Tips Kesehatan");
+      setNewAuthor("Admin PMI Kota Padang");
       setNewSummary("");
       setNewContent("");
       setSelectedFile(null);
@@ -207,7 +186,7 @@ export default function AdminArtikelPage() {
                 Publikasi Admin
               </span>
               <h2 className="text-xl font-bold tracking-tight text-grey-dark mt-1">
-                Input Artikel & Berita Kesehatan
+                Input Artikel & Edukasi Baru
               </h2>
             </div>
             <button
@@ -219,7 +198,6 @@ export default function AdminArtikelPage() {
           </div>
 
           <form className="space-y-5" onSubmit={handleSave}>
-            {/* Upload Area */}
             <div>
               <label className="block text-xs font-bold text-grey-dark mb-1.5">
                 Foto Sampul Artikel
@@ -350,10 +328,10 @@ export default function AdminArtikelPage() {
   return (
     <>
       <TableCard
-        titlePrimary="MANAJEMEN & VERIFIKASI"
-        titleSecondary="ARTIKEL KESEHATAN"
+        titlePrimary="MANAJEMEN & ARTIKEL PRIORITAS"
+        titleSecondary="PUBLIKASI TERBIT"
         onSearch={(val) => setSearch(val)}
-        searchPlaceholder="Cari judul, kategori, atau nama RS..."
+        searchPlaceholder="Cari judul, kategori, atau penulis..."
         actionButton={
           <button
             onClick={() => setView("form")}
@@ -373,108 +351,90 @@ export default function AdminArtikelPage() {
               <line x1="12" y1="5" x2="12" y2="19" />
               <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            <span>Tambah Artikel</span>
+            <span>Tambah Artikel Admin</span>
           </button>
         }
       >
-        {/* TAB FILTER STATUS & VERIFIKASI */}
-        <div className="flex flex-wrap items-center gap-2 mt-2 mb-6 border-b border-gray-100 pb-3">
-          {(
-            [
-              { key: "all", label: "Semua", count: counts.all, color: "bg-gray-100 text-gray-700" },
-              {
-                key: "pending",
-                label: "Menunggu Persetujuan",
-                count: counts.pending,
-                color: "bg-amber-100 text-amber-800",
-                pulse: counts.pending > 0,
-              },
-              {
-                key: "approved",
-                label: "Disetujui / Terbit",
-                count: counts.approved,
-                color: "bg-emerald-100 text-emerald-800",
-              },
-              {
-                key: "rejected",
-                label: "Ditolak",
-                count: counts.rejected,
-                color: "bg-red-100 text-red-800",
-              },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
-                activeTab === tab.key
-                  ? "bg-primary text-white shadow-xs"
-                  : "bg-gray-100 text-grey-dark hover:bg-gray-200"
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full font-extrabold ${
-                  activeTab === tab.key ? "bg-white text-primary" : tab.color
-                }`}
-              >
-                {tab.count}
-              </span>
-              {"pulse" in tab && tab.pulse && activeTab !== tab.key && (
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping"></span>
-              )}
-            </button>
-          ))}
-        </div>
-
-        {/* NOTICE JIKA ADA ARTIKEL MENUNGGU PERSETUJUAN */}
-        {counts.pending > 0 && activeTab !== "approved" && (
-          <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-4">
+        {/* BANNER NOTIFIKASI JIKA ADA PERMINTAAN DARI RUMAH SAKIT */}
+        {pendingCount > 0 && (
+          <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-4 shadow-xs">
             <div className="flex items-center gap-3">
-              <span className="w-8 h-8 rounded-xl bg-amber-200 text-amber-900 flex items-center justify-center font-bold text-base shrink-0">
+              <span className="w-8 h-8 rounded-xl bg-amber-200 text-amber-900 flex items-center justify-center font-bold text-base shrink-0 animate-bounce">
                 ⏳
               </span>
               <div>
                 <p className="text-xs font-bold text-amber-950">
-                  Ada {counts.pending} artikel dari Rumah Sakit yang sedang menunggu persetujuan Anda!
+                  Ada {pendingCount} pengajuan artikel Rumah Sakit di menu Permintaan Postingan!
                 </p>
                 <p className="text-[11px] text-amber-900/80">
-                  Tinjau konten artikel rumah sakit sebelum diterbitkan ke Landing Page dan Menu Berita Pengguna.
+                  Artikel yang diajukan oleh RS perlu disetujui di menu Permintaan Postingan terlebih dahulu agar tampil di sini dan terbit ke publik.
                 </p>
               </div>
             </div>
-            <button
-              onClick={() => setActiveTab("pending")}
-              className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shrink-0 cursor-pointer shadow-xs transition"
+            <Link
+              href="/admin/dashboard/butuh-darah"
+              className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shrink-0 cursor-pointer shadow-xs transition"
             >
-              Tinjau Sekarang →
-            </button>
+              Buka Permintaan Postingan →
+            </Link>
           </div>
         )}
+
+        {/* KOTAK PENGATURAN ARTIKEL PRIORITAS LANDING PAGE */}
+        <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-300 shadow-2xs">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white shadow-xs">
+                  ⭐ Pengaturan Landing Page
+                </span>
+                <span className="text-xs font-bold text-amber-950">
+                  Slot Prioritas: {priorityArticles.length} / 2 Terisi
+                </span>
+              </div>
+              <h3 className="text-sm font-bold text-grey-dark mt-1">
+                Atur 2 Artikel Prioritas (Kartu Besar di Beranda)
+              </h3>
+              <p className="text-xs text-grey-medium mt-0.5 leading-relaxed">
+                Dua artikel yang Anda beri tanda bintang <strong className="text-amber-800">⭐ Prioritas</strong> akan otomatis tampil pada 2 kartu besar utama di Landing Page. Klik tombol bintang di setiap kartu artikel untuk mengatur prioritas.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5 self-start sm:self-center">
+              {priorityArticles.map((art, idx) => (
+                <div
+                  key={art.id}
+                  className="px-3 py-1.5 rounded-xl bg-amber-100 border border-amber-300 text-[11px] text-amber-950 font-bold truncate max-w-[160px]"
+                  title={art.title}
+                >
+                  Slot {idx + 1}: {art.title}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
 
         {/* ARTIKEL GRID */}
         {loading ? (
           <div className="text-center py-16">
             <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
-            <p className="text-xs text-grey-medium font-bold mt-3">Memuat artikel...</p>
+            <p className="text-xs text-grey-medium font-bold mt-3">Memuat artikel aktif...</p>
           </div>
         ) : filteredArticles.length === 0 ? (
-          <div className="col-span-full text-center py-14 text-grey-medium text-xs">
-            Tidak ada artikel ditemukan pada kategori ini.
+          <div className="col-span-full text-center py-16 text-grey-medium text-xs">
+            Tidak ada artikel aktif ditemukan.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredArticles.map((article) => {
-              const isPending = article.status === "pending";
-              const isApproved = article.status === "approved";
-              const isRejected = article.status === "rejected";
+              const isPriority = !!article.is_priority;
 
               return (
                 <div
                   key={article.id}
                   className={`border rounded-2xl overflow-hidden hover:shadow-lg transition-all relative group flex flex-col bg-white ${
-                    isPending
-                      ? "border-amber-300 ring-2 ring-amber-100"
+                    isPriority
+                      ? "border-amber-400 ring-2 ring-amber-300/60 shadow-md"
                       : "border-gray-200"
                   }`}
                 >
@@ -488,7 +448,7 @@ export default function AdminArtikelPage() {
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     />
 
-                    {/* BADGE ASAL (RS VS ADMIN) */}
+                    {/* BADGE ASAL */}
                     <div className="absolute top-3 left-3 flex flex-col gap-1 items-start">
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-xs ${
@@ -497,28 +457,21 @@ export default function AdminArtikelPage() {
                             : "bg-gray-900 text-white"
                         }`}
                       >
-                        {article.author_role === "hospital" ? "🏥 RS Faskes" : "🛡️ Admin"}
+                        {article.author_role === "hospital" ? "🏥 RS Faskes" : "🛡️ Admin PMI"}
                       </span>
                     </div>
 
-                    {/* STATUS BADGE */}
+                    {/* BADGE PRIORITAS DI SUDUT KANAN ATAS */}
                     <div className="absolute top-3 right-3">
-                      {isPending && (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-500 text-white shadow-xs flex items-center gap-1 animate-pulse">
-                          <span>⏳</span>
-                          <span>Menunggu Disetujui</span>
+                      {isPriority ? (
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-500 text-white shadow-xs flex items-center gap-1 animate-pulse">
+                          <span>⭐</span>
+                          <span>Prioritas Landing Page</span>
                         </span>
-                      )}
-                      {isApproved && (
+                      ) : (
                         <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-600 text-white shadow-xs flex items-center gap-1">
                           <span>✅</span>
-                          <span>Tayang / Terbit</span>
-                        </span>
-                      )}
-                      {isRejected && (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-red-600 text-white shadow-xs flex items-center gap-1">
-                          <span>❌</span>
-                          <span>Ditolak</span>
+                          <span>Terbit / Aktif</span>
                         </span>
                       )}
                     </div>
@@ -527,29 +480,9 @@ export default function AdminArtikelPage() {
                   {/* KONTEN */}
                   <div className="p-4 sm:p-5 flex flex-col flex-grow justify-between">
                     <div>
-                      <span className="text-[10px] font-bold text-primary uppercase tracking-wider">
-                        {article.category}
-                      </span>
-                      <h3 className="font-bold text-sm text-grey-dark mt-1 line-clamp-2 leading-snug">
-                        {article.title}
-                      </h3>
-                      <p className="text-xs text-grey-medium mt-1.5 line-clamp-2 leading-relaxed">
-                        {article.summary || article.content}
-                      </p>
-
-                      {isRejected && article.rejection_reason && (
-                        <div className="mt-2.5 p-2 rounded-lg bg-red-50 border border-red-200 text-[10px] text-red-900">
-                          <strong>Alasan Ditolak:</strong> {article.rejection_reason}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-gray-100">
-                      <div className="flex justify-between items-center text-[11px] text-grey-medium mb-3">
-                        <span className="font-semibold text-grey-dark truncate max-w-[150px]">
-                          {article.author_name}
-                        </span>
-                        <span>
+                      <div className="flex items-center justify-between text-[10px] font-bold text-primary uppercase tracking-wider mb-1">
+                        <span>{article.category}</span>
+                        <span className="text-gray-400 font-medium normal-case">
                           {article.created_at
                             ? new Date(article.created_at).toLocaleDateString("id-ID", {
                                 day: "numeric",
@@ -559,56 +492,52 @@ export default function AdminArtikelPage() {
                         </span>
                       </div>
 
-                      {/* TOMBOL AKSI UTAMA */}
-                      <div className="flex items-center gap-1.5">
-                        {/* Jika Pending: Berikan Tombol Setujui & Tolak */}
-                        {isPending ? (
-                          <>
-                            <button
-                              onClick={() => handleApprove(article.id)}
-                              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2 rounded-xl transition shadow-xs flex items-center justify-center gap-1 cursor-pointer"
-                            >
-                              <span>✓</span>
-                              <span>Setujui</span>
-                            </button>
-                            <button
-                              onClick={() => handleOpenReject(article.id)}
-                              className="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-2 rounded-xl transition shadow-xs flex items-center justify-center gap-1 cursor-pointer"
-                            >
-                              <span>✕</span>
-                              <span>Tolak</span>
-                            </button>
-                          </>
-                        ) : (
+                      <h3 className="font-bold text-sm text-grey-dark leading-snug line-clamp-2">
+                        {article.title}
+                      </h3>
+
+                      <p className="text-xs text-grey-medium mt-1.5 line-clamp-2 leading-relaxed">
+                        {article.summary || article.content}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 pt-3 border-t border-gray-100">
+                      <div className="flex justify-between items-center text-[11px] text-grey-medium mb-3">
+                        <span className="font-semibold text-grey-dark truncate max-w-[150px]">
+                          {article.author_name}
+                        </span>
+                      </div>
+
+                      {/* TOMBOL PENGATUR PRIORITAS & AKSI */}
+                      <div className="space-y-2">
+                        <button
+                          onClick={() => handleTogglePriority(article.id)}
+                          className={`w-full py-2 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs ${
+                            isPriority
+                              ? "bg-amber-500 hover:bg-amber-600 text-white shadow-amber-500/20"
+                              : "bg-gray-100 hover:bg-amber-50 hover:text-amber-700 text-grey-dark border border-gray-200"
+                          }`}
+                        >
+                          <span>{isPriority ? "⭐ Lepas Prioritas" : "☆ Jadikan Prioritas Landing Page"}</span>
+                        </button>
+
+                        <div className="flex items-center gap-2">
                           <button
                             onClick={() => setPreviewArticle(article)}
-                            className="flex-1 bg-gray-100 hover:bg-gray-200 text-grey-dark font-bold text-xs py-2 rounded-xl transition cursor-pointer"
+                            className="flex-1 bg-gray-100 hover:bg-gray-200 text-grey-dark font-bold text-xs py-2 rounded-xl transition cursor-pointer text-center"
                           >
                             Baca Detail
                           </button>
-                        )}
-
-                        {/* Tombol Lihat/Pratinjau jika pending */}
-                        {isPending && (
                           <button
-                            onClick={() => setPreviewArticle(article)}
-                            className="px-2.5 py-2 bg-gray-100 hover:bg-gray-200 text-grey-dark font-bold text-xs rounded-xl transition cursor-pointer"
-                            title="Tinjau Konten Lengkap"
+                            onClick={() => handleDelete(article.id)}
+                            className="p-2 text-red-500 hover:bg-red-50 rounded-xl transition cursor-pointer"
+                            title="Hapus Artikel"
                           >
-                            👁️
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
                           </button>
-                        )}
-
-                        {/* Tombol Hapus */}
-                        <button
-                          onClick={() => handleDelete(article.id)}
-                          className="p-2 text-red-500 hover:bg-red-50 rounded-xl transition cursor-pointer"
-                          title="Hapus Artikel"
-                        >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                          </svg>
-                        </button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -628,21 +557,14 @@ export default function AdminArtikelPage() {
                 <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-primary/10 text-primary">
                   {previewArticle.category}
                 </span>
-                {previewArticle.status === "pending" && (
+                {previewArticle.is_priority && (
                   <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">
-                    ⏳ Menunggu Persetujuan
+                    ⭐ Prioritas Landing Page
                   </span>
                 )}
-                {previewArticle.status === "approved" && (
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
-                    ✅ Disetujui & Terbit
-                  </span>
-                )}
-                {previewArticle.status === "rejected" && (
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-red-100 text-red-800">
-                    ❌ Ditolak
-                  </span>
-                )}
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800">
+                  ✅ Terbit
+                </span>
               </div>
               <button
                 onClick={() => setPreviewArticle(null)}
@@ -660,7 +582,7 @@ export default function AdminArtikelPage() {
               <div className="flex items-center gap-2 text-xs text-grey-medium">
                 <span>
                   Oleh: <strong className="text-grey-dark">{previewArticle.author_name}</strong>{" "}
-                  ({previewArticle.author_role === "hospital" ? "Rumah Sakit" : "Admin"})
+                  ({previewArticle.author_role === "hospital" ? "Rumah Sakit" : "Admin PMI"})
                 </span>
                 <span>•</span>
                 <span>
@@ -691,70 +613,25 @@ export default function AdminArtikelPage() {
               </div>
             </div>
 
-            <div className="mt-8 pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
-              {previewArticle.status === "pending" ? (
-                <div className="flex items-center gap-2 w-full">
-                  <button
-                    onClick={() => handleApprove(previewArticle.id)}
-                    className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition cursor-pointer"
-                  >
-                    ✓ Setujui & Terbitkan Artikel Ini
-                  </button>
-                  <button
-                    onClick={() => {
-                      setPreviewArticle(null);
-                      handleOpenReject(previewArticle.id);
-                    }}
-                    className="px-4 bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-2.5 rounded-xl transition cursor-pointer"
-                  >
-                    Tolak
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={() => setPreviewArticle(null)}
-                  className="ml-auto px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-grey-dark font-bold text-xs transition cursor-pointer"
-                >
-                  Tutup
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL TOLAK ARTIKEL DENGAN ALASAN */}
-      {isRejectModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6">
-            <h3 className="text-base font-bold text-grey-dark">Tolak Artikel Rumah Sakit</h3>
-            <p className="text-xs text-grey-medium mt-1">
-              Berikan alasan atau catatan perbaikan kepada pihak rumah sakit mengapa artikel ini ditolak.
-            </p>
-
-            <textarea
-              rows={4}
-              value={rejectReason}
-              onChange={(e) => setRejectReason(e.target.value)}
-              placeholder="Contoh: Harap sertakan sumber rujukan ilmiah atau ganti gambar thumbnail dengan resolusi lebih tajam..."
-              className="w-full mt-3 rounded-xl border border-gray-200 p-3 text-xs text-grey-dark outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500"
-            ></textarea>
-
-            <div className="mt-5 flex items-center justify-end gap-2.5">
+            <div className="mt-8 pt-4 border-t border-gray-100 flex items-center justify-between">
               <button
                 onClick={() => {
-                  setIsRejectModalOpen(false);
-                  setRejectingId(null);
+                  handleTogglePriority(previewArticle.id);
+                  setPreviewArticle(null);
                 }}
-                className="px-4 py-2 rounded-xl border border-gray-200 text-xs font-bold text-grey-dark hover:bg-gray-100 cursor-pointer"
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition ${
+                  previewArticle.is_priority
+                    ? "bg-amber-500 text-white"
+                    : "bg-gray-100 text-grey-dark hover:bg-amber-100"
+                }`}
               >
-                Batal
+                {previewArticle.is_priority ? "⭐ Lepas Prioritas" : "☆ Jadikan Prioritas"}
               </button>
               <button
-                onClick={handleConfirmReject}
-                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                onClick={() => setPreviewArticle(null)}
+                className="px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-grey-dark font-bold text-xs transition cursor-pointer"
               >
-                Konfirmasi Penolakan
+                Tutup
               </button>
             </div>
           </div>
@@ -764,8 +641,8 @@ export default function AdminArtikelPage() {
       {/* MODAL CONFIRM DELETE */}
       <ModalConfirm
         isOpen={isDeleteModalOpen}
-        title="Anda yakin ingin menghapus?"
-        subtitle="Artikel yang dihapus akan hilang selamanya!"
+        title="Anda yakin ingin menghapus artikel ini?"
+        subtitle="Artikel yang dihapus akan ditarik dari Landing Page dan Berita User."
         onConfirm={confirmDelete}
         onCancel={() => setIsDeleteModalOpen(false)}
       />

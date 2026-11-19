@@ -281,6 +281,32 @@ func (c *ArticleController) RejectArticle(ctx *gin.Context) {
 	})
 }
 
+// TogglePriority mengubah status prioritas artikel di landing page oleh Admin
+func (c *ArticleController) TogglePriority(ctx *gin.Context) {
+	idParam := ctx.Param("id")
+	id, err := strconv.ParseUint(idParam, 10, 32)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID artikel tidak valid"})
+		return
+	}
+
+	article, err := c.service.TogglePriority(uint(id))
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	msg := "Artikel berhasil dihapus dari slot prioritas landing page"
+	if article.IsPriority {
+		msg = "Artikel berhasil dijadikan prioritas utama di landing page"
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": msg,
+		"data":    article,
+	})
+}
+
 // DeleteArticle menghapus artikel (oleh admin atau rumah sakit pemiliknya)
 func (c *ArticleController) DeleteArticle(ctx *gin.Context) {
 	rawUserID, exists := ctx.Get("userID")

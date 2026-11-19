@@ -100,6 +100,7 @@ func SetupRouter(r *gin.Engine) {
 			adminOnly.POST("/admin/articles", articleController.CreateAdminArticle)
 			adminOnly.PUT("/admin/articles/:id/approve", articleController.ApproveArticle)
 			adminOnly.PUT("/admin/articles/:id/reject", articleController.RejectArticle)
+			adminOnly.PUT("/admin/articles/:id/priority", articleController.TogglePriority)
 			adminOnly.DELETE("/admin/articles/:id", articleController.DeleteArticle)
 		}
 	}   

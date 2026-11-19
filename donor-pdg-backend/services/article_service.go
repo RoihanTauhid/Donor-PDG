@@ -29,6 +29,7 @@ type ArticleService interface {
 	CreateAdminArticle(userID uint, req CreateArticleRequest) (*models.Article, error)
 	ApproveArticle(articleID uint) (*models.Article, error)
 	RejectArticle(articleID uint, reason string) (*models.Article, error)
+	TogglePriority(articleID uint) (*models.Article, error)
 	DeleteArticle(articleID uint, userID uint, role string) error
 }
 
@@ -252,6 +253,24 @@ func (s *articleService) RejectArticle(articleID uint, reason string) (*models.A
 		article.RejectionReason = reason
 	}
 
+	if err := s.articleRepo.Update(article); err != nil {
+		return nil, err
+	}
+
+	return article, nil
+}
+
+func (s *articleService) TogglePriority(articleID uint) (*models.Article, error) {
+	article, err := s.articleRepo.GetByID(articleID)
+	if err != nil {
+		return nil, errors.New("artikel tidak ditemukan")
+	}
+
+	if article.Status != "approved" {
+		return nil, errors.New("hanya artikel yang telah disetujui yang dapat dijadikan artikel prioritas")
+	}
+
+	article.IsPriority = !article.IsPriority
 	if err := s.articleRepo.Update(article); err != nil {
 		return nil, err
 	}

@@ -29,6 +29,21 @@ export default function Home() {
     });
   }, []);
 
+  // Pisahkan artikel prioritas untuk 2 slot kartu besar di Landing Page
+  const priorityArticles = React.useMemo(() => {
+    const explicitlyPrioritized = articles.filter((a) => a.is_priority);
+    if (explicitlyPrioritized.length >= 2) {
+      return explicitlyPrioritized.slice(0, 2);
+    }
+    const remaining = articles.filter((a) => !explicitlyPrioritized.some((p) => p.id === a.id));
+    return [...explicitlyPrioritized, ...remaining].slice(0, 2);
+  }, [articles]);
+
+  const otherArticles = React.useMemo(() => {
+    const priorityIds = new Set(priorityArticles.map((p) => p.id));
+    return articles.filter((a) => !priorityIds.has(a.id)).slice(0, 4);
+  }, [articles, priorityArticles]);
+
   const dashboardUrl =
     userRole === "admin"
       ? "/admin/dashboard"
@@ -287,34 +302,9 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* Top Featured Articles (2 Big Cards) */}
+        {/* Top Featured Articles (2 Big Cards - Artikel Prioritas) */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {(articles.length > 0 ? articles.slice(0, 2) : [
-            {
-              id: 1,
-              title: "Manfaat Donor Darah Secara Rutin untuk Kesehatan Jantung dan Regenerasi Sel",
-              category: "Tips Kesehatan",
-              summary: "Mendonorkan darah secara teratur membantu menurunkan kekentalan darah dan merangsang produksi sel darah merah baru.",
-              content: "Mendonorkan darah bukan hanya perbuatan mulia tetapi menjaga kesehatan kardiovaskular secara optimal.",
-              image: "/images/mitos-fakta.jpg",
-              author_name: "RSUP Dr. M. Djamil Padang",
-              author_role: "hospital" as const,
-              status: "approved" as const,
-              created_at: "2026-11-15T09:00:00Z"
-            },
-            {
-              id: 2,
-              title: "Hal Penting yang Wajib Dilakukan Sebelum dan Setelah Mendonorkan Darah",
-              category: "Edukasi Donor",
-              summary: "Pastikan tidur cukup minimal 5 jam, konsumsi air putih lebih banyak, dan istirahat pasca donor.",
-              content: "Persiapan yang baik menjamin proses donor darah berjalan lancar dan bebas dari rasa pusing.",
-              image: "/images/blood-donation-arm.jpg",
-              author_name: "Semen Padang Hospital (SPH)",
-              author_role: "hospital" as const,
-              status: "approved" as const,
-              created_at: "2026-11-12T14:30:00Z"
-            }
-          ]).map((art) => (
+          {priorityArticles.map((art) => (
             <div
               key={art.id}
               onClick={() => setReadingArticle(art as ArticleData)}
@@ -331,9 +321,17 @@ export default function Home() {
                 <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-black/60 text-white backdrop-blur-xs">
                   {art.category || "Kesehatan"}
                 </span>
+
+                {/* Badge Prioritas Pilihan Admin */}
+                <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-400 text-amber-950 shadow-xs flex items-center gap-1">
+                  <span>⭐</span>
+                  <span>Artikel Prioritas</span>
+                </span>
+
                 {art.author_name && (
                   <span className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-[#c92b3c] shadow-xs">
-                    🏥 {art.author_name}
+                    {art.author_role === "hospital" ? "🏥 " : "🛡️ "}
+                    {art.author_name}
                   </span>
                 )}
               </div>
@@ -372,7 +370,7 @@ export default function Home() {
 
         {/* 4 Horizontal Article Cards (2x2 Grid) */}
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {(articles.length > 2 ? articles.slice(2, 6) : [
+          {(otherArticles.length > 0 ? otherArticles : [
             {
               id: 3,
               title: "Mitos vs Fakta Seputar Donor Darah: Tidak Bikin Gemuk dan Aman untuk Tubuh",

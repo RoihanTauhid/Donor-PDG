@@ -189,7 +189,25 @@ func TestArticleApprovalWorkflow(t *testing.T) {
 		t.Errorf("Expected 1 approved article, got %d", len(approvedListAfter))
 	}
 
-	// 5. Admin menolak artikel
+	// 5. Admin mengatur artikel menjadi prioritas di landing page
+	prioritized, err := service.TogglePriority(created.ID)
+	if err != nil {
+		t.Fatalf("TogglePriority failed: %v", err)
+	}
+	if !prioritized.IsPriority {
+		t.Errorf("Expected IsPriority to be true, got %v", prioritized.IsPriority)
+	}
+
+	// Toggle kembali untuk menonaktifkan prioritas
+	unprioritized, err := service.TogglePriority(created.ID)
+	if err != nil {
+		t.Fatalf("TogglePriority untoggle failed: %v", err)
+	}
+	if unprioritized.IsPriority {
+		t.Errorf("Expected IsPriority to be false, got %v", unprioritized.IsPriority)
+	}
+
+	// 6. Admin menolak artikel
 	rejected, err := service.RejectArticle(created.ID, "Gambar tidak jelas")
 	if err != nil {
 		t.Fatalf("RejectArticle failed: %v", err)

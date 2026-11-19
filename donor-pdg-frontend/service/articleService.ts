@@ -13,6 +13,7 @@ export interface ArticleData {
   author_name: string;
   author_role: "hospital" | "admin";
   status: "pending" | "approved" | "rejected";
+  is_priority?: boolean;
   rejection_reason?: string;
   approved_at?: string;
   created_at?: string;
@@ -44,6 +45,7 @@ export const DEFAULT_APPROVED_ARTICLES: ArticleData[] = [
     author_name: "RSUP Dr. M. Djamil Padang",
     author_role: "hospital",
     status: "approved",
+    is_priority: true,
     created_at: "2026-11-15T09:00:00Z",
     approved_at: "2026-11-15T10:00:00Z",
   },
@@ -68,6 +70,7 @@ export const DEFAULT_APPROVED_ARTICLES: ArticleData[] = [
     author_name: "Semen Padang Hospital (SPH)",
     author_role: "hospital",
     status: "approved",
+    is_priority: true,
     created_at: "2026-11-12T14:30:00Z",
     approved_at: "2026-11-12T16:00:00Z",
   },
@@ -167,15 +170,18 @@ export const articleService = {
       if (res.ok) {
         const json = await res.json();
         if (json.data && Array.isArray(json.data) && json.data.length > 0) {
-          return json.data;
+          // Urutkan artikel prioritas di bagian teratas
+          return (json.data as ArticleData[]).sort((a, b) => (b.is_priority ? 1 : 0) - (a.is_priority ? 1 : 0));
         }
       }
     } catch (e) {
       console.warn("Koneksi API getPublicArticles dialihkan ke penyimpanan lokal:", e);
     }
 
-    // Fallback lokal: Hanya artikel dengan status approved
-    return getStoredArticles().filter((a) => a.status === "approved");
+    // Fallback lokal: Hanya artikel dengan status approved, urutkan prioritas di awal
+    return getStoredArticles()
+      .filter((a) => a.status === "approved")
+      .sort((a, b) => (b.is_priority ? 1 : 0) - (a.is_priority ? 1 : 0));
   },
 
   /**
@@ -393,6 +399,41 @@ export const articleService = {
           ...a,
           status: "rejected" as const,
           rejection_reason: reason || "Belum sesuai dengan pedoman publikasi kesehatan.",
+        };
+      }
+      return a;
+    });
+    saveStoredArticles(updated);
+    return updated.find((a) => a.id === id)!;
+  },
+
+  /**
+   * Admin mengatur status prioritas artikel untuk 2 slot kartu besar di Landing Page
+   */
+  async togglePriority(id: number): Promise<ArticleData> {
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/articles/${id}/priority`, {
+        method: "PUT",
+        headers: getAuthHeaders(),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        if (json.data) {
+          const all = getStoredArticles();
+          saveStoredArticles(all.map((a) => (a.id === id ? json.data : a)));
+          return json.data;
+        }
+      }
+    } catch (e) {
+      console.warn("API togglePriority dialihkan ke lokal:", e);
+    }
+
+    const all = getStoredArticles();
+    const updated = all.map((a) => {
+      if (a.id === id) {
+        return {
+          ...a,
+          is_priority: !a.is_priority,
         };
       }
       return a;
