@@ -16,6 +16,7 @@ export default function UserDashboardOverviewPage() {
   const [hospitals, setHospitals] = useState<HospitalData[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
+  const [dismissedAlert, setDismissedAlert] = useState(false);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -135,6 +136,17 @@ export default function UserDashboardOverviewPage() {
               <span className="px-3 py-1 rounded-full text-[11px] font-bold bg-white text-primary shadow-xs">
                 Golongan {profile?.blood_type || "O+"}
               </span>
+              {/* Badge Cepat Jika Ada Permintaan Booking yang Siap Diambil */}
+              {notifications.some((n) => n.type === "ready") && (
+                <Link
+                  href="/dashboard/riwayat-booking"
+                  className="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-400 text-amber-950 shadow-xs flex items-center gap-1.5 hover:bg-amber-300 transition-colors animate-pulse cursor-pointer"
+                  title="Klik untuk membuka riwayat booking"
+                >
+                  <span>📦 {notifications.filter((n) => n.type === "ready").length} Darah Siap Diambil</span>
+                  <span>→</span>
+                </Link>
+              )}
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
               {profile?.name || "Pendonor Hebat"}
@@ -161,86 +173,57 @@ export default function UserDashboardOverviewPage() {
         </div>
       </div>
 
-      {/* BANNER NOTIFIKASI AKTIF (DARAH SIAP DIAMBIL / DARAH SUDAH DIAMBIL / DONOR DISETUJUI) */}
-      {notifications.filter((n) => n.type === "ready" || n.type === "completed" || n.type === "approved").length > 0 && (
-        <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-          {notifications
-            .filter((n) => n.type === "ready" || n.type === "completed" || n.type === "approved")
-            .slice(0, 3)
-            .map((notif) => (
-              <div
-                key={notif.id}
-                className={`p-4 sm:p-5 rounded-2xl border-2 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
-                  notif.type === "ready"
-                    ? "bg-blue-50/80 border-blue-400 text-blue-950"
-                    : notif.type === "completed"
-                    ? "bg-emerald-50/80 border-emerald-400 text-emerald-950"
-                    : "bg-red-50/85 border-red-300 text-red-950"
+      {/* STRIP PEMBERITAHUAN RAMPING & MINIMALIS (Hanya 1 baris ramping & bisa ditutup) */}
+      {!dismissedAlert && (notifications.find((n) => n.type === "ready") || notifications.find((n) => n.type === "approved")) && (() => {
+        const activeNotif = notifications.find((n) => n.type === "ready") || notifications.find((n) => n.type === "approved")!;
+        const isReady = activeNotif.type === "ready";
+
+        return (
+          <div
+            className={`flex items-center justify-between gap-3 px-3.5 py-2 sm:py-2.5 rounded-xl border text-xs shadow-2xs transition-all animate-in fade-in slide-in-from-top-1 duration-150 ${
+              isReady
+                ? "bg-blue-50/90 border-blue-200 text-blue-950"
+                : "bg-red-50/90 border-red-200 text-red-950"
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  isReady ? "bg-blue-600 animate-pulse" : "bg-primary animate-pulse"
+                }`}
+              ></span>
+              <div className="truncate">
+                <span className="font-extrabold">
+                  {isReady ? "📦 Darah Siap Diambil:" : "🩸 Jadwal Donor Disetujui:"}
+                </span>{" "}
+                <span className="text-grey-dark/85 text-[11px] sm:text-xs">
+                  {activeNotif.message}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <Link
+                href={activeNotif.targetUrl}
+                onClick={() => notificationService.markAsRead(activeNotif.id)}
+                className={`text-xs font-bold hover:underline flex items-center gap-0.5 whitespace-nowrap ${
+                  isReady ? "text-blue-700 hover:text-blue-900" : "text-primary hover:text-primary/80"
                 }`}
               >
-                <div className="flex items-start gap-3.5">
-                  <div
-                    className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-xl font-bold shadow-xs ${
-                      notif.type === "ready"
-                        ? "bg-blue-600 text-white"
-                        : notif.type === "completed"
-                        ? "bg-emerald-600 text-white"
-                        : "bg-primary text-white"
-                    }`}
-                  >
-                    {notif.type === "ready" && "📦"}
-                    {notif.type === "completed" && "✅"}
-                    {notif.type === "approved" && "🩸"}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
-                          notif.type === "ready"
-                            ? "bg-blue-200 text-blue-900"
-                            : notif.type === "completed"
-                            ? "bg-emerald-200 text-emerald-900"
-                            : "bg-red-200 text-red-900"
-                        }`}
-                      >
-                        {notif.type === "ready"
-                          ? "Permintaan Booking Disetujui & Siap Diambil"
-                          : notif.type === "completed"
-                          ? "Darah Telah Berhasil Diambil"
-                          : "Jadwal Donor Darah Disetujui"}
-                      </span>
-                      {!notif.isRead && (
-                        <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse" title="Baru"></span>
-                      )}
-                    </div>
-                    <h4 className="text-sm sm:text-base font-extrabold text-grey-dark mt-1">
-                      {notif.title}
-                    </h4>
-                    <p className="text-xs text-grey-dark/85 mt-0.5 leading-relaxed max-w-2xl">
-                      {notif.message}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
-                  <Link
-                    href={notif.targetUrl}
-                    onClick={() => notificationService.markAsRead(notif.id)}
-                    className={`px-4 py-2.5 text-xs font-extrabold rounded-xl text-white shadow-xs transition-all cursor-pointer ${
-                      notif.type === "ready"
-                        ? "bg-blue-600 hover:bg-blue-700 shadow-blue-600/20"
-                        : notif.type === "completed"
-                        ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20"
-                        : "bg-primary hover:bg-primary/90 shadow-primary/20"
-                    }`}
-                  >
-                    {notif.type === "ready" ? "Ambil Darah Sekarang →" : "Lihat Detail →"}
-                  </Link>
-                </div>
-              </div>
-            ))}
-        </div>
-      )}
+                <span>Lihat Detail</span>
+                <span>→</span>
+              </Link>
+              <button
+                onClick={() => setDismissedAlert(true)}
+                className="text-gray-400 hover:text-gray-600 p-0.5 rounded cursor-pointer transition-colors"
+                title="Tutup pemberitahuan ini"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* STATS REKAPITULASI AKTIVITAS USER */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
