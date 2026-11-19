@@ -32,10 +32,20 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     >
       {/* Logo */}
       <div className="p-6 flex items-center justify-between">
-        <h1 className="text-2xl font-extrabold tracking-tight">
-          <span className="text-primary">Donor</span>
-          <span className="text-grey-dark">.Pdg</span>
-        </h1>
+        <Link
+          href="/"
+          onClick={handleLinkClick}
+          className="group flex items-center transition-opacity hover:opacity-85 cursor-pointer"
+          title="Kembali ke Landing Page"
+        >
+          <h1 className="text-2xl font-extrabold tracking-tight">
+            <span className="text-primary">Donor</span>
+            <span className="text-grey-dark">.Pdg</span>
+          </h1>
+          <span className="ml-2 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+            Admin
+          </span>
+        </Link>
         {setIsOpen && (
           <button
             className="lg:hidden text-grey-dark hover:bg-grey-light/50 p-1.5 -mr-2 rounded-md transition-colors"

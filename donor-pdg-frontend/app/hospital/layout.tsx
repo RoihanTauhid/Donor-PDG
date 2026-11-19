@@ -136,16 +136,21 @@ export default function HospitalLayout({
       >
         {/* Logo / Brand */}
         <div className="h-20 flex items-center justify-between px-6 border-b border-grey-medium/10">
-          <div>
+          <Link
+            href="/"
+            onClick={() => setSidebarOpen(false)}
+            className="group flex items-center transition-opacity hover:opacity-85 cursor-pointer"
+            title="Kembali ke Landing Page"
+          >
             <span className="text-xl font-black text-primary tracking-tight">Donor</span>
             <span className="text-xl font-black text-grey-dark tracking-tight">.Pdg</span>
             <span className="ml-2 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 border border-blue-200">
               RS Portal
             </span>
-          </div>
+          </Link>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden text-gray-500 hover:text-gray-700"
+            className="lg:hidden text-gray-500 hover:text-gray-700 p-1.5"
           >
             ✕
           </button>

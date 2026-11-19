@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authService } from "@/service/authService";
 
@@ -38,10 +39,12 @@ export default function AdminLoginPage() {
         <div className="mx-auto w-full max-w-md">
           {/* Logo */}
           <div className="mb-10 text-center md:text-left">
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
-              <span className="text-primary">Donor</span>
-              <span className="text-grey-dark">.Pdg</span>
-            </h1>
+            <Link href="/" className="inline-block hover:opacity-85 transition-opacity cursor-pointer" title="Kembali ke Beranda">
+              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">
+                <span className="text-primary">Donor</span>
+                <span className="text-grey-dark">.Pdg</span>
+              </h1>
+            </Link>
             <p className="mt-2 text-xs font-semibold text-primary uppercase tracking-widest">
               Portal Admin & Tenaga Medis
             </p>

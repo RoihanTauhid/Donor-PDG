@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import Link from "next/link";
 import { authService, UserProfile } from "@/service/authService";
 
 interface HeaderProps {
@@ -51,6 +52,16 @@ export default function Header({ onMenuClick }: HeaderProps = {}) {
             </svg>
           </button>
         )}
+      </div>
+
+      {/* Mobile Logo (Centered) */}
+      <div className="absolute left-1/2 -translate-x-1/2 flex items-center lg:hidden">
+        <Link href="/" className="hover:opacity-85 transition-opacity" title="Kembali ke Landing Page">
+          <h1 className="text-xl font-extrabold tracking-tight">
+            <span className="text-primary">Donor</span>
+            <span className="text-grey-dark">.Pdg</span>
+          </h1>
+        </Link>
       </div>
 
       <div className="relative ml-auto" ref={dropdownRef}>

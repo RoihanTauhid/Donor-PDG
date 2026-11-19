@@ -60,10 +60,12 @@ export default function LoginPage() {
       <div className="w-full max-w-sm flex flex-col items-center">
         {/* Logo */}
         <div className="mb-12 text-center">
-          <h1 className="text-2xl font-bold">
-            <span className="text-primary">Donor.</span>
-            <span className="text-black">Pdg</span>
-          </h1>
+          <Link href="/" className="inline-block hover:opacity-85 transition-opacity cursor-pointer" title="Kembali ke Beranda">
+            <h1 className="text-2xl font-bold">
+              <span className="text-primary">Donor.</span>
+              <span className="text-black">Pdg</span>
+            </h1>
+          </Link>
         </div>
 
         <form className="w-full space-y-4" onSubmit={handleLogin}>
