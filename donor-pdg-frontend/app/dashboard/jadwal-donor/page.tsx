@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { hospitalService, HospitalData } from "@/service/hospitalService";
 
 export default function JadwalDonorPage() {
@@ -72,31 +73,42 @@ export default function JadwalDonorPage() {
       {!loading && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
           {filteredHospitals.map((item) => (
-            <div key={item.id} className="flex flex-row h-36 md:h-40 rounded-2xl overflow-hidden shadow-sm border border-[#ffccd3]" style={{ backgroundColor: "#FFB8B8" }}>
+            <div key={item.id} className="flex flex-row min-h-[165px] md:min-h-[175px] rounded-2xl overflow-hidden shadow-sm border border-[#ffccd3]" style={{ backgroundColor: "#FFB8B8" }}>
               {/* Info */}
-              <div className="flex-1 p-4 md:p-6 flex flex-col justify-center">
-                <h3 className="font-bold text-grey-dark text-[15px] md:text-lg leading-tight mb-2">
-                  {item.name}
-                </h3>
-                <p className="text-xs text-grey-dark mb-2 line-clamp-1">{item.address}</p>
+              <div className="flex-1 p-4 md:p-5 flex flex-col justify-between">
+                <div>
+                  <h3 className="font-bold text-grey-dark text-[15px] md:text-lg leading-tight mb-1">
+                    {item.name}
+                  </h3>
+                  <p className="text-xs text-grey-dark mb-2 line-clamp-1">{item.address}</p>
 
-                <div className="space-y-1">
-                  <div className="flex items-center text-xs md:text-sm font-medium text-primary">
-                    <svg className="w-4 h-4 mr-2 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
-                    <span>{item.operational_days || "Senin - Sabtu"}</span>
+                  <div className="space-y-1">
+                    <div className="flex items-center text-xs md:text-sm font-medium text-primary">
+                      <svg className="w-4 h-4 mr-2 shrink-0" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                      <span>{item.operational_days || "Senin - Sabtu"}</span>
+                    </div>
+                    <div className="flex items-center text-xs md:text-sm font-medium text-primary">
+                      <svg className="w-4 h-4 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <span>{item.operational_hours || "08:00 - 20:00 WIB"}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center text-xs md:text-sm font-medium text-primary">
-                    <svg className="w-4 h-4 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <circle cx="12" cy="12" r="10" />
-                      <polyline points="12 6 12 12 16 14" />
-                    </svg>
-                    <span>{item.operational_hours || "08:00 - 20:00 WIB"}</span>
-                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <Link
+                    href={`/dashboard/input-jadwal?hospitalId=${item.id}`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary/90 text-white text-xs font-bold transition-all shadow-xs w-fit"
+                  >
+                    <span>Pilih Jadwal di RS Ini →</span>
+                  </Link>
                 </div>
               </div>
 
