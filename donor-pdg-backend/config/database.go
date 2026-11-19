@@ -54,7 +54,7 @@ func ConnectDB() {
 	DB = database
 	fmt.Println("Koneksi Database PostgreSQL Berhasil!")
 
-	err = DB.AutoMigrate(&models.User{}, &models.HospitalBlood{}, &models.Donation{}, &models.BloodBooking{})
+	err = DB.AutoMigrate(&models.User{}, &models.HospitalBlood{}, &models.Donation{}, &models.BloodBooking{}, &models.Article{})
 	if err != nil {
 		log.Fatal("Gagal melakukan migrasi database: ", err)
 	}

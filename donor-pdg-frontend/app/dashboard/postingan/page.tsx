@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { formatIndonesianDate } from "@/utils/formatDate";
 
 interface OfficialPost {
@@ -160,14 +161,23 @@ export default function PostinganPage() {
   return (
     <div className="w-full max-w-6xl mx-auto px-2 sm:px-4 py-4">
       {/* Header */}
-      <div className="mb-6 md:mb-8">
-        <h2 className="text-xl md:text-2xl font-extrabold tracking-tight uppercase mb-1">
-          <span className="text-grey-dark">POSTINGAN & </span>
-          <span className="text-primary">PENGUMUMAN RESMI</span>
-        </h2>
-        <p className="text-xs sm:text-sm text-grey-medium">
-          Daftar pengumuman kebutuhan darah darurat dan kegiatan donor resmi yang dipublikasikan oleh Rumah Sakit dan Admin PMI Kota Padang.
-        </p>
+      <div className="mb-6 md:mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-xl md:text-2xl font-extrabold tracking-tight uppercase mb-1">
+            <span className="text-grey-dark">POSTINGAN & </span>
+            <span className="text-primary">PENGUMUMAN RESMI</span>
+          </h2>
+          <p className="text-xs sm:text-sm text-grey-medium">
+            Daftar pengumuman kebutuhan darah darurat dan kegiatan donor resmi yang dipublikasikan oleh Rumah Sakit dan Admin PMI Kota Padang.
+          </p>
+        </div>
+        <Link
+          href="/dashboard/berita"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-red-50 text-primary border border-red-200 text-xs font-bold hover:bg-red-100 transition shrink-0 self-start sm:self-auto shadow-xs"
+        >
+          <span>📰 Buka Berita & Artikel Edukasi</span>
+          <span>→</span>
+        </Link>
       </div>
 
       {/* Filter Tabs & Search */}

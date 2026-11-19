@@ -30,6 +30,11 @@ func SetupRouter(r *gin.Engine) {
 	bookingService := services.NewBloodBookingService(bookingRepo, hospitalRepo)
 	bookingController := controllers.NewBloodBookingController(bookingService, hospitalService)
 
+	// --- Dependency Article ---
+	articleRepo := repositories.NewArticleRepository()
+	articleService := services.NewArticleService(articleRepo, hospitalRepo, userRepo)
+	articleController := controllers.NewArticleController(articleService)
+
 	// Grouping endpoint API Umum (Publik / Tanpa Login)
 	api := r.Group("/api")
 	{
@@ -39,6 +44,10 @@ func SetupRouter(r *gin.Engine) {
 		// Rute Rumah Sakit terbuka untuk umum
 		api.GET("/hospitals", hospitalController.GetHospitals)
 		api.GET("/hospitals/:id", hospitalController.GetHospitalByID)
+
+		// Rute Artikel yang sudah disetujui (Landing page & Berita User)
+		api.GET("/articles", articleController.GetPublicArticles)
+		api.GET("/articles/:id", articleController.GetArticleByID)
 	}
 
 	// Grouping endpoint yang DILINDUNGI (Harus Login / Pakai Token)
@@ -64,6 +73,10 @@ func SetupRouter(r *gin.Engine) {
 			hospitalOnly.PUT("/donations/:id/reject", donationController.RejectDonation)
 			hospitalOnly.GET("/bookings", bookingController.GetHospitalBookings)
 			hospitalOnly.PUT("/bookings/:id/status", bookingController.UpdateBookingStatus)
+			hospitalOnly.GET("/articles", articleController.GetHospitalArticles)
+			hospitalOnly.POST("/articles", articleController.CreateHospitalArticle)
+			hospitalOnly.PUT("/articles/:id", articleController.UpdateHospitalArticle)
+			hospitalOnly.DELETE("/articles/:id", articleController.DeleteArticle)
 		}
 
 		// --- GRUP KHUSUS ADMIN ---
@@ -82,6 +95,12 @@ func SetupRouter(r *gin.Engine) {
 			adminOnly.GET("/admin/users", userController.GetAdminUsers)
 			adminOnly.PUT("/admin/users/:id/verify", userController.VerifyUser)
 			adminOnly.DELETE("/admin/users/:id", userController.DeleteUser)
+			// Artikel Management & Persetujuan Admin
+			adminOnly.GET("/admin/articles", articleController.GetAllArticlesAdmin)
+			adminOnly.POST("/admin/articles", articleController.CreateAdminArticle)
+			adminOnly.PUT("/admin/articles/:id/approve", articleController.ApproveArticle)
+			adminOnly.PUT("/admin/articles/:id/reject", articleController.RejectArticle)
+			adminOnly.DELETE("/admin/articles/:id", articleController.DeleteArticle)
 		}
 	}   
 }

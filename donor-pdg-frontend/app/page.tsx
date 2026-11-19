@@ -4,11 +4,14 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getCookie } from "@/service/api";
+import { articleService, ArticleData } from "@/service/articleService";
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [articles, setArticles] = useState<ArticleData[]>([]);
+  const [readingArticle, setReadingArticle] = useState<ArticleData | null>(null);
 
   useEffect(() => {
     const token = getCookie("token");
@@ -17,6 +20,13 @@ export default function Home() {
       setIsLoggedIn(true);
       setUserRole(role);
     }
+
+    // Ambil artikel yang sudah disetujui admin untuk landing page
+    articleService.getPublicArticles().then((data) => {
+      if (data && data.length > 0) {
+        setArticles(data);
+      }
+    });
   }, []);
 
   const dashboardUrl =
@@ -260,179 +270,190 @@ export default function Home() {
       <section id="artikel" className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
         {/* Section Header */}
         <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
-            Artikel Terbaru
-          </h2>
-          <a
-            href="#artikel"
-            className="text-[#c92b3c] font-semibold text-sm sm:text-base hover:underline flex items-center gap-1"
+          <div>
+            <span className="text-xs font-bold text-[#c92b3c] uppercase tracking-wider">
+              Edukasi & Informasi Medis Terverifikasi
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-0.5">
+              Artikel & Berita Kesehatan Terbaru
+            </h2>
+          </div>
+          <Link
+            href="/dashboard/berita"
+            className="text-[#c92b3c] font-semibold text-xs sm:text-sm hover:underline flex items-center gap-1 shrink-0"
           >
-            Lihat Semua
-          </a>
+            <span>Buka Semua</span>
+            <span>→</span>
+          </Link>
         </div>
 
         {/* Top Featured Articles (2 Big Cards) */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {/* Featured Card 1 */}
-          <div className="rounded-2xl overflow-hidden border border-[#ffb3be]/40 shadow-xs flex flex-col bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition">
-            <div className="relative w-full h-56 sm:h-64 bg-gray-100">
-              <Image
-                src="/images/mitos-fakta.jpg"
-                alt="Mitos dan Fakta tentang Donor Darah"
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
-            </div>
-            <div className="p-6 flex-1 flex flex-col justify-between relative">
-              <div>
-                <span className="text-xs font-semibold text-[#c92b3c]">12 Februari 2024</span>
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1.5 leading-snug">
-                  Mitos dan Fakta tentang Donor Darah
-                </h3>
-                <p className="mt-2 text-xs sm:text-sm text-gray-700 leading-relaxed max-w-[85%]">
-                  Mereduksi ketakutan/keengganan yang mungkin menghalangi orang untuk menjadi pendonor darah
-                </p>
+          {(articles.length > 0 ? articles.slice(0, 2) : [
+            {
+              id: 1,
+              title: "Manfaat Donor Darah Secara Rutin untuk Kesehatan Jantung dan Regenerasi Sel",
+              category: "Tips Kesehatan",
+              summary: "Mendonorkan darah secara teratur membantu menurunkan kekentalan darah dan merangsang produksi sel darah merah baru.",
+              content: "Mendonorkan darah bukan hanya perbuatan mulia tetapi menjaga kesehatan kardiovaskular secara optimal.",
+              image: "/images/mitos-fakta.jpg",
+              author_name: "RSUP Dr. M. Djamil Padang",
+              author_role: "hospital" as const,
+              status: "approved" as const,
+              created_at: "2026-11-15T09:00:00Z"
+            },
+            {
+              id: 2,
+              title: "Hal Penting yang Wajib Dilakukan Sebelum dan Setelah Mendonorkan Darah",
+              category: "Edukasi Donor",
+              summary: "Pastikan tidur cukup minimal 5 jam, konsumsi air putih lebih banyak, dan istirahat pasca donor.",
+              content: "Persiapan yang baik menjamin proses donor darah berjalan lancar dan bebas dari rasa pusing.",
+              image: "/images/blood-donation-arm.jpg",
+              author_name: "Semen Padang Hospital (SPH)",
+              author_role: "hospital" as const,
+              status: "approved" as const,
+              created_at: "2026-11-12T14:30:00Z"
+            }
+          ]).map((art) => (
+            <div
+              key={art.id}
+              onClick={() => setReadingArticle(art as ArticleData)}
+              className="rounded-2xl overflow-hidden border border-[#ffb3be]/40 shadow-xs flex flex-col bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition cursor-pointer group"
+            >
+              <div className="relative w-full h-56 sm:h-64 bg-gray-100 overflow-hidden">
+                <Image
+                  src={articleService.getImageUrl(art.image)}
+                  alt={art.title}
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                />
+                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-black/60 text-white backdrop-blur-xs">
+                  {art.category || "Kesehatan"}
+                </span>
+                {art.author_name && (
+                  <span className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-[#c92b3c] shadow-xs">
+                    🏥 {art.author_name}
+                  </span>
+                )}
               </div>
-              <div className="mt-6 flex justify-end">
-                <button
-                  type="button"
-                  aria-label="Baca selengkapnya mitos dan fakta"
-                  className="w-11 h-11 rounded-full border-2 border-[#c92b3c] text-[#c92b3c] flex items-center justify-center hover:bg-[#c92b3c] hover:text-white transition shadow-xs"
-                >
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </button>
+              <div className="p-6 flex-1 flex flex-col justify-between relative">
+                <div>
+                  <span className="text-xs font-semibold text-[#c92b3c]">
+                    {art.created_at
+                      ? new Date(art.created_at).toLocaleDateString("id-ID", {
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        })
+                      : "Terverifikasi Resmi"}
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 mt-1.5 leading-snug line-clamp-2">
+                    {art.title}
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-gray-700 leading-relaxed line-clamp-2">
+                    {art.summary || art.content}
+                  </p>
+                </div>
+                <div className="mt-5 flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#c92b3c] group-hover:underline">
+                    Baca Selengkapnya
+                  </span>
+                  <div className="w-10 h-10 rounded-full border-2 border-[#c92b3c] text-[#c92b3c] flex items-center justify-center group-hover:bg-[#c92b3c] group-hover:text-white transition shadow-xs">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-
-          {/* Featured Card 2 */}
-          <div className="rounded-2xl overflow-hidden border border-[#ffb3be]/40 shadow-xs flex flex-col bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition">
-            <div className="relative w-full h-56 sm:h-64 bg-gray-100">
-              <Image
-                src="/images/blood-donation-arm.jpg"
-                alt="Mitos dan Fakta tentang Donor Darah"
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
-            </div>
-            <div className="p-6 flex-1 flex flex-col justify-between relative">
-              <div>
-                <span className="text-xs font-semibold text-[#c92b3c]">12 Februari 2024</span>
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1.5 leading-snug">
-                  Mitos dan Fakta tentang Donor Darah
-                </h3>
-                <p className="mt-2 text-xs sm:text-sm text-gray-700 leading-relaxed max-w-[85%]">
-                  Mereduksi ketakutan/keengganan yang mungkin menghalangi orang untuk menjadi pendonor darah
-                </p>
-              </div>
-              <div className="mt-6 flex justify-end">
-                <button
-                  type="button"
-                  aria-label="Baca selengkapnya mitos dan fakta kedua"
-                  className="w-11 h-11 rounded-full border-2 border-[#c92b3c] text-[#c92b3c] flex items-center justify-center hover:bg-[#c92b3c] hover:text-white transition shadow-xs"
-                >
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
 
         {/* 4 Horizontal Article Cards (2x2 Grid) */}
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Item 1 */}
-          <div className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-5 flex items-center justify-between gap-4 border border-[#ffb3be]/40 shadow-xs">
-            <div className="flex-1 pr-2">
-              <span className="text-xs font-semibold text-[#c92b3c]">8 Februari 2024</span>
-              <h4 className="text-sm sm:text-base font-bold text-gray-900 mt-1 line-clamp-2">
-                Medical Check-up + Breakfast All You Can Eat Hotel BB Rp 350.000
-              </h4>
-              <p className="text-xs text-gray-700 mt-1.5 line-clamp-2 leading-relaxed">
-                Semen Padang Hospital bekerjasama dengan kalayunse dan hotel BB Padang mengadakan program medical check up sensasional + breakfast all you can eat di hotel BB Padang.
-              </p>
+          {(articles.length > 2 ? articles.slice(2, 6) : [
+            {
+              id: 3,
+              title: "Mitos vs Fakta Seputar Donor Darah: Tidak Bikin Gemuk dan Aman untuk Tubuh",
+              category: "Mitos & Fakta",
+              summary: "Banyak masyarakat khawatir donor darah menyebabkan kegemukan. Ini adalah mitos, berikut penjelasan dokter.",
+              content: "Donor darah membakar sekitar 650 kalori dan seluruh jarum faskes dijamin steril.",
+              image: "/images/medical-checkup.jpg",
+              author_name: "Palang Merah Indonesia Kota Padang",
+              created_at: "2026-11-10T11:00:00Z"
+            },
+            {
+              id: 4,
+              title: "Pemeriksaan Hemoglobin dan Skrining Kesehatan Gratis Khusus Pejuang Donor",
+              category: "Kegiatan Faskes",
+              summary: "Kesehatan tulang, ginjal, dan kadar Hb diperiksa secara komprehensif saat mendonor.",
+              content: "Pemeriksaan medis gratis ini adalah bentuk apresiasi faskes terhadap pejuang donor.",
+              image: "/images/pemeriksaan-ginjal.jpg",
+              author_name: "RSUD dr. Rasidin Padang",
+              created_at: "2026-11-08T08:15:00Z"
+            },
+            {
+              id: 5,
+              title: "Syarat Lengkap Menjadi Pendonor Darah Sukarela yang Sehat dan Bugar",
+              category: "Edukasi Donor",
+              summary: "Apa saja syarat untuk mendonorkan darah? Usia 17-60 tahun, berat badan minimal 45 kg, dan kadar Hb normal.",
+              content: "Pastikan Anda memenuhi syarat kelayakan fisik sebelum mengunjungi unit transfusi darah.",
+              image: "/images/syarat-donor.jpg",
+              author_name: "UTD RSUP Dr. M. Djamil",
+              created_at: "2026-11-05T10:00:00Z"
+            },
+            {
+              id: 6,
+              title: "Cek Gula Darah, Kolesterol, dan Asam Urat Bersama Layanan Unit Transfusi",
+              category: "Tips Kesehatan",
+              summary: "Pantau kesehatan tubuh Anda melalui pemeriksaan darah berkala di pos faskes terdekat.",
+              content: "Pemeriksaan metabolik berkala membantu pencegahan dini penyakit kardiovaskular.",
+              image: "/images/cek-gula.jpg",
+              author_name: "Semen Padang Hospital",
+              created_at: "2026-11-02T13:45:00Z"
+            }
+          ]).map((art) => (
+            <div
+              key={art.id}
+              onClick={() => setReadingArticle(art as ArticleData)}
+              className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-5 flex items-center justify-between gap-4 border border-[#ffb3be]/40 shadow-xs cursor-pointer group"
+            >
+              <div className="flex-1 pr-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-[#c92b3c]">
+                    {art.created_at
+                      ? new Date(art.created_at).toLocaleDateString("id-ID", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : "Terverifikasi"}
+                  </span>
+                  {art.author_name && (
+                    <span className="text-[10px] text-gray-600 font-medium truncate max-w-[150px]">
+                      • {art.author_name}
+                    </span>
+                  )}
+                </div>
+                <h4 className="text-sm sm:text-base font-bold text-gray-900 mt-1 line-clamp-2 group-hover:text-[#c92b3c] transition-colors">
+                  {art.title}
+                </h4>
+                <p className="text-xs text-gray-700 mt-1.5 line-clamp-2 leading-relaxed">
+                  {art.summary || art.content}
+                </p>
+              </div>
+              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 shadow-xs bg-white">
+                <Image
+                  src={articleService.getImageUrl(art.image)}
+                  alt={art.title}
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform duration-300"
+                  sizes="112px"
+                />
+              </div>
             </div>
-            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 shadow-xs bg-white">
-              <Image
-                src="/images/medical-checkup.jpg"
-                alt="Promo Medical Checkup"
-                fill
-                className="object-cover"
-                sizes="112px"
-              />
-            </div>
-          </div>
-
-          {/* Item 2 */}
-          <div className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-5 flex items-center justify-between gap-4 border border-[#ffb3be]/40 shadow-xs">
-            <div className="flex-1 pr-2">
-              <span className="text-xs font-semibold text-[#c92b3c]">2 Februari 2024</span>
-              <h4 className="text-sm sm:text-base font-bold text-gray-900 mt-1 line-clamp-2">
-                Pemeriksaan Ginjal Harga Rp 51.000 Khusus Pejuang Donor
-              </h4>
-              <p className="text-xs text-gray-700 mt-1.5 line-clamp-2 leading-relaxed">
-                Kesehatan tulang maupun air mineral dapat menyebabkan penurunan kesehatan ginjal. Gejala penurunan kesehatan ginjal dapat terasa rasa pegal di pinggang, jika ditemukan keluhan...
-              </p>
-            </div>
-            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 shadow-xs bg-white">
-              <Image
-                src="/images/pemeriksaan-ginjal.jpg"
-                alt="Pemeriksaan Ginjal"
-                fill
-                className="object-cover"
-                sizes="112px"
-              />
-            </div>
-          </div>
-
-          {/* Item 3 */}
-          <div className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-5 flex items-center justify-between gap-4 border border-[#ffb3be]/40 shadow-xs">
-            <div className="flex-1 pr-2">
-              <span className="text-xs font-semibold text-[#c92b3c]">25 Januari 2024</span>
-              <h4 className="text-sm sm:text-base font-bold text-gray-900 mt-1 line-clamp-2">
-                Syarat Donor Darah
-              </h4>
-              <p className="text-xs text-gray-700 mt-1.5 line-clamp-2 leading-relaxed">
-                Apa saja syarat untuk mendonorkan darah? Sehat jasmani dan rohani, usia 17 sampai dengan 60 tahun, berat badan minimal 45 kg, Kadar hemoglobin 12,5g% s/d 17g%...
-              </p>
-            </div>
-            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 shadow-xs bg-white">
-              <Image
-                src="/images/syarat-donor.jpg"
-                alt="Syarat Donor Darah"
-                fill
-                className="object-cover"
-                sizes="112px"
-              />
-            </div>
-          </div>
-
-          {/* Item 4 */}
-          <div className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-5 flex items-center justify-between gap-4 border border-[#ffb3be]/40 shadow-xs">
-            <div className="flex-1 pr-2">
-              <span className="text-xs font-semibold text-[#c92b3c]">18 Januari 2024</span>
-              <h4 className="text-sm sm:text-base font-bold text-gray-900 mt-1 line-clamp-2">
-                Cek Gula Darah, Kolesterol, Asam Urat Khusus Pendonor Darah
-              </h4>
-              <p className="text-xs text-gray-700 mt-1.5 line-clamp-2 leading-relaxed">
-                Poliklinik PMI Kota Surabaya bekerjasama dengan Relawan mengadakan cek kesehatan untuk asam urat, gula darah dan kolesterol dengan jadwal ...
-              </p>
-            </div>
-            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 shadow-xs bg-white">
-              <Image
-                src="/images/cek-gula.jpg"
-                alt="Cek Gula Darah"
-                fill
-                className="object-cover"
-                sizes="112px"
-              />
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
@@ -714,6 +735,81 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      {/* ===================== MODAL BACA ARTIKEL LENGKAP ===================== */}
+      {readingArticle && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8">
+            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-[#c92b3c]/10 text-[#c92b3c]">
+                  {readingArticle.category || "Kesehatan"}
+                </span>
+                <span className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold text-[10px] flex items-center gap-1">
+                  <span>✓</span> Terverifikasi Resmi
+                </span>
+              </div>
+              <button
+                onClick={() => setReadingArticle(null)}
+                className="text-gray-400 hover:text-gray-600 p-1 rounded-lg cursor-pointer transition-colors"
+                title="Tutup"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              <h2 className="text-xl sm:text-2xl font-black text-gray-900 leading-tight">
+                {readingArticle.title}
+              </h2>
+
+              <div className="flex items-center gap-2 text-xs text-gray-500">
+                <span>
+                  Oleh: <strong className="text-gray-800">{readingArticle.author_name}</strong>
+                </span>
+                <span>•</span>
+                <span>
+                  {readingArticle.created_at
+                    ? new Date(readingArticle.created_at).toLocaleDateString("id-ID", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })
+                    : "Baru saja"}
+                </span>
+              </div>
+
+              {readingArticle.image && (
+                <div className="relative h-64 sm:h-72 w-full rounded-2xl overflow-hidden bg-gray-100 my-4 shadow-xs">
+                  <Image
+                    src={articleService.getImageUrl(readingArticle.image)}
+                    alt={readingArticle.title}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 672px"
+                  />
+                </div>
+              )}
+
+              <div className="prose prose-sm max-w-none text-gray-800 text-xs sm:text-sm leading-relaxed whitespace-pre-line pt-2">
+                {readingArticle.content}
+              </div>
+            </div>
+
+            <div className="mt-8 pt-4 border-t border-gray-100 flex items-center justify-between">
+              <span className="text-[11px] text-gray-400">
+                Donor.Pdg • Portal Transfusi Darah Kota Padang
+              </span>
+              <button
+                onClick={() => setReadingArticle(null)}
+                className="px-5 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs transition cursor-pointer"
+              >
+                Tutup Bacaan
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
