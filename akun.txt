@@ -4,7 +4,9 @@ DAFTAR AKUN SISTEM DONOR PDG (3 ROLE: ADMIN, RUMAH SAKIT, PENDONOR)
 
 1. ROLE PENDONOR (USER)
    - Akun Terdaftar (Sudah Disetujui):
+     * Nama     : Roihan Tauhid
      * Email    : ihanr1843@gmail.com
+     * Password : admin123
      * NIK      : 1408131311040001
      * Status   : approved (Aktif & tervalidasi)
    - Alur Pendaftaran Baru & Verifikasi Keamanan:
