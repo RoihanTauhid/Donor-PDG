@@ -2,6 +2,7 @@ package services
 
 import (
 	"donor-pdg-backend/models"
+	"donor-pdg-backend/repositories"
 	"testing"
 )
 
@@ -63,5 +64,70 @@ func TestResolveBloodStockPointers(t *testing.T) {
 				t.Errorf("Expected aggregate stock %d, got %d", tc.expectedAggVal, *agg)
 			}
 		})
+	}
+}
+
+type mockHospitalRepo struct {
+	repositories.HospitalBloodRepository
+	hospital models.HospitalBlood
+}
+
+func (m *mockHospitalRepo) GetByID(id uint) (models.HospitalBlood, error) {
+	return m.hospital, nil
+}
+
+type mockBookingRepo struct {
+	repositories.BloodBookingRepository
+	created *models.BloodBooking
+}
+
+func (m *mockBookingRepo) Create(booking *models.BloodBooking) error {
+	m.created = booking
+	return nil
+}
+
+func TestCreateBookingStockValidation(t *testing.T) {
+	hRepo := &mockHospitalRepo{
+		hospital: models.HospitalBlood{
+			ID:         1,
+			Name:       "RSUP Dr. M. Djamil",
+			StockABPos: 5,
+			StockABNeg: 0,
+		},
+	}
+	bRepo := &mockBookingRepo{}
+	svc := NewBloodBookingService(bRepo, hRepo)
+
+	// Test 1: Order exceeds stock (requested 6, available 5)
+	err := svc.CreateBooking(&models.BloodBooking{
+		HospitalID:  1,
+		PatientName: "Budi",
+		BloodType:   "AB+",
+		Quantity:    6,
+	})
+	if err == nil {
+		t.Errorf("Expected error when quantity exceeds stock, got nil")
+	}
+
+	// Test 2: Blood type has 0 stock
+	err = svc.CreateBooking(&models.BloodBooking{
+		HospitalID:  1,
+		PatientName: "Budi",
+		BloodType:   "AB-",
+		Quantity:    1,
+	})
+	if err == nil {
+		t.Errorf("Expected error when stock is 0, got nil")
+	}
+
+	// Test 3: Valid order within stock (requested 5, available 5)
+	err = svc.CreateBooking(&models.BloodBooking{
+		HospitalID:  1,
+		PatientName: "Budi",
+		BloodType:   "AB+",
+		Quantity:    5,
+	})
+	if err != nil {
+		t.Errorf("Expected success when quantity is within stock, got error: %v", err)
 	}
 }

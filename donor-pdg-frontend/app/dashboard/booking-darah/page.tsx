@@ -111,10 +111,10 @@ export default function BookingDarahPage() {
     return hospitals.find((h) => h.id.toString() === selectedHospitalId) || null;
   }, [hospitals, selectedHospitalId]);
 
-  // Cek stok darah di RS terpilih
-  const currentStock = useMemo(() => {
+  // Helper: Ambil stok per golongan darah & rhesus di RS terpilih
+  const getStockForType = (type: string) => {
     if (!selectedHospital) return 0;
-    switch (bloodType) {
+    switch (type) {
       case "A+":
         return selectedHospital.stock_a_pos ?? selectedHospital.stock_a ?? 0;
       case "A-":
@@ -134,7 +134,23 @@ export default function BookingDarahPage() {
       default:
         return 0;
     }
+  };
+
+  // Cek stok darah di RS terpilih
+  const currentStock = useMemo(() => {
+    return getStockForType(bloodType);
   }, [selectedHospital, bloodType]);
+
+  // Sesuaikan jumlah pesanan secara otomatis agar tidak melebihi stok yang tersedia
+  useEffect(() => {
+    if (currentStock === 0) {
+      setQuantity(0);
+    } else if (quantity > currentStock) {
+      setQuantity(currentStock);
+    } else if (quantity === 0 && currentStock > 0) {
+      setQuantity(1);
+    }
+  }, [currentStock]);
 
   // Klik tombol Simpan -> Buka Modal Konfirmasi
   const handlePreSubmit = (e: React.FormEvent) => {
@@ -142,6 +158,21 @@ export default function BookingDarahPage() {
 
     if (!selectedHospital) {
       alert("Silakan pilih Rumah Sakit tujuan pengambilan darah.");
+      return;
+    }
+
+    if (currentStock <= 0) {
+      alert(`Maaf, stok darah golongan ${bloodType} di ${selectedHospital.name} saat ini kosong (0 kantong). Silakan pilih rumah sakit lain.`);
+      return;
+    }
+
+    if (quantity <= 0) {
+      alert("Jumlah kantong darah yang dipesan minimal 1 kantong.");
+      return;
+    }
+
+    if (quantity > currentStock) {
+      alert(`Jumlah pesanan (${quantity} kantong) tidak boleh melebihi stok yang tersedia (${currentStock} kantong di ${selectedHospital.name}).`);
       return;
     }
 
@@ -327,6 +358,7 @@ export default function BookingDarahPage() {
                   {col.options.map((item) => {
                     const isSelected = bloodType === item.type;
                     const isNeg = item.type.includes("-");
+                    const itemStock = getStockForType(item.type);
 
                     return (
                       <label
@@ -334,6 +366,8 @@ export default function BookingDarahPage() {
                         className={`flex flex-col items-center justify-center py-2 px-2 rounded-lg border cursor-pointer transition-all text-center select-none ${
                           isSelected
                             ? "border-primary bg-red-50 text-primary shadow-xs ring-2 ring-primary/20 font-black"
+                            : itemStock === 0
+                            ? "border-gray-200 bg-gray-50/60 text-gray-400 hover:border-gray-300"
                             : "border-gray-200 bg-white text-grey-dark hover:border-gray-300"
                         }`}
                       >
@@ -353,6 +387,20 @@ export default function BookingDarahPage() {
                         >
                           {item.desc}
                         </span>
+                        {/* Status Sisa Stok Realtime */}
+                        {selectedHospital && (
+                          <span
+                            className={`text-[10px] mt-1 font-bold px-1.5 py-0.5 rounded ${
+                              itemStock > 0
+                                ? isSelected
+                                  ? "bg-green-100 text-green-800"
+                                  : "bg-gray-100 text-gray-700"
+                                : "bg-red-50 text-red-600"
+                            }`}
+                          >
+                            {itemStock > 0 ? `Sisa ${itemStock} kntg` : "Stok 0"}
+                          </span>
+                        )}
                       </label>
                     );
                   })}
@@ -364,29 +412,66 @@ export default function BookingDarahPage() {
           {/* Jumlah Kantong & Indikator Ketersediaan Stok Real-Time */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div>
-              <label className="block text-xs sm:text-sm font-semibold text-grey-dark mb-2">
-                Jumlah Kantong Darah yang Dipesan <span className="text-primary">*</span>
-              </label>
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-xs sm:text-sm font-semibold text-grey-dark">
+                  Jumlah Kantong Darah yang Dipesan <span className="text-primary">*</span>
+                </label>
+                {currentStock > 0 && (
+                  <span className="text-[11px] font-semibold text-grey-medium">
+                    Maks. <strong className="text-primary">{currentStock}</strong> kantong
+                  </span>
+                )}
+              </div>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
+                  disabled={quantity <= 1 || currentStock === 0}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 font-bold text-base text-grey-dark flex items-center justify-center transition-colors"
+                  className={`w-10 h-10 rounded-xl font-bold text-base flex items-center justify-center transition-colors ${
+                    quantity <= 1 || currentStock === 0
+                      ? "bg-gray-100 text-gray-300 cursor-not-allowed"
+                      : "bg-gray-100 hover:bg-gray-200 text-grey-dark cursor-pointer active:scale-95"
+                  }`}
+                  title={quantity <= 1 ? "Jumlah minimal 1 kantong" : "Kurangi jumlah"}
                 >
                   -
                 </button>
-                <div className="flex-1 text-center font-black text-lg bg-gray-50 border border-gray-200 py-2 rounded-xl text-primary">
+                <div
+                  className={`flex-1 text-center font-black text-lg py-2 rounded-xl border transition-all ${
+                    currentStock === 0
+                      ? "bg-red-50 border-red-200 text-red-600"
+                      : "bg-gray-50 border-gray-200 text-primary"
+                  }`}
+                >
                   {quantity} <span className="text-xs font-semibold text-grey-medium">Kantong</span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => Math.min(10, q + 1))}
-                  className="w-10 h-10 rounded-xl bg-gray-100 hover:bg-gray-200 font-bold text-base text-grey-dark flex items-center justify-center transition-colors"
+                  disabled={quantity >= currentStock || currentStock === 0}
+                  onClick={() => setQuantity((q) => Math.min(currentStock, q + 1))}
+                  className={`w-10 h-10 rounded-xl font-bold text-base flex items-center justify-center transition-colors ${
+                    quantity >= currentStock || currentStock === 0
+                      ? "bg-gray-100 text-gray-300 cursor-not-allowed"
+                      : "bg-gray-100 hover:bg-gray-200 text-grey-dark cursor-pointer active:scale-95"
+                  }`}
+                  title={
+                    currentStock === 0
+                      ? "Stok sedang kosong"
+                      : quantity >= currentStock
+                      ? `Tidak dapat memesan melebihi stok yang tersedia (${currentStock} kantong)`
+                      : "Tambah jumlah"
+                  }
                 >
                   +
                 </button>
               </div>
-              <p className="text-[10px] text-grey-medium mt-1">1 kantong rata-rata berisi 250 - 350 ml darah.</p>
+              <p className="text-[10px] text-grey-medium mt-1">
+                {currentStock === 0
+                  ? "⚠️ Stok golongan darah ini sedang kosong (0 kantong) di rumah sakit terpilih."
+                  : quantity >= currentStock
+                  ? `⚠️ Jumlah telah mencapai batas maksimum ketersediaan stok (${currentStock} kantong).`
+                  : "1 kantong rata-rata berisi 250 - 350 ml darah."}
+              </p>
             </div>
 
             {/* LIVE STOCK INDICATOR */}
@@ -395,7 +480,7 @@ export default function BookingDarahPage() {
                 Status Ketersediaan di Rumah Sakit
               </label>
               {selectedHospital ? (
-                currentStock >= quantity ? (
+                currentStock > 0 ? (
                   <div className="p-3 bg-green-50 border border-green-200 rounded-xl text-xs flex items-start gap-2.5 text-green-800">
                     <svg className="w-5 h-5 text-green-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -403,19 +488,7 @@ export default function BookingDarahPage() {
                     <div>
                       <span className="font-bold block">Stok Tersedia ({currentStock} Kantong)</span>
                       <p className="text-[11px] text-green-700 mt-0.5 leading-snug">
-                        Stok golongan {bloodType} di {selectedHospital.name} mencukupi pesanan Anda ({quantity} kantong).
-                      </p>
-                    </div>
-                  </div>
-                ) : currentStock > 0 ? (
-                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs flex items-start gap-2.5 text-amber-800">
-                    <svg className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                    </svg>
-                    <div>
-                      <span className="font-bold block">Stok Terbatas (Tersisa {currentStock} Kantong)</span>
-                      <p className="text-[11px] text-amber-700 mt-0.5 leading-snug">
-                        Jumlah yang Anda butuhkan ({quantity} kantong) melebihi stok yang tercatat ({currentStock} kantong). Pihak RS akan mengonfirmasi ketersediaan cadangan.
+                        Stok golongan {bloodType} di {selectedHospital.name} mencukupi pesanan Anda ({quantity} kantong). Pemesanan dibatasi maksimal {currentStock} kantong sesuai ketersediaan fisik.
                       </p>
                     </div>
                   </div>
@@ -427,7 +500,7 @@ export default function BookingDarahPage() {
                     <div>
                       <span className="font-bold block">Stok Kosong (0 Kantong)</span>
                       <p className="text-[11px] text-red-700 mt-0.5 leading-snug">
-                        Stok {bloodType} di {selectedHospital.name} saat ini kosong. Anda tetap bisa mengirim permintaan darurat atau memilih rumah sakit lain yang memiliki stok.
+                        Stok {bloodType} di {selectedHospital.name} saat ini kosong. Sistem membatasi pemesanan agar tidak terjadi kegagalan pemenuhan darah. Silakan pilih rumah sakit lain yang memiliki stok.
                       </p>
                     </div>
                   </div>
@@ -662,9 +735,14 @@ export default function BookingDarahPage() {
 
           <button
             type="submit"
-            className="bg-primary hover:bg-primary/90 text-white px-7 py-3 rounded-xl flex items-center gap-2 transition-all font-bold text-xs sm:text-sm shadow-sm"
+            disabled={currentStock === 0}
+            className={`px-7 py-3 rounded-xl flex items-center gap-2 transition-all font-bold text-xs sm:text-sm shadow-sm ${
+              currentStock === 0
+                ? "bg-gray-300 text-gray-500 cursor-not-allowed shadow-none"
+                : "bg-primary hover:bg-primary/90 text-white cursor-pointer"
+            }`}
           >
-            <span>Lanjutkan Pemesanan Darah</span>
+            <span>{currentStock === 0 ? "Stok Darah Kosong" : "Lanjutkan Pemesanan Darah"}</span>
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
             </svg>

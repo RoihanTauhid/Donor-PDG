@@ -76,15 +76,36 @@ func (s *bloodBookingService) CreateBooking(booking *models.BloodBooking) error 
 		return errors.New("nama pasien dan golongan darah wajib diisi")
 	}
 	if booking.Quantity <= 0 {
-		booking.Quantity = 1
+		return errors.New("jumlah kantong darah minimal 1")
 	}
+
+	hospital, err := s.hospitalRepo.GetByID(booking.HospitalID)
+	if err != nil {
+		return errors.New("rumah sakit tujuan tidak ditemukan")
+	}
+
+	subPtr, _, _, _, err := resolveBloodStockPointers(&hospital, booking.BloodType)
+	if err != nil {
+		return err
+	}
+
+	if *subPtr <= 0 {
+		return fmt.Errorf("stok golongan darah %s di %s sedang kosong (0 kantong)", booking.BloodType, hospital.Name)
+	}
+
+	if *subPtr < booking.Quantity {
+		return fmt.Errorf("jumlah pesanan (%d kantong) melebihi stok yang tersedia (%d kantong) di %s", booking.Quantity, *subPtr, hospital.Name)
+	}
+
 	booking.Status = "pending"
 	booking.StockDeducted = false
 
 	if err := s.repo.Create(booking); err != nil {
 		return err
 	}
-	config.RedisClient.Del(context.Background(), "admin:stats")
+	if config.RedisClient != nil {
+		config.RedisClient.Del(context.Background(), "admin:stats")
+	}
 	return nil
 }
 
