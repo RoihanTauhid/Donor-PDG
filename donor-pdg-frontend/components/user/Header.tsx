@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { authService, UserProfile } from "@/service/authService";
 import { API_BASE_URL } from "@/service/api";
+import NotificationBell from "./NotificationBell";
 
 interface HeaderProps {
   onMenuClick?: () => void;
@@ -67,83 +68,87 @@ export default function Header({ onMenuClick }: HeaderProps) {
         </Link>
       </div>
 
-      {/* User Profile (Right aligned with Dropdown) */}
-      <div className="relative ml-auto" ref={dropdownRef}>
-        <button
-          onClick={() => setDropdownOpen(!dropdownOpen)}
-          className="flex items-center space-x-3 p-1.5 rounded-lg hover:bg-grey-light/40 transition-colors focus:outline-none"
-        >
-          <div className="text-right hidden sm:block">
-            <p className="text-sm font-bold text-grey-dark leading-tight">
-              {profile?.name || "Pendonor"}
-            </p>
-            <p className="text-xs text-primary font-medium">
-              Gol. Darah {profile?.blood_type || "-"}
-            </p>
-          </div>
-          <div className="h-9 w-9 md:h-10 md:w-10 rounded-full bg-primary/10 overflow-hidden border-2 border-primary/30 flex items-center justify-center text-primary font-bold">
-            {profile?.profile_image ? (
-              <img
-                src={`${API_BASE_URL.replace(/\/api$/, "")}/${profile.profile_image.replace(/^\//, "")}`}
-                alt={profile.name || "Avatar"}
-                className="w-full h-full object-cover"
-              />
-            ) : profile?.name ? (
-              profile.name.charAt(0).toUpperCase()
-            ) : (
-              "U"
-            )}
-          </div>
-          <svg className={`w-4 h-4 text-grey-dark transition-transform ${dropdownOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </svg>
-        </button>
+      {/* Right Area: Notification Bell & User Profile Dropdown */}
+      <div className="flex items-center gap-1.5 sm:gap-3 ml-auto">
+        <NotificationBell />
 
-        {/* Dropdown Menu */}
-        {dropdownOpen && (
-          <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 animate-in fade-in zoom-in-95 duration-150 divide-y divide-gray-100">
-            <div className="px-4 py-3">
-              <p className="text-xs text-grey-medium">Login sebagai</p>
-              <p className="text-sm font-bold text-grey-dark truncate">{profile?.name || "Pendonor"}</p>
-              <p className="text-xs text-grey-medium truncate">{profile?.email || "-"}</p>
+        <div className="relative" ref={dropdownRef}>
+          <button
+            onClick={() => setDropdownOpen(!dropdownOpen)}
+            className="flex items-center space-x-3 p-1.5 rounded-lg hover:bg-grey-light/40 transition-colors focus:outline-none cursor-pointer"
+          >
+            <div className="text-right hidden sm:block">
+              <p className="text-sm font-bold text-grey-dark leading-tight">
+                {profile?.name || "Pendonor"}
+              </p>
+              <p className="text-xs text-primary font-medium">
+                Gol. Darah {profile?.blood_type || "-"}
+              </p>
             </div>
+            <div className="h-9 w-9 md:h-10 md:w-10 rounded-full bg-primary/10 overflow-hidden border-2 border-primary/30 flex items-center justify-center text-primary font-bold">
+              {profile?.profile_image ? (
+                <img
+                  src={`${API_BASE_URL.replace(/\/api$/, "")}/${profile.profile_image.replace(/^\//, "")}`}
+                  alt={profile.name || "Avatar"}
+                  className="w-full h-full object-cover"
+                />
+              ) : profile?.name ? (
+                profile.name.charAt(0).toUpperCase()
+              ) : (
+                "U"
+              )}
+            </div>
+            <svg className={`w-4 h-4 text-grey-dark transition-transform ${dropdownOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
 
-            <div className="py-1">
-              <Link
-                href="/dashboard"
-                onClick={() => setDropdownOpen(false)}
-                className="w-full text-left px-4 py-2 text-sm text-grey-dark hover:bg-gray-50 flex items-center space-x-2.5 transition-colors font-medium"
-              >
-                <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                </svg>
-                <span>Dashboard Utama</span>
-              </Link>
-              <Link
-                href="/dashboard/profil"
-                onClick={() => setDropdownOpen(false)}
-                className="w-full text-left px-4 py-2 text-sm text-grey-dark hover:bg-gray-50 flex items-center space-x-2.5 transition-colors font-medium"
-              >
-                <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                <span>Profil & Kartu Digital</span>
-              </Link>
-            </div>
+          {/* Dropdown Menu */}
+          {dropdownOpen && (
+            <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 animate-in fade-in zoom-in-95 duration-150 divide-y divide-gray-100 z-50">
+              <div className="px-4 py-3">
+                <p className="text-xs text-grey-medium">Login sebagai</p>
+                <p className="text-sm font-bold text-grey-dark truncate">{profile?.name || "Pendonor"}</p>
+                <p className="text-xs text-grey-medium truncate">{profile?.email || "-"}</p>
+              </div>
 
-            <div className="py-1">
-              <button
-                onClick={() => authService.logout()}
-                className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2.5 transition-colors font-medium"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                <span>Keluar (Logout)</span>
-              </button>
+              <div className="py-1">
+                <Link
+                  href="/dashboard"
+                  onClick={() => setDropdownOpen(false)}
+                  className="w-full text-left px-4 py-2 text-sm text-grey-dark hover:bg-gray-50 flex items-center space-x-2.5 transition-colors font-medium"
+                >
+                  <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                  </svg>
+                  <span>Dashboard Utama</span>
+                </Link>
+                <Link
+                  href="/dashboard/profil"
+                  onClick={() => setDropdownOpen(false)}
+                  className="w-full text-left px-4 py-2 text-sm text-grey-dark hover:bg-gray-50 flex items-center space-x-2.5 transition-colors font-medium"
+                >
+                  <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  <span>Profil & Kartu Digital</span>
+                </Link>
+              </div>
+
+              <div className="py-1">
+                <button
+                  onClick={() => authService.logout()}
+                  className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center space-x-2.5 transition-colors font-medium cursor-pointer"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                  <span>Keluar (Logout)</span>
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </header>
   );

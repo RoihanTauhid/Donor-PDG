@@ -5,6 +5,7 @@ import Link from "next/link";
 import { authService, UserProfile } from "@/service/authService";
 import { hospitalService, HospitalData } from "@/service/hospitalService";
 import { bookingService, BloodBookingData } from "@/service/bookingService";
+import { notificationService, AppNotification } from "@/service/notificationService";
 import { API_BASE_URL, getAuthHeaders } from "@/service/api";
 import { formatIndonesianDate } from "@/utils/formatDate";
 
@@ -13,6 +14,7 @@ export default function UserDashboardOverviewPage() {
   const [donations, setDonations] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [hospitals, setHospitals] = useState<HospitalData[]>([]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -65,12 +67,27 @@ export default function UserDashboardOverviewPage() {
         } catch (e) {
           console.warn("Gagal memuat rumah sakit:", e);
         }
+
+        // 5. Ambil Notifikasi Realtime User
+        try {
+          const notifs = await notificationService.getAll();
+          setNotifications(notifs);
+        } catch (e) {
+          console.warn("Gagal memuat notifikasi dashboard:", e);
+        }
       } finally {
         setLoading(false);
       }
     };
 
     fetchDashboardData();
+
+    // Dengar perubahan notifikasi (misal dibaca di header)
+    const handleNotifUpdate = () => {
+      notificationService.getAll().then(setNotifications).catch(() => {});
+    };
+    window.addEventListener("notifications_changed", handleNotifUpdate);
+    return () => window.removeEventListener("notifications_changed", handleNotifUpdate);
   }, []);
 
   // Hitung Metrik & Rekapitulasi
@@ -143,6 +160,87 @@ export default function UserDashboardOverviewPage() {
           </div>
         </div>
       </div>
+
+      {/* BANNER NOTIFIKASI AKTIF (DARAH SIAP DIAMBIL / DARAH SUDAH DIAMBIL / DONOR DISETUJUI) */}
+      {notifications.filter((n) => n.type === "ready" || n.type === "completed" || n.type === "approved").length > 0 && (
+        <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
+          {notifications
+            .filter((n) => n.type === "ready" || n.type === "completed" || n.type === "approved")
+            .slice(0, 3)
+            .map((notif) => (
+              <div
+                key={notif.id}
+                className={`p-4 sm:p-5 rounded-2xl border-2 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+                  notif.type === "ready"
+                    ? "bg-blue-50/80 border-blue-400 text-blue-950"
+                    : notif.type === "completed"
+                    ? "bg-emerald-50/80 border-emerald-400 text-emerald-950"
+                    : "bg-red-50/85 border-red-300 text-red-950"
+                }`}
+              >
+                <div className="flex items-start gap-3.5">
+                  <div
+                    className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 text-xl font-bold shadow-xs ${
+                      notif.type === "ready"
+                        ? "bg-blue-600 text-white"
+                        : notif.type === "completed"
+                        ? "bg-emerald-600 text-white"
+                        : "bg-primary text-white"
+                    }`}
+                  >
+                    {notif.type === "ready" && "📦"}
+                    {notif.type === "completed" && "✅"}
+                    {notif.type === "approved" && "🩸"}
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${
+                          notif.type === "ready"
+                            ? "bg-blue-200 text-blue-900"
+                            : notif.type === "completed"
+                            ? "bg-emerald-200 text-emerald-900"
+                            : "bg-red-200 text-red-900"
+                        }`}
+                      >
+                        {notif.type === "ready"
+                          ? "Permintaan Booking Disetujui & Siap Diambil"
+                          : notif.type === "completed"
+                          ? "Darah Telah Berhasil Diambil"
+                          : "Jadwal Donor Darah Disetujui"}
+                      </span>
+                      {!notif.isRead && (
+                        <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse" title="Baru"></span>
+                      )}
+                    </div>
+                    <h4 className="text-sm sm:text-base font-extrabold text-grey-dark mt-1">
+                      {notif.title}
+                    </h4>
+                    <p className="text-xs text-grey-dark/85 mt-0.5 leading-relaxed max-w-2xl">
+                      {notif.message}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5 self-start sm:self-center shrink-0">
+                  <Link
+                    href={notif.targetUrl}
+                    onClick={() => notificationService.markAsRead(notif.id)}
+                    className={`px-4 py-2.5 text-xs font-extrabold rounded-xl text-white shadow-xs transition-all cursor-pointer ${
+                      notif.type === "ready"
+                        ? "bg-blue-600 hover:bg-blue-700 shadow-blue-600/20"
+                        : notif.type === "completed"
+                        ? "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-600/20"
+                        : "bg-primary hover:bg-primary/90 shadow-primary/20"
+                    }`}
+                  >
+                    {notif.type === "ready" ? "Ambil Darah Sekarang →" : "Lihat Detail →"}
+                  </Link>
+                </div>
+              </div>
+            ))}
+        </div>
+      )}
 
       {/* STATS REKAPITULASI AKTIVITAS USER */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
