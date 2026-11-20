@@ -137,25 +137,18 @@ export default function AdminArtikelPage() {
 
     try {
       setSubmitting(true);
-      const newArt: ArticleData = {
-        id: Date.now(),
+      await articleService.createAdminArticle({
         title: newTitle,
-        slug: newTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
         category: newCategory,
+        author_name: newAuthor || "Admin PMI Kota Padang",
         summary: newSummary || newContent.slice(0, 150) + "...",
         content: newContent,
-        image: imagePreview || "/images/medical-checkup.jpg",
-        author_name: newAuthor || "Admin Publikasi Resmi",
-        author_role: "admin",
-        status: "approved",
-        is_priority: priorityArticles.length < 2, // Otomatis prioritas jika slot masih kosong
-        created_at: new Date().toISOString(),
-        approved_at: new Date().toISOString(),
-      };
+        image_file: selectedFile,
+        image_url: imagePreview || undefined,
+      });
 
-      setArticles([newArt, ...articles]);
-      const current = await articleService.getAllAdminArticles();
-      localStorage.setItem("local_donor_articles_v1", JSON.stringify([newArt, ...current]));
+      // Muat ulang daftar artikel langsung dari server / storage
+      await fetchArticles();
 
       // Reset form
       setNewTitle("");

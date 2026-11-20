@@ -23,9 +23,7 @@ export default function Home() {
 
     // Ambil artikel yang sudah disetujui admin untuk landing page
     articleService.getPublicArticles().then((data) => {
-      if (data && data.length > 0) {
-        setArticles(data);
-      }
+      setArticles(data || []);
     });
   }, []);
 
@@ -302,157 +300,136 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* Top Featured Articles (2 Big Cards - Artikel Prioritas) */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {priorityArticles.map((art) => (
-            <div
-              key={art.id}
-              onClick={() => setReadingArticle(art as ArticleData)}
-              className="rounded-2xl overflow-hidden border border-[#ffb3be]/40 shadow-xs flex flex-col bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition cursor-pointer group"
-            >
-              <div className="relative w-full h-56 sm:h-64 bg-gray-100 overflow-hidden">
-                <Image
-                  src={articleService.getImageUrl(art.image)}
-                  alt={art.title}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                />
-                <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-black/60 text-white backdrop-blur-xs">
-                  {art.category || "Kesehatan"}
-                </span>
+        {articles.length === 0 ? (
+          <div className="mt-8 text-center py-12 px-6 rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/70">
+            <div className="w-14 h-14 rounded-full bg-red-50 text-[#c92b3c] flex items-center justify-center mx-auto text-2xl font-bold">
+              📰
+            </div>
+            <h3 className="text-base font-bold text-gray-900 mt-3">Belum Ada Artikel Dipublikasikan</h3>
+            <p className="text-xs sm:text-sm text-gray-500 mt-1 max-w-md mx-auto">
+              Artikel edukasi kesehatan dan informasi resmi yang diajukan oleh rumah sakit dan disetujui admin akan tampil di sini.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Top Featured Articles (2 Big Cards - Artikel Prioritas) */}
+            {priorityArticles.length > 0 && (
+              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+                {priorityArticles.map((art) => (
+                  <div
+                    key={art.id}
+                    onClick={() => setReadingArticle(art as ArticleData)}
+                    className="rounded-2xl overflow-hidden border border-[#ffb3be]/40 shadow-xs flex flex-col bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition cursor-pointer group"
+                  >
+                    <div className="relative w-full h-56 sm:h-64 bg-gray-100 overflow-hidden">
+                      <Image
+                        src={articleService.getImageUrl(art.image)}
+                        alt={art.title}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                      />
+                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-black/60 text-white backdrop-blur-xs">
+                        {art.category || "Kesehatan"}
+                      </span>
 
-                {/* Badge Prioritas Pilihan Admin */}
-                <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-400 text-amber-950 shadow-xs flex items-center gap-1">
-                  <span>⭐</span>
-                  <span>Artikel Prioritas</span>
-                </span>
+                      {/* Badge Prioritas Pilihan Admin */}
+                      {art.is_priority && (
+                        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-black bg-amber-400 text-amber-950 shadow-xs flex items-center gap-1">
+                          <span>⭐</span>
+                          <span>Artikel Prioritas</span>
+                        </span>
+                      )}
 
-                {art.author_name && (
-                  <span className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-[#c92b3c] shadow-xs">
-                    {art.author_role === "hospital" ? "🏥 " : "🛡️ "}
-                    {art.author_name}
-                  </span>
-                )}
-              </div>
-              <div className="p-6 flex-1 flex flex-col justify-between relative">
-                <div>
-                  <span className="text-xs font-semibold text-[#c92b3c]">
-                    {art.created_at
-                      ? new Date(art.created_at).toLocaleDateString("id-ID", {
-                          day: "numeric",
-                          month: "long",
-                          year: "numeric",
-                        })
-                      : "Terverifikasi Resmi"}
-                  </span>
-                  <h3 className="text-lg sm:text-xl font-bold text-gray-900 mt-1.5 leading-snug line-clamp-2">
-                    {art.title}
-                  </h3>
-                  <p className="mt-2 text-xs sm:text-sm text-gray-700 leading-relaxed line-clamp-2">
-                    {art.summary || art.content}
-                  </p>
-                </div>
-                <div className="mt-5 flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#c92b3c] group-hover:underline">
-                    Baca Selengkapnya
-                  </span>
-                  <div className="w-10 h-10 rounded-full border-2 border-[#c92b3c] text-[#c92b3c] flex items-center justify-center group-hover:bg-[#c92b3c] group-hover:text-white transition shadow-xs">
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
+                      {art.author_name && (
+                        <span className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-[#c92b3c] shadow-xs">
+                          {art.author_role === "hospital" ? "🏥 " : "🛡️ "}
+                          {art.author_name}
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-6 flex-1 flex flex-col justify-between relative">
+                      <div>
+                        <span className="text-xs font-semibold text-[#c92b3c]">
+                          {art.created_at
+                            ? new Date(art.created_at).toLocaleDateString("id-ID", {
+                                day: "numeric",
+                                month: "long",
+                                year: "numeric",
+                              })
+                            : "Terverifikasi Resmi"}
+                        </span>
+                        <h3 className="text-lg sm:text-xl font-bold text-gray-900 mt-1.5 leading-snug line-clamp-2">
+                          {art.title}
+                        </h3>
+                        <p className="mt-2 text-xs sm:text-sm text-gray-700 leading-relaxed line-clamp-2">
+                          {art.summary || art.content}
+                        </p>
+                      </div>
+                      <div className="mt-5 flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#c92b3c] group-hover:underline">
+                          Baca Selengkapnya
+                        </span>
+                        <div className="w-10 h-10 rounded-full border-2 border-[#c92b3c] text-[#c92b3c] flex items-center justify-center group-hover:bg-[#c92b3c] group-hover:text-white transition shadow-xs">
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                          </svg>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
-            </div>
-          ))}
-        </div>
+            )}
 
-        {/* 4 Horizontal Article Cards (2x2 Grid) */}
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {(otherArticles.length > 0 ? otherArticles : [
-            {
-              id: 3,
-              title: "Mitos vs Fakta Seputar Donor Darah: Tidak Bikin Gemuk dan Aman untuk Tubuh",
-              category: "Mitos & Fakta",
-              summary: "Banyak masyarakat khawatir donor darah menyebabkan kegemukan. Ini adalah mitos, berikut penjelasan dokter.",
-              content: "Donor darah membakar sekitar 650 kalori dan seluruh jarum faskes dijamin steril.",
-              image: "/images/medical-checkup.jpg",
-              author_name: "Palang Merah Indonesia Kota Padang",
-              created_at: "2026-11-10T11:00:00Z"
-            },
-            {
-              id: 4,
-              title: "Pemeriksaan Hemoglobin dan Skrining Kesehatan Gratis Khusus Pejuang Donor",
-              category: "Kegiatan Faskes",
-              summary: "Kesehatan tulang, ginjal, dan kadar Hb diperiksa secara komprehensif saat mendonor.",
-              content: "Pemeriksaan medis gratis ini adalah bentuk apresiasi faskes terhadap pejuang donor.",
-              image: "/images/pemeriksaan-ginjal.jpg",
-              author_name: "RSUD dr. Rasidin Padang",
-              created_at: "2026-11-08T08:15:00Z"
-            },
-            {
-              id: 5,
-              title: "Syarat Lengkap Menjadi Pendonor Darah Sukarela yang Sehat dan Bugar",
-              category: "Edukasi Donor",
-              summary: "Apa saja syarat untuk mendonorkan darah? Usia 17-60 tahun, berat badan minimal 45 kg, dan kadar Hb normal.",
-              content: "Pastikan Anda memenuhi syarat kelayakan fisik sebelum mengunjungi unit transfusi darah.",
-              image: "/images/syarat-donor.jpg",
-              author_name: "UTD RSUP Dr. M. Djamil",
-              created_at: "2026-11-05T10:00:00Z"
-            },
-            {
-              id: 6,
-              title: "Cek Gula Darah, Kolesterol, dan Asam Urat Bersama Layanan Unit Transfusi",
-              category: "Tips Kesehatan",
-              summary: "Pantau kesehatan tubuh Anda melalui pemeriksaan darah berkala di pos faskes terdekat.",
-              content: "Pemeriksaan metabolik berkala membantu pencegahan dini penyakit kardiovaskular.",
-              image: "/images/cek-gula.jpg",
-              author_name: "Semen Padang Hospital",
-              created_at: "2026-11-02T13:45:00Z"
-            }
-          ]).map((art) => (
-            <div
-              key={art.id}
-              onClick={() => setReadingArticle(art as ArticleData)}
-              className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-5 flex items-center justify-between gap-4 border border-[#ffb3be]/40 shadow-xs cursor-pointer group"
-            >
-              <div className="flex-1 pr-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-[#c92b3c]">
-                    {art.created_at
-                      ? new Date(art.created_at).toLocaleDateString("id-ID", {
-                          day: "numeric",
-                          month: "short",
-                          year: "numeric",
-                        })
-                      : "Terverifikasi"}
-                  </span>
-                  {art.author_name && (
-                    <span className="text-[10px] text-gray-600 font-medium truncate max-w-[150px]">
-                      • {art.author_name}
-                    </span>
-                  )}
-                </div>
-                <h4 className="text-sm sm:text-base font-bold text-gray-900 mt-1 line-clamp-2 group-hover:text-[#c92b3c] transition-colors">
-                  {art.title}
-                </h4>
-                <p className="text-xs text-gray-700 mt-1.5 line-clamp-2 leading-relaxed">
-                  {art.summary || art.content}
-                </p>
+            {/* 4 Horizontal Article Cards (2x2 Grid) */}
+            {otherArticles.length > 0 && (
+              <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {otherArticles.map((art) => (
+                  <div
+                    key={art.id}
+                    onClick={() => setReadingArticle(art as ArticleData)}
+                    className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-5 flex items-center justify-between gap-4 border border-[#ffb3be]/40 shadow-xs cursor-pointer group"
+                  >
+                    <div className="flex-1 pr-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-[#c92b3c]">
+                          {art.created_at
+                            ? new Date(art.created_at).toLocaleDateString("id-ID", {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                              })
+                            : "Terverifikasi"}
+                        </span>
+                        {art.author_name && (
+                          <span className="text-[10px] text-gray-600 font-medium truncate max-w-[150px]">
+                            • {art.author_name}
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="text-sm sm:text-base font-bold text-gray-900 mt-1 line-clamp-2 group-hover:text-[#c92b3c] transition-colors">
+                        {art.title}
+                      </h4>
+                      <p className="text-xs text-gray-700 mt-1.5 line-clamp-2 leading-relaxed">
+                        {art.summary || art.content}
+                      </p>
+                    </div>
+                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 shadow-xs bg-white">
+                      <Image
+                        src={articleService.getImageUrl(art.image)}
+                        alt={art.title}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        sizes="112px"
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 shadow-xs bg-white">
-                <Image
-                  src={articleService.getImageUrl(art.image)}
-                  alt={art.title}
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-300"
-                  sizes="112px"
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+            )}
+          </>
+        )}
       </section>
 
       {/* ===================== 5. BANTUAN & KONTAK RUMAH SAKIT ===================== */}

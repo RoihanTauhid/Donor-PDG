@@ -25,108 +25,40 @@ export interface ArticleData {
   };
 }
 
-const STORAGE_KEY = "local_donor_articles_v1";
+const STORAGE_KEY = "local_donor_articles_v2";
 
-// Artikel bawaan awal yang sudah terverifikasi (approved) untuk tampilan landing page & user
-export const DEFAULT_APPROVED_ARTICLES: ArticleData[] = [
-  {
-    id: 101,
-    title: "Manfaat Donor Darah Secara Rutin untuk Kesehatan Jantung dan Regenerasi Sel",
-    slug: "manfaat-donor-darah-secara-rutin",
-    category: "Tips Kesehatan",
-    summary:
-      "Mendonorkan darah secara teratur membantu menurunkan kekentalan darah, mengurangi kelebihan zat besi, serta merangsang produksi sel darah merah baru dalam tubuh.",
-    content:
-      "Mendonorkan darah bukan hanya perbuatan mulia yang menyelamatkan nyawa orang lain, tetapi juga memberikan segudang manfaat kesehatan bagi tubuh pendonor itu sendiri.\n\n" +
-      "1. Menjaga Kesehatan Kardiovaskular: Donor darah teratur membantu menyeimbangkan kadar zat besi dalam darah. Zat besi yang berlebih berisiko memicu oksidasi kolesterol yang dapat merusak dinding arteri.\n\n" +
-      "2. Merangsang Produksi Sel Darah Baru: Pasca donor, sumsum tulang belakang akan terpicu untuk memproduksi sel-sel darah merah segar dan kaya oksigen dalam hitungan minggu.\n\n" +
-      "3. Pemeriksaan Kesehatan Gratis: Setiap kali mendonor, tekanan darah, denyut nadi, kadar hemoglobin (Hb), serta skrining penyakit menular (seperti Hepatitis B, C, HIV, dan Sifilis) akan diperiksa secara ketat oleh tim medis UTD.",
-    image: "/images/medical-checkup.jpg",
-    author_name: "RSUP Dr. M. Djamil Padang",
-    author_role: "hospital",
-    status: "approved",
-    is_priority: true,
-    created_at: "2026-11-15T09:00:00Z",
-    approved_at: "2026-11-15T10:00:00Z",
-  },
-  {
-    id: 102,
-    title: "Hal Penting yang Wajib Dilakukan Sebelum dan Setelah Mendonorkan Darah",
-    slug: "hal-penting-sebelum-setelah-donor-darah",
-    category: "Edukasi Donor",
-    summary:
-      "Pastikan tidur cukup minimal 5 jam, konsumsi air putih lebih banyak, dan hindari aktivitas fisik berat selama 5 jam pasca proses transfusi.",
-    content:
-      "Banyak calon pendonor darah yang mengalami pembatalan jadwal karena kadar Hb rendah atau tekanan darah tidak stabil akibat kelelahan.\n\n" +
-      "Persiapan Sebelum Donor:\n" +
-      "- Tidur malam yang cukup minimal 5 jam sebelum jadwal donor.\n" +
-      "- Minum minimal 3-4 gelas air putih 2 jam sebelum pengambilan darah.\n" +
-      "- Sarapan atau makan berat 2-3 jam sebelum donor darah (hindari makanan berlemak tinggi).\n\n" +
-      "Perawatan Pasca Donor:\n" +
-      "- Duduk dan istirahat santai selama 10-15 menit di ruang observasi faskes.\n" +
-      "- Jangan langsung melepas plester pada lengan penusukan jarum minimal selama 4 jam.\n" +
-      "- Minum cairan lebih banyak selama 24 jam ke depan untuk memulihkan volume plasma darah.",
-    image: "/images/syarat-donor.jpg",
-    author_name: "Semen Padang Hospital (SPH)",
-    author_role: "hospital",
-    status: "approved",
-    is_priority: true,
-    created_at: "2026-11-12T14:30:00Z",
-    approved_at: "2026-11-12T16:00:00Z",
-  },
-  {
-    id: 103,
-    title: "Mitos vs Fakta Seputar Donor Darah: Tidak Bikin Gemuk dan Aman untuk Tubuh",
-    slug: "mitos-vs-fakta-donor-darah",
-    category: "Mitos & Fakta",
-    summary:
-      "Banyak masyarakat khawatir donor darah menyebabkan kenaikan berat badan berlebih atau penularan penyakit. Simak penjelasan medis resmi berikut.",
-    content:
-      "Beredar anggapan di masyarakat bahwa mendonorkan darah akan membuat nafsu makan melonjak drastis dan menyebabkan obesitas. Ini adalah MITOS.\n\n" +
-      "Faktanya, proses donor darah membakar sekitar 650 kalori per 350-450 ml darah yang diambil. Rasa lapar sesaat setelah donor adalah respon alami tubuh, namun berat badan tidak akan naik jika asupan makanan tetap proporsional dan bergizi seimbang.\n\n" +
-      "Mitos lain adalah risiko tertular penyakit: Seluruh jarum, kantong darah, dan selang yang digunakan faskes adalah 100% steril, sekali pakai (disposable), dan langsung dimusnahkan dalam wadah limbah medis infeksius.",
-    image: "/images/pemeriksaan-ginjal.jpg",
-    author_name: "Palang Merah Indonesia (PMI) Kota Padang",
-    author_role: "admin",
-    status: "approved",
-    created_at: "2026-11-10T11:00:00Z",
-    approved_at: "2026-11-10T11:00:00Z",
-  },
-  {
-    id: 104,
-    title: "Program Skrining Kesehatan dan Cek Hemoglobin Gratis bagi Sahabat Pendonor",
-    slug: "skrining-kesehatan-dan-cek-hb-gratis",
-    category: "Kegiatan Faskes",
-    summary:
-      "Pemeriksaan kadar HB, gula darah, dan konsultasi dokter gratis bagi pendonor sukarela yang mendonorkan darahnya di UTD Kota Padang bulan ini.",
-    content:
-      "Dalam rangka mengapresiasi para pejuang kemanusiaan, seluruh unit donor darah faskes di Kota Padang menyelenggarakan program skrining komprehensif tanpa dipungut biaya.\n\n" +
-      "Layanan meliputi:\n" +
-      "- Uji cepat kadar Hemoglobin darah (Hb digital)\n" +
-      "- Pengukuran tensi darah dan denyut nadi digital\n" +
-      "- Pemberian vitamin suplemen zat besi pasca donor\n" +
-      "- Konsultasi kelayakan donor darah bersama dokter jaga UTD.",
-    image: "/images/cek-gula.jpg",
-    author_name: "RSUD dr. Rasidin Padang",
-    author_role: "hospital",
-    status: "approved",
-    created_at: "2026-11-08T08:15:00Z",
-    approved_at: "2026-11-08T09:00:00Z",
-  },
-];
+// Daftar artikel bawaan kosong (tidak ada data dummy)
+export const DEFAULT_APPROVED_ARTICLES: ArticleData[] = [];
 
 function getStoredArticles(): ArticleData[] {
-  if (typeof window === "undefined") return DEFAULT_APPROVED_ARTICLES;
+  if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_APPROVED_ARTICLES));
-      return DEFAULT_APPROVED_ARTICLES;
+    // Bersihkan data dummy lama jika ada di localStorage
+    const legacyRaw = localStorage.getItem("local_donor_articles_v1");
+    if (legacyRaw) {
+      try {
+        const old = JSON.parse(legacyRaw);
+        if (Array.isArray(old)) {
+          const realOnly = old.filter((a: ArticleData) => ![101, 102, 103, 104, 3, 4, 5, 6].includes(a.id));
+          if (realOnly.length > 0) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(realOnly));
+          }
+        }
+      } catch {
+        // ignore
+      }
+      localStorage.removeItem("local_donor_articles_v1");
     }
+
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_APPROVED_ARTICLES;
+    if (Array.isArray(parsed)) {
+      return parsed.filter((a: ArticleData) => ![101, 102, 103, 104, 3, 4, 5, 6].includes(a.id));
+    }
+    return [];
   } catch {
-    return DEFAULT_APPROVED_ARTICLES;
+    return [];
   }
 }
 
@@ -169,7 +101,7 @@ export const articleService = {
       });
       if (res.ok) {
         const json = await res.json();
-        if (json.data && Array.isArray(json.data) && json.data.length > 0) {
+        if (json.data && Array.isArray(json.data)) {
           // Urutkan artikel prioritas di bagian teratas
           return (json.data as ArticleData[]).sort((a, b) => (b.is_priority ? 1 : 0) - (a.is_priority ? 1 : 0));
         }
@@ -303,6 +235,83 @@ export const articleService = {
       author_role: "hospital",
       status: "pending", // Menunggu persetujuan admin!
       created_at: new Date().toISOString(),
+    };
+
+    const current = getStoredArticles();
+    saveStoredArticles([newArt, ...current]);
+    return newArt;
+  },
+
+  /**
+   * Admin membuat dan menerbitkan artikel langsung (otomatis status approved)
+   */
+  async createAdminArticle(data: {
+    title: string;
+    category: string;
+    summary?: string;
+    content: string;
+    author_name: string;
+    image_file?: File | null;
+    image_url?: string;
+  }): Promise<ArticleData> {
+    try {
+      let res: Response;
+      if (data.image_file) {
+        const formData = new FormData();
+        formData.append("title", data.title);
+        formData.append("category", data.category || "Tips Kesehatan");
+        if (data.summary) formData.append("summary", data.summary);
+        formData.append("content", data.content);
+        formData.append("author_name", data.author_name);
+        formData.append("image", data.image_file);
+
+        res = await fetch(`${API_BASE_URL}/admin/articles`, {
+          method: "POST",
+          headers: getAuthHeadersFormData(),
+          body: formData,
+        });
+      } else {
+        res = await fetch(`${API_BASE_URL}/admin/articles`, {
+          method: "POST",
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            title: data.title,
+            category: data.category || "Tips Kesehatan",
+            summary: data.summary,
+            content: data.content,
+            author_name: data.author_name,
+            image: data.image_url || "",
+          }),
+        });
+      }
+
+      if (res.ok) {
+        const json = await res.json();
+        if (json.data) {
+          const all = getStoredArticles();
+          saveStoredArticles([json.data, ...all.filter((a) => a.id !== json.data.id)]);
+          return json.data;
+        }
+      }
+    } catch (e) {
+      console.warn("API createAdminArticle dialihkan ke simpan lokal:", e);
+    }
+
+    // Fallback lokal jika offline
+    const newArt: ArticleData = {
+      id: Date.now(),
+      title: data.title,
+      slug: data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      category: data.category || "Tips Kesehatan",
+      summary: data.summary || data.content.slice(0, 150) + "...",
+      content: data.content,
+      image: data.image_url || "/images/medical-checkup.jpg",
+      author_name: data.author_name || "Admin PMI Kota Padang",
+      author_role: "admin",
+      status: "approved",
+      is_priority: false,
+      created_at: new Date().toISOString(),
+      approved_at: new Date().toISOString(),
     };
 
     const current = getStoredArticles();
