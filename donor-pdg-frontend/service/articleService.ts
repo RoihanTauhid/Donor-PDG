@@ -118,6 +118,43 @@ export const DEFAULT_APPROVED_ARTICLES: ArticleData[] = [
     created_at: "2026-07-31T08:00:00Z",
     approved_at: "2026-07-31T08:30:00Z",
   },
+  {
+    id: 4,
+    title: "Peringatan Hari Penyakit Paru Obstruktif Kronis (PPOK) Sedunia: Kenali Gejala, Pencegahan, dan Pentingnya Deteksi Dini",
+    slug: "peringatan-hari-penyakit-paru-obstruktif-kronis-ppok-sedunia",
+    category: "Peringatan Kesehatan",
+    summary:
+      'Dalam rangka Hari PPOK Sedunia 19 November 2026 bertema "Diagnosis dan Penanganan Dini untuk Kehidupan yang Lebih Baik", mari kenali gejala paru obstruktif kronis dan jaga paru-paru Anda.',
+    content:
+      "Setiap tanggal 19 November, dunia memperingati Hari Penyakit Paru Obstruktif Kronis (PPOK) Sedunia (World COPD Day). Peringatan tahun 2026 ini mengusung tema penting: \"Diagnosis dan Penanganan Dini untuk Kehidupan yang Lebih Baik\".\n\n" +
+      "Palang Merah Indonesia (PMI) mengajak masyarakat Kota Padang dan sekitarnya untuk meningkatkan kepedulian terhadap kesehatan sistem pernapasan serta memahami faktor risiko yang dapat memicu kerusakan paru-paru permanen.\n\n" +
+      "---\n\n" +
+      "### Apa Itu Penyakit Paru Obstruktif Kronis (PPOK)?\n" +
+      "PPOK adalah penyakit paru kronis progresif yang ditandai dengan hambatan aliran udara di saluran pernapasan. Kondisi ini umumnya mencakup dua kondisi medis utama:\n" +
+      "1. Bronkitis Kronis: Peradangan jangka panjang pada lapisan saluran bronkus yang menyebabkan penumpukan lendir/dahak berlebih.\n" +
+      "2. Emfisema: Kerusakan bertahap pada kantung udara (alveoli) paru-paru, yang menurunkan kapasitas penyerapan oksigen ke dalam aliran darah.\n\n" +
+      "---\n\n" +
+      "### Kenali Gejala Awal PPOK:\n" +
+      "PPOK sering berkembang secara perlahan tanpa disadari. Waspadai tanda-tanda berikut:\n" +
+      "- Sesak Napas: Terutama saat melakukan aktivitas fisik ringan seperti menaiki tangga atau berjalan santai.\n" +
+      "- Batuk Kronis Berdahak: Batuk berdahak yang tidak kunjung sembuh selama berminggu-minggu.\n" +
+      "- Mengi (Napas Berbunyi): Suara napas berdecit akibat penyempitan saluran napas.\n" +
+      "- Kelelahan & Lemas: Pasokan oksigen dalam darah yang kurang memadai membuat tubuh cepat letih.\n\n" +
+      "---\n\n" +
+      "### Langkah Pencegahan & Hidup Sehat:\n" +
+      "1. Hindari Rokok & Asap Rokok: Merokok (termasuk rokok elektrik/vape) dan paparan asap rokok pasif adalah penyebab utama lebih dari 80% kasus PPOK.\n" +
+      "2. Gunakan Masker di Area Berpolusi: Lindungi paru-paru dari polusi udara jalan raya, debu industri, dan asap pembakaran sampah.\n" +
+      "3. Pemeriksaan Fungsi Paru (Spirometri): Lakukan uji spirometri di fasilitas kesehatan terdekat jika Anda memiliki riwayat merokok atau sesak berkepanjangan.\n" +
+      "4. Gaya Hidup Aktif & Asupan Bergizi: Konsumsi makanan kaya antioksidan dan rutin berolahraga ringan untuk menjaga stamina paru.\n\n" +
+      "Menjaga kesehatan paru-paru juga berdampak langsung pada kualitas darah dan hemoglobin Anda. Sayangi paru-paru Anda mulai hari ini demi nafas lega di masa depan!",
+    image: "/images/poster-hari-ppok.jpg",
+    author_name: "Palang Merah Indonesia (PMI)",
+    author_role: "admin",
+    status: "approved",
+    is_priority: false,
+    created_at: "2026-11-19T08:00:00Z",
+    approved_at: "2026-11-19T08:30:00Z",
+  },
 ];
 
 function getStoredArticles(): ArticleData[] {
