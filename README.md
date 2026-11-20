@@ -1,152 +1,123 @@
-# DONOR-PDG (Sistem Pengelolaan Donor & Permohonan Darah Kota Padang)
+# Donor PDG
 
-Aplikasi web modern berbasis full-stack untuk memfasilitasi kebutuhan donor darah dan permohonan darah darurat di Kota Padang dengan dukungan 3 Role: **Super Admin (PMI/Dinkes)**, **Rumah Sakit (Faskes)**, dan **Pendonor (Masyarakat)**.
+> Platform digital terintegrasi untuk pemantauan stok darah real-time, penjadwalan donor, dan permohonan darah darurat di Kota Padang.
 
----
-
-## 🛠️ Tech Stack & Architecture
-
-- **Frontend**: Next.js 16 (App Router & Turbopack), React 19, TypeScript, Tailwind CSS
-- **Backend**: Go 1.24+ (Gin Web Framework, GORM ORM)
-- **Database**: PostgreSQL 16
-- **Caching Layer**: Redis 7 Alpine
-- **Containerization**: Docker & Docker Compose (Multi-stage lightweight images)
-- **CI/CD Automation**: GitHub Actions (Continuous Integration & Continuous Deployment)
+Donor PDG adalah aplikasi web berbasis *full-stack* yang menjembatani kebutuhan transfusi darah antara masyarakat pendonor, fasilitas kesehatan (rumah sakit), dan Palang Merah Indonesia (PMI) Kota Padang ke dalam satu ekosistem terpadu.
 
 ---
 
-## 🚀 Menjalankan Aplikasi Menggunakan Docker
+## 📌 Overview
 
-Seluruh layanan aplikasi (PostgreSQL, Redis, Go Backend, dan Next.js Frontend) telah dikontainerisasi dan diorkestrasi secara otomatis dengan Docker Compose.
+Keterbatasan akses informasi ketersediaan darah dan proses pencarian donor manual di Kota Padang kerap memicu keterlambatan penanganan pasien darurat. Fragmentasi data antar fasilitas kesehatan serta minimnya sarana penjadwalan terpusat menjadi kendala utama dalam menjaga stabilitas stok darah harian.
 
-### 1. Prasyarat
-- Pastikan Docker Engine / Docker Desktop telah terpasang dan aktif di komputer Anda.
+Donor PDG hadir sebagai solusi digital untuk mendigitalisasi rantai pasok darah dari hulu ke hilir. Melalui platform ini, masyarakat dapat memantau stok darah secara transparan, mendaftar jadwal donor sesuai jam operasional rumah sakit, dan mengajukan kebutuhan darah darurat secara terverifikasi demi menyelamatkan lebih banyak nyawa.
 
-### 2. Konfigurasi Environment (Opsional)
-File `.env.example` telah disediakan di root folder. Jika ingin mengubah port atau kredensial, buat file `.env`:
-```bash
-cp .env.example .env
+---
+
+## ✨ Fitur Utama
+
+- **Akses Multi-Role**: Sistem hak akses berbasis peran untuk **Masyarakat / Pendonor**, **Unit Transfusi Rumah Sakit**, dan **Super Administrator (PMI / Dinas Kesehatan)**.
+- **Monitoring Stok Darah Real-Time**: Informasi ketersediaan kantong darah terperinci per golongan darah (A, B, AB, O) dan Rhesus (+/-) di setiap rumah sakit.
+- **Penjadwalan Donor Terintegrasi**: Pilihan faskes, penyesuaian otomatis hari buka operasional rumah sakit, serta pemilihan sesi waktu donor yang valid.
+- **Booking & Permohonan Darah Pasien**: Pengajuan kebutuhan darah terverifikasi dengan validasi batas kuota sesuai sisa stok fisik rumah sakit.
+- **Pusat Berita & Edukasi Terverifikasi**: Alur pengajuan artikel oleh rumah sakit dengan persetujuan admin serta pengaturan artikel prioritas di landing page.
+- **Notifikasi & Riwayat Transfusi**: Peringatan status persetujuan permohonan dan donor langsung pada header dashboard dilengkapi modal rincian data.
+- **Kartu Identitas Digital Pendonor**: Rekap riwayat donor, golongan darah terverifikasi, dan penghitung tanggal kelayakan donor berikutnya.
+
+---
+
+## 🛠️ Tech Stack
+
+| Kategori | Teknologi | Kegunaan / Fungsi |
+| :--- | :--- | :--- |
+| **Frontend Framework** | Next.js 16 (App Router, Turbopack) | Antarmuka pengguna interaktif, SSR, dan routing dinamis |
+| **UI & Styling** | React 19, Tailwind CSS | Komponen modular dan desain antarmuka responsif |
+| **Bahasa Pemrograman** | TypeScript, Go (Golang 1.24+) | Keamanan tipe di frontend dan eksekusi backend berkinerja tinggi |
+| **Backend Framework** | Gin Web Framework | Perutean RESTful API, validasi data, dan middleware performa tinggi |
+| **ORM & Database** | GORM, PostgreSQL 16 | Relational Database Management System untuk penyimpanan data relasional |
+| **Caching Layer** | Redis 7 | Penyimpanan cache stok darah dan data analitik untuk latensi rendah |
+| **Authentication** | JWT (JSON Web Tokens) & Bcrypt | Keamanan autentikasi sesi dan enkripsi kata sandi pengguna |
+| **DevOps & CI/CD** | Docker Compose, GitHub Actions | Orkestrasi kontainer lokal dan otomatisasi uji/deploy sistem |
+
+---
+
+## 📁 Struktur Proyek
+
+```text
+Donor-PDG/
+├── .github/workflows/      # Konfigurasi pipeline CI/CD (lint, test, build, deploy)
+├── donor-pdg-backend/      # Sumber kode RESTful API (Go Gin & GORM)
+│   ├── config/             # Koneksi basis data PostgreSQL dan Redis
+│   ├── controllers/        # Pengendali alur logika perutean API
+│   ├── middlewares/        # Otentikasi JWT, CORS, dan filter hak akses
+│   ├── models/             # Definisi skema tabel basis data
+│   ├── repositories/       # Lapisan akses data (database queries)
+│   ├── routes/             # Pendaftaran rute dan grup endpoint
+│   └── services/           # Logika bisnis utama sistem
+├── donor-pdg-frontend/     # Sumber kode antarmuka web (Next.js & Tailwind CSS)
+│   ├── app/                # Struktur halaman App Router (Landing, User, Admin, RS)
+│   ├── components/         # Komponen UI modular (Sidebar, Header, TableCard, Modal)
+│   ├── public/             # Aset statis, gambar poster, dan favicon
+│   └── service/            # Klien pemanggil REST API dan manajemen sesi
+└── docker-compose.yml      # Konfigurasi orkestrasi kontainer seluruh layanan
 ```
-Default ports:
-- **Frontend**: `http://localhost:3000`
-- **Backend API**: `http://localhost:8080` (Healthcheck: `http://localhost:8080/api/health`, Swagger: `http://localhost:8080/swagger/index.html`)
-- **PostgreSQL**: `localhost:5432`
-- **Redis**: `localhost:6379`
 
-### 3. Build & Jalankan Seluruh Kontainer
-Jalankan perintah berikut di root folder proyek:
+---
+
+## 🚀 Panduan Instalasi & Setup
+
+### Prasyarat
+- [Git](https://git-scm.com/)
+- [Docker](https://www.docker.com/) & Docker Compose *(metode yang direkomendasikan)*, **atau**
+- [Go 1.24+](https://golang.org/), [Node.js 20+](https://nodejs.org/), dan [PostgreSQL 16](https://www.postgresql.org/) *(metode manual)*
+
+### 1. Clone Repository
+```bash
+git clone https://github.com/RoihanTauhid/Donor-PDG.git
+cd Donor-PDG
+```
+
+### 2. Konfigurasi Environment Variables
+Salin contoh environment file untuk backend dan frontend:
+```bash
+# Konfigurasi Backend
+cp donor-pdg-backend/.env.example donor-pdg-backend/.env 2>/dev/null || true
+
+# Konfigurasi Frontend
+cp donor-pdg-frontend/.env.example donor-pdg-frontend/.env.local 2>/dev/null || true
+```
+> *Sesuaikan variabel koneksi database dan kredensial JWT pada file `.env` jika diperlukan.*
+
+### 3. Menjalankan Aplikasi
+
+#### Opsi A: Menggunakan Docker Compose (Paling Cepat)
+Jalankan seluruh layanan (PostgreSQL, Redis, Backend, Frontend) dengan satu perintah:
 ```bash
 docker compose up --build -d
 ```
 
-### 4. Melihat Log Kontainer
+#### Opsi B: Menjalankan Secara Manual (Development)
+**Jalankan Backend (Terminal 1):**
 ```bash
-# Seluruh service
-docker compose logs -f
-
-# Khusus Backend
-docker compose logs -f backend
-
-# Khusus Redis
-docker compose logs -f redis
+cd donor-pdg-backend
+go mod download
+go run main.go
 ```
 
-### 5. Menghentikan Kontainer
+**Jalankan Frontend (Terminal 2):**
 ```bash
-docker compose down
-```
-*(Data PostgreSQL, Redis, dan file upload tetap aman tersimpan di Docker volume).*
-
----
-
-## 🔄 Alur CI/CD (Continuous Integration & Continuous Deployment)
-
-Proyek ini telah dilengkapi pipeline otomatisasi GitHub Actions profesional yang terbagi menjadi dua workflow:
-
-### 1. CI Pipeline (`.github/workflows/ci.yml`)
-Otomatis berjalan pada setiap `push` dan `pull_request` ke cabang `main`, `master`, atau `develop`.
-
-```mermaid
-flowchart LR
-    A[Push / PR] --> B[Backend CI]
-    A --> C[Frontend CI]
-    B --> D[Docker & Compose Validation]
-    C --> D
-    
-    subgraph Backend CI
-        B1[Verify Modules] --> B2[Go Vet Static Analysis]
-        B2 --> B3[Go Unit & Race Tests]
-        B3 --> B4[Compile Binary]
-    end
-
-    subgraph Frontend CI
-        C1[npm ci] --> C2[ESLint Code Quality]
-        C2 --> C3[TypeScript Type Check]
-        C3 --> C4[Next.js Production Build]
-    end
-
-    subgraph Docker Validation
-        D1[docker compose config] --> D2[Build Backend Image]
-        D2 --> D3[Build Frontend Image]
-    end
+cd donor-pdg-frontend
+npm install
+npm run dev
 ```
 
-- **Backend CI**:
-  - `go mod verify`: Memverifikasi integritas checksum pustaka dependencies.
-  - `go vet ./...`: Analisis statis mendeteksi potensi bug atau memory leak.
-  - `go test -v -race`: Menjalankan unit tests dengan pendeteksi *data race condition*.
-  - `go build`: Memastikan backend terkompilasi tanpa error.
-- **Frontend CI**:
-  - `npm ci`: Menginstal dependensi sesuai `package-lock.json`.
-  - `npm run lint`: Memvalidasi kepatuhan aturan kode ESLint.
-  - `npx tsc --noEmit`: Memverifikasi seluruh tipe data TypeScript.
-  - `npm run build`: Mengompilasi 37 halaman aplikasi Next.js 16 secara optimal.
-- **Docker Validation**:
-  - Menguji sintaks `docker-compose.yml`.
-  - Memverifikasi pembuatan kontainer Docker Backend dan Frontend dengan Buildx layer caching.
+Aplikasi dapat diakses melalui browser:
+- **Frontend**: [http://localhost:3000](http://localhost:3000)
+- **Backend API**: [http://localhost:8080](http://localhost:8080)
+- **API Health Check**: [http://localhost:8080/api/health](http://localhost:8080/api/health)
 
 ---
 
-### 2. CD Pipeline (`.github/workflows/cd.yml`)
-Otomatis berjalan saat kode di-push/merge ke cabang `main` atau saat pembuatan release tag (`v*.*.*`):
+## 👤 Author
 
-1. **Publish Container Images (GHCR)**:
-   - Membangun dan mempublikasikan image ke **GitHub Container Registry (`ghcr.io`)**:
-     - `ghcr.io/roiihan/donor-pdg/backend:latest`
-     - `ghcr.io/roiihan/donor-pdg/frontend:latest`
-   - Tersemat tag commit SHA singkat dan release tag untuk pelacakan versi.
-2. **Automated Production Deployment (Opsional via SSH)**:
-   - Jika Anda memiliki VPS (DigitalOcean, AWS EC2, GCP Compute, dsb.), tambahkan GitHub Repository Secrets berikut di **Settings -> Secrets and variables -> Actions**:
-     - `SERVER_HOST`: IP atau domain server produksi
-     - `SERVER_USER`: Username SSH server (misal: `ubuntu` atau `root`)
-     - `SERVER_SSH_KEY`: Kunci privat SSH server
-     - `SERVER_PORT`: Port SSH (default: `22`)
-   - Workflow akan otomatis melakukan SSH ke server dan memperbarui kontainer:
-     ```bash
-     docker compose pull && docker compose up -d --remove-orphans
-     ```
-
----
-
-## ⚡ Implementasi Redis Caching
-
-Redis digunakan sebagai high-performance in-memory cache untuk mengoptimalkan kecepatan respons API dan meringankan beban query PostgreSQL:
-
-1. **Stok Darah Rumah Sakit (`hospitals:all`)**:
-   - Data agregat stok darah faskes di-cache selama 5 menit.
-   - **Otomatis di-invalidasi (Cache Invalidation)** saat ada penambahan RS, perubahan jadwal faskes, konfirmasi donor, atau pengurangan stok darah saat permohonan disetujui.
-
-2. **Statistik Dashboard Admin (`admin:stats`)**:
-   - Rekap total pendonor, permohonan darah, stok kantong kota, dan donor selesai di-cache.
-   - Otomatis di-invalidasi ketika terjadi pendaftaran user baru, permohonan darah baru, atau perubahan status donor/booking.
-
-3. **Data Riwayat Donor (`donations:all`) & Profil User (`user:profile:<id>`)**:
-   - Di-cache untuk mempercepat akses halaman profil dan riwayat.
-   - Otomatis di-refresh/dihapus dari cache saat profil diubah atau diverifikasi admin.
-
----
-
-## 👥 Akun Akses Sistem
-
-Informasi lengkap mengenai akun default dan alur otentikasi (Admin, Rumah Sakit, dan Pendonor) dapat dilihat pada file:
-👉 [`akun.txt`](./akun.txt)
+- **Roihan Tauhid** — [GitHub](https://github.com/RoihanTauhid)
