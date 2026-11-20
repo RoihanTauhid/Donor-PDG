@@ -195,21 +195,18 @@ export default function Home() {
 
             {/* Action Buttons */}
             <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <a
-                href="#download"
-                className="inline-flex items-center justify-center gap-2.5 bg-[#c92b3c] hover:bg-[#b02231] text-white font-semibold px-6 py-3 rounded-lg shadow-sm transition active:scale-95"
-              >
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                </svg>
-                <span>Unduh Sekarang</span>
-              </a>
-
               <Link
                 href={isLoggedIn ? dashboardUrl : "/login"}
-                className="inline-flex items-center justify-center bg-[#fca5a5]/35 hover:bg-[#fca5a5]/55 text-[#c92b3c] border border-[#fca5a5] font-semibold px-6 py-3 rounded-lg transition active:scale-95"
+                className="inline-flex items-center justify-center gap-2 bg-[#c92b3c] hover:bg-[#b02231] text-white font-semibold px-7 py-3 rounded-xl shadow-md transition active:scale-95"
               >
-                {isLoggedIn ? "Dashboard" : "Login dengan Web"}
+                <span>{isLoggedIn ? "Masuk ke Dashboard" : "Masuk / Mulai Donor"}</span>
+                <span className="font-bold">→</span>
+              </Link>
+              <Link
+                href="/dashboard/jadwal-donor"
+                className="inline-flex items-center justify-center bg-[#fca5a5]/35 hover:bg-[#fca5a5]/55 text-[#c92b3c] border border-[#fca5a5] font-semibold px-6 py-3 rounded-xl transition active:scale-95"
+              >
+                Cek Jadwal Donor
               </Link>
             </div>
           </div>
@@ -589,46 +586,20 @@ export default function Home() {
       </section>
 
       {/* ===================== 6. FOOTER ===================== */}
-      <footer id="download" className="bg-[#c92b3c] text-white pt-16 pb-12 px-4 sm:px-6 lg:px-8 mt-auto">
+      <footer className="bg-[#c92b3c] text-white pt-16 pb-12 px-4 sm:px-6 lg:px-8 mt-auto">
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-            {/* Column 1: Brand & App Badges */}
+            {/* Column 1: Brand & Description */}
             <div className="lg:col-span-2">
               <Link href="/" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white block">
                 Donor<span className="text-white/90">.Pdg</span>
               </Link>
-              <p className="mt-5 text-xs text-white/90 font-medium">Download Aplikasi di:</p>
-
-              {/* Store Buttons */}
-              <div className="mt-3 flex flex-col sm:flex-row gap-3">
-                {/* Google Play */}
-                <a
-                  href="#playstore"
-                  className="inline-flex items-center gap-3 bg-black/90 hover:bg-black text-white px-4 py-2 rounded-lg border border-white/20 transition shadow-sm w-fit"
-                >
-                  <svg className="w-6 h-6 fill-current text-white" viewBox="0 0 24 24">
-                    <path d="M3 20.5V3.5C3 2.91 3.34 2.39 3.84 2.15L13.69 12L3.84 21.85C3.34 21.6 3 21.09 3 20.5ZM16.81 15.12L15.11 13.42L5.27 23.27C5.5 23.41 5.75 23.5 6.03 23.5C6.41 23.5 6.78 23.36 7.07 23.07L16.81 15.12ZM18.23 10.88L20.89 12.42C21.63 12.84 21.63 13.91 20.89 14.33L18.23 15.87L16.53 14.17L18.23 10.88ZM5.27 0.73L15.11 10.58L16.81 8.88L7.07 0.93C6.78 0.64 6.41 0.5 6.03 0.5C5.75 0.5 5.5 0.59 5.27 0.73Z" />
-                  </svg>
-                  <div className="text-left leading-none">
-                    <div className="text-[10px] uppercase tracking-wider text-white/70">GET IT ON</div>
-                    <div className="text-sm font-semibold text-white">Google Play</div>
-                  </div>
-                </a>
-
-                {/* App Store */}
-                <a
-                  href="#appstore"
-                  className="inline-flex items-center gap-3 bg-black/90 hover:bg-black text-white px-4 py-2 rounded-lg border border-white/20 transition shadow-sm w-fit"
-                >
-                  <svg className="w-6 h-6 fill-current text-white" viewBox="0 0 24 24">
-                    <path d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 22 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.09 22C7.79 22.05 6.8 20.68 5.96 19.47C4.25 17 2.94 12.45 4.7 9.39C5.57 7.87 7.13 6.91 8.82 6.88C10.1 6.86 11.32 7.75 12.11 7.75C12.89 7.75 14.37 6.68 15.92 6.84C16.57 6.87 18.39 7.1 19.56 8.82C19.47 8.88 17.39 10.1 17.41 12.63C17.44 15.65 20.06 16.66 20.12 16.68C20.07 16.84 19.68 18.23 18.71 19.5ZM15.97 4.54C16.54 3.84 16.94 2.87 16.83 1.88C16 1.92 14.98 2.44 14.4 3.12C13.89 3.71 13.44 4.7 13.57 5.66C14.49 5.73 15.42 5.22 15.97 4.54Z" />
-                  </svg>
-                  <div className="text-left leading-none">
-                    <div className="text-[10px] text-white/70">Download on the</div>
-                    <div className="text-sm font-semibold text-white">App Store</div>
-                  </div>
-                </a>
-              </div>
+              <p className="mt-4 text-xs text-white/85 leading-relaxed max-w-sm">
+                Sistem informasi dan layanan transfusi darah digital terintegrasi untuk Palang Merah Indonesia dan Rumah Sakit di seluruh wilayah Kota Padang.
+              </p>
+              <p className="mt-3 text-xs text-white/70">
+                Layanan cepat, aman, dan terpercaya bagi pendonor sukarela dan pasien yang membutuhkan darah.
+              </p>
             </div>
 
             {/* Column 2: Informasi */}
