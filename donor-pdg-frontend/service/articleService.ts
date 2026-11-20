@@ -27,38 +27,121 @@ export interface ArticleData {
 
 const STORAGE_KEY = "local_donor_articles_v2";
 
-// Daftar artikel bawaan kosong (tidak ada data dummy)
-export const DEFAULT_APPROVED_ARTICLES: ArticleData[] = [];
+// Daftar artikel resmi terverifikasi dari poster kegiatan donor darah
+export const DEFAULT_APPROVED_ARTICLES: ArticleData[] = [
+  {
+    id: 1,
+    title: 'Yuk Donor Darah: Aksi Kemanusiaan Bersama PMI & MBA FEB UGM — "Kamu Sehat, Mereka Selamat"',
+    slug: "yuk-donor-darah-aksi-kemanusiaan-pmi-mba-feb-ugm",
+    category: "Aksi & Kegiatan",
+    summary:
+      "Palang Merah Indonesia berkolaborasi dengan civitas akademika MBA FEB UGM menggelar bakti sosial donor darah terbuka untuk umum pada Kamis, 12 Februari 2026.",
+    content:
+      "Palang Merah Indonesia (PMI) bersama Program Magister Manajemen Fakultas Ekonomika dan Bisnis Universitas Gadjah Mada (MBA FEB UGM) mengajak seluruh lapisan masyarakat dan civitas akademika untuk berpartisipasi dalam kegiatan bakti sosial kemanusiaan bertajuk \"Yuk Donor Darah: Kamu Sehat, Mereka Selamat\".\n\n" +
+      "Kegiatan donor darah sukarela ini diselenggarakan terbuka untuk umum sebagai wujud nyata kepedulian sosial guna membantu ketersediaan stok darah bagi pasien yang membutuhkan tindakan transfusi darurat dan operasi bedah medis.\n\n" +
+      "### Jadwal & Lokasi Pelaksanaan:\n" +
+      "- Hari & Tanggal: Kamis, 12 Februari 2026\n" +
+      "- Waktu Pelaksanaan: Pukul 11.00 – 14.00 WIB\n" +
+      "- Tempat: Gedung MBA FEB UGM Jakarta, Lantai 6 Ruang 618\n" +
+      "- Kategori Peserta: Terbuka untuk Umum & Seluruh Civitas Akademika\n\n" +
+      "### Ketentuan & Fasilitas Bagi Pendonor:\n" +
+      "1. Identitas Diri: Calon pendonor diwajibkan membawa kartu identitas resmi (KTP / SIM / Kartu Mahasiswa / Kartu Digital Donor.Pdg).\n" +
+      "2. Kondisi Fisik: Sehat jasmani, istirahat cukup minimal 5 jam malam sebelumnya, dan telah sarapan atau makan berat 2 jam sebelum mendonor.\n" +
+      "3. Fasilitas & Konsumsi: Panitia menyediakan konsumsi bergizi, suplemen zat besi, vitamin, serta souvenir menarik bagi setiap pendonor yang lolos skrining medis.\n\n" +
+      "### Kontak Pendaftaran & Narahubung:\n" +
+      "- Kamsudin: 081-1341-189\n" +
+      "- Tata: 0821-1188-7788\n\n" +
+      "Setetes darah Anda adalah lentera harapan bagi sesama. Mari luangkan waktu sejenak untuk berbagi kehidupan!",
+    image: "/images/poster-donor-febugm.jpg",
+    author_name: "PMI & MBA FEB UGM",
+    author_role: "admin",
+    status: "approved",
+    is_priority: true,
+    created_at: "2026-02-12T09:00:00Z",
+    approved_at: "2026-02-12T10:00:00Z",
+  },
+  {
+    id: 2,
+    title: "4 Manfaat Menakjubkan Donor Darah Rutin Bagi Kesehatan Fisik & Mental Pendonor",
+    slug: "4-manfaat-menakjubkan-donor-darah-rutin",
+    category: "Tips Kesehatan",
+    summary:
+      "Mendonorkan darah secara teratur terbukti melancarkan sirkulasi darah, menyeimbangkan zat besi, mendeteksi penyakit sedini mungkin, hingga meningkatkan kesehatan emosional.",
+    content:
+      "Banyak orang mengira donor darah semata-mata hanya menguntungkan pasien penerima transfusi. Faktanya, berdasarkan penelitian medis dan rilis resmi Palang Merah Indonesia (PMI), mendonorkan darah secara berkala memberikan segudang manfaat luar biasa bagi tubuh pendonor itu sendiri.\n\n" +
+      "Berikut adalah 4 manfaat utama mendonorkan darah secara rutin:\n\n" +
+      "### 1. Aliran Darah di Tubuh Menjadi Lebih Lancar\n" +
+      "Donor darah secara berkala dapat membantu menurunkan kekentalan (viskositas) darah. Aliran darah yang lebih lancar mencegah terjadinya gesekan berlebih pada lapisan dalam pembuluh darah, sehingga organ-organ vital seperti otak dan jantung mendapatkan suplai nutrisi dan oksigen secara optimal.\n\n" +
+      "### 2. Menyeimbangkan Kadar Zat Besi & Mengurangi Risiko Jantung & Stroke\n" +
+      "Zat besi yang berlebihan di dalam tubuh dapat memicu stres oksidatif dan penumpukan plak pada dinding pembuluh arteri. Dengan mendonorkan darah secara teratur, kelebihan zat besi akan tereliminasi secara alami sehingga secara signifikan menurunkan risiko penyakit jantung koroner dan serangan stroke.\n\n" +
+      "### 3. Pemeriksaan Kesehatan Berkala Secara Teratur\n" +
+      "Sebelum darah diambil, setiap calon pendonor wajib menjalani pemeriksaan fisik awal oleh tenaga medis UTD faskes, meliputi pemeriksaan tensi, denyut nadi, kadar Hb, serta skrining penyakit menular. Hal ini menjadi sarana deteksi dini kesehatan diri yang sangat bermanfaat secara gratis.\n\n" +
+      "### 4. Kebahagiaan Batin dan Pahala Kemanusiaan yang Melimpah\n" +
+      "Membantu menyelamatkan nyawa orang yang sedang berjuang melawan kondisi kritis melepaskan hormon endorfin dan oksitosin di otak. Rasa bahagia karena berbuat kebaikan terbukti efektif meredakan stres, mencegah kecemasan, serta memberikan kepuasan batin yang mendalam.\n\n" +
+      "Jadikan donor darah sebagai gaya hidup sehat Anda! Daftarkan jadwal donor darah Anda berikutnya melalui platform Donor.Pdg Kota Padang.",
+    image: "/images/poster-manfaat-donor.jpg",
+    author_name: "Palang Merah Indonesia (PMI)",
+    author_role: "admin",
+    status: "approved",
+    is_priority: true,
+    created_at: "2026-02-15T08:30:00Z",
+    approved_at: "2026-02-15T09:00:00Z",
+  },
+  {
+    id: 3,
+    title: 'Aksi Kemanusiaan Siloam Hospitals & PMI: "Give Blood, Give Life" — Jadwal & Syarat Donor',
+    slug: "aksi-kemanusiaan-siloam-hospitals-pmi-give-blood-give-life",
+    category: "Edukasi Donor",
+    summary:
+      "Siloam International Hospitals berkolaborasi dengan Palang Merah Indonesia menggelar donor darah massal \"Give Blood, Give Life\" dengan sistem walk-in registration.",
+    content:
+      "Sebagai bentuk komitmen nyata dalam mendukung ketersediaan stok darah faskes dan pelayanan pasien transfusi, Siloam International Hospitals berkolaborasi bersama Palang Merah Indonesia (PMI) menyelenggarakan program donor darah kemanusiaan bertema \"Give Blood, Give Life\".\n\n" +
+      "Kegiatan ini memfasilitasi pendonor sukarela melalui alur pelayanan cepat (walk-in registration) yang aman, higienis, dan didampingi langsung oleh tim dokter faskes transfusi.\n\n" +
+      "### Jadwal Pelaksanaan Kegiatan:\n" +
+      "- Hari & Tanggal: Jumat, 31 Juli 2026\n" +
+      "- Waktu Layanan: Pukul 08.00 – 11.00 WIB\n" +
+      "- Lokasi: Ruang Serbaguna Lantai 2B\n" +
+      "- Metode Pendaftaran: Pendaftaran langsung di lokasi (Walk-in registration) di meja registrasi Ruang Serbaguna\n\n" +
+      "### Syarat Kelayakan Donor Darah:\n" +
+      "Demi keselamatan dan kesehatan pendonor maupun calon pasien transfusi, pastikan Anda memenuhi kriteria kelayakan medis berikut:\n" +
+      "1. Kesehatan Fisik: Berada dalam kondisi sehat jasmani dan rohani, tidak sedang demam, flu, atau mengonsumsi antibiotik dalam 3 hari terakhir.\n" +
+      "2. Rentang Usia: Berusia antara 17 hingga 65 tahun (pendonor berusia 17 tahun wajib memiliki izin tertulis orang tua/wali).\n" +
+      "3. Berat Badan: Memiliki berat badan minimal 45 kg.\n" +
+      "4. Khusus Wanita: Tidak sedang dalam masa menstruasi hari ke-1 sampai ke-3, hamil, atau sedang menyusui bayi.\n" +
+      "5. Istirahat Cukup: Tidur malam minimal 5 jam dan telah makan 2-3 jam sebelum pengambilan darah.\n\n" +
+      "Mari ajak keluarga, rekan kerja, dan sahabat Anda untuk bersama-sama mendonorkan darah!",
+    image: "/images/poster-donor-siloam.jpg",
+    author_name: "Siloam Hospitals & PMI",
+    author_role: "hospital",
+    status: "approved",
+    is_priority: false,
+    created_at: "2026-07-31T08:00:00Z",
+    approved_at: "2026-07-31T08:30:00Z",
+  },
+];
 
 function getStoredArticles(): ArticleData[] {
-  if (typeof window === "undefined") return [];
+  if (typeof window === "undefined") return DEFAULT_APPROVED_ARTICLES;
   try {
     // Bersihkan data dummy lama jika ada di localStorage
     const legacyRaw = localStorage.getItem("local_donor_articles_v1");
     if (legacyRaw) {
-      try {
-        const old = JSON.parse(legacyRaw);
-        if (Array.isArray(old)) {
-          const realOnly = old.filter((a: ArticleData) => ![101, 102, 103, 104, 3, 4, 5, 6].includes(a.id));
-          if (realOnly.length > 0) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(realOnly));
-          }
-        }
-      } catch {
-        // ignore
-      }
       localStorage.removeItem("local_donor_articles_v1");
     }
 
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed.filter((a: ArticleData) => ![101, 102, 103, 104, 3, 4, 5, 6].includes(a.id));
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_APPROVED_ARTICLES));
+      return DEFAULT_APPROVED_ARTICLES;
     }
-    return [];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      const realOnly = parsed.filter((a: ArticleData) => ![101, 102, 103, 104].includes(a.id));
+      return realOnly.length > 0 ? realOnly : DEFAULT_APPROVED_ARTICLES;
+    }
+    return DEFAULT_APPROVED_ARTICLES;
   } catch {
-    return [];
+    return DEFAULT_APPROVED_ARTICLES;
   }
 }
 
