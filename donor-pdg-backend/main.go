@@ -31,7 +31,7 @@ import (
 
 func main() {
 	// Pastikan folder uploads tersedia
-	if err := os.MkdirAll("uploads", 0755); err != nil {
+	if err := os.MkdirAll("uploads/articles", 0755); err != nil {
 		fmt.Printf("⚠️ Gagal membuat folder uploads: %v\n", err)
 	}
 

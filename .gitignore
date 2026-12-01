@@ -6,6 +6,19 @@
 ehthumbs.db
 Thumbs.db
 
+# Environment & Sensitive Credentials
+.env
+.env.*
+!.env.example
+donor-pdg-backend/.env
+donor-pdg-backend/.env.*
+!donor-pdg-backend/.env.example
+donor-pdg-frontend/.env
+donor-pdg-frontend/.env.*
+!donor-pdg-frontend/.env.example
+akun.txt
+donor-pdg-backend/akun.txt
+
 # Binaries
 *.exe
 *.dll
@@ -13,7 +26,10 @@ Thumbs.db
 *.dylib
 donor-backend
 
+# Frontend Build & Dependencies
+donor-pdg-frontend/node_modules/
+donor-pdg-frontend/.next/
+
 # Uploads
 donor-pdg-backend/uploads/*
 !donor-pdg-backend/uploads/.gitkeep
-

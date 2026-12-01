@@ -4,3 +4,7 @@
 *.exe
 donor-backend
 .env
+.env.*
+akun.txt
+uploads/*
+!uploads/.gitkeep

@@ -59,4 +59,6 @@ func ConnectDB() {
 		log.Fatal("Gagal melakukan migrasi database: ", err)
 	}
 	fmt.Println("Migrasi Tabel Berhasil!")
+
+	SeedInitialData()
 }
