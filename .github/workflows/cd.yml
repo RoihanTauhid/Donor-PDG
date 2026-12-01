@@ -1,4 +1,4 @@
-name: CD - Continuous Deployment & Release
+name: CD - Build GHCR & Deploy to Coolify
 
 on:
   push:
@@ -15,8 +15,47 @@ permissions:
   packages: write
 
 jobs:
-  publish-images:
-    name: Build & Publish Container Images
+  detect-changes:
+    name: Detect Changed Services
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check Changed Paths
+        id: filter
+        run: |
+          if [ "${{ github.event_name }}" != "push" ] || [[ "${{ github.ref }}" == refs/tags/* ]] || [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "frontend=true" >> "$GITHUB_OUTPUT"
+          else
+            CHANGED=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" 2>/dev/null || echo "")
+            if [ -z "$CHANGED" ]; then
+              echo "backend=true" >> "$GITHUB_OUTPUT"
+              echo "frontend=true" >> "$GITHUB_OUTPUT"
+            else
+              if echo "$CHANGED" | grep -qE '^(donor-pdg-backend/|\.github/workflows/cd\.yml)'; then
+                echo "backend=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "backend=false" >> "$GITHUB_OUTPUT"
+              fi
+              if echo "$CHANGED" | grep -qE '^(donor-pdg-frontend/|\.github/workflows/cd\.yml)'; then
+                echo "frontend=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "frontend=false" >> "$GITHUB_OUTPUT"
+              fi
+            fi
+          fi
+
+  publish-backend:
+    name: Build & Push Backend Image (GHCR)
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
@@ -52,6 +91,25 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  publish-frontend:
+    name: Build & Push Frontend Image (GHCR)
+    needs: [detect-changes]
+    if: needs.detect-changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Extract Metadata (Frontend)
         id: meta-frontend
         uses: docker/metadata-action@v5
@@ -70,48 +128,66 @@ jobs:
           tags: ${{ steps.meta-frontend.outputs.tags }}
           labels: ${{ steps.meta-frontend.outputs.labels }}
           build-args: |
-            NEXT_PUBLIC_API_URL=http://localhost:8080/api
-            NEXT_PUBLIC_BACKEND_URL=http://localhost:8080
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'https://api-donorpdg.roihantauhid.web.id/api' }}
+            NEXT_PUBLIC_BACKEND_URL=${{ vars.NEXT_PUBLIC_BACKEND_URL || 'https://api-donorpdg.roihantauhid.web.id' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  deploy:
-    name: Deploy to Production
-    needs: [publish-images]
+  deploy-coolify:
+    name: Trigger Coolify Deployment
+    needs: [detect-changes, publish-backend, publish-frontend]
+    if: |
+      always() &&
+      !cancelled() &&
+      (needs.publish-backend.result == 'success' || needs.publish-backend.result == 'skipped') &&
+      (needs.publish-frontend.result == 'success' || needs.publish-frontend.result == 'skipped')
     runs-on: ubuntu-latest
     steps:
-      - name: Verify Deployment Prerequisites
-        id: check-secrets
+      - name: Trigger Backend Coolify Webhook
+        if: needs.publish-backend.result == 'success'
+        env:
+          WEBHOOK_URL: ${{ secrets.COOLIFY_WEBHOOK_BACKEND }}
+          API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
         run: |
-          if [ -n "${{ secrets.SERVER_HOST }}" ] && [ -n "${{ secrets.SERVER_USER }}" ]; then
-            echo "configured=true" >> $GITHUB_OUTPUT
-            echo "✅ Target server secrets are configured."
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "ℹ️ COOLIFY_WEBHOOK_BACKEND belum diset. Silakan klik Deploy di Coolify atau tambahkan secret untuk auto-deploy."
           else
-            echo "configured=false" >> $GITHUB_OUTPUT
-            echo "ℹ️ Target server secrets (SERVER_HOST, SERVER_USER, SERVER_SSH_KEY) are not set yet."
+            echo "🚀 Memicu deploy Backend di Coolify..."
+            if [ -n "$API_TOKEN" ]; then
+              curl -fsSL -X GET "$WEBHOOK_URL" -H "Authorization: Bearer $API_TOKEN"
+            else
+              curl -fsSL -X GET "$WEBHOOK_URL"
+            fi
+            echo "✅ Backend webhook terkirim!"
           fi
 
-      - name: Execute Remote SSH Deployment
-        if: steps.check-secrets.outputs.configured == 'true'
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          port: ${{ secrets.SERVER_PORT || '22' }}
-          script: |
-            echo "🚀 Updating Donor-PDG containers on production server..."
-            cd /opt/donor-pdg || cd ~/donor-pdg || exit 1
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            docker compose pull
-            docker compose up -d --remove-orphans
-            docker image prune -f
-            echo "✅ Deployment finished successfully!"
+      - name: Wait Before Frontend Trigger
+        if: needs.publish-backend.result == 'success' && needs.publish-frontend.result == 'success'
+        run: sleep 5
+
+      - name: Trigger Frontend Coolify Webhook
+        if: needs.publish-frontend.result == 'success'
+        env:
+          WEBHOOK_URL: ${{ secrets.COOLIFY_WEBHOOK_FRONTEND }}
+          API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
+        run: |
+          if [ -z "$WEBHOOK_URL" ]; then
+            echo "ℹ️ COOLIFY_WEBHOOK_FRONTEND belum diset. Silakan klik Deploy di Coolify atau tambahkan secret untuk auto-deploy."
+          else
+            echo "🚀 Memicu deploy Frontend di Coolify..."
+            if [ -n "$API_TOKEN" ]; then
+              curl -fsSL -X GET "$WEBHOOK_URL" -H "Authorization: Bearer $API_TOKEN"
+            else
+              curl -fsSL -X GET "$WEBHOOK_URL"
+            fi
+            echo "✅ Frontend webhook terkirim!"
+          fi
 
       - name: Deployment Summary
         run: |
+          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
           echo "=========================================================="
-          echo "🎉 CI/CD Pipeline Executed Successfully!"
-          echo "📦 Backend Image : ghcr.io/${{ github.repository }}/backend:latest"
-          echo "📦 Frontend Image: ghcr.io/${{ github.repository }}/frontend:latest"
+          echo "🎉 GHCR Build & Coolify Pipeline Selesai!"
+          echo "📦 Backend Image : ghcr.io/${REPO_LOWER}/backend:latest"
+          echo "📦 Frontend Image: ghcr.io/${REPO_LOWER}/frontend:latest"
           echo "=========================================================="
