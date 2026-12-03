@@ -5,6 +5,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { getCookie } from "@/service/api";
 import { articleService, ArticleData } from "@/service/articleService";
+import { MobileCarousel } from "@/components/ui/MobileCarousel";
+
+const HOSPITAL_CONTACTS = [
+  {
+    name: "RSUP Dr. M. Djamil Padang",
+    address: "Jl. Perintis Kemerdekaan No. 1, Sawahan Timur, Kota Padang",
+    phoneDisplay: "(0751) 32371",
+    phoneHref: "tel:075132371",
+    service: "Unit Transfusi Darah (UTD) 24 Jam",
+  },
+  {
+    name: "Semen Padang Hospital",
+    address: "Jl. By Pass KM 7, Pisang, Kec. Pauh, Kota Padang",
+    phoneDisplay: "(0751) 777888",
+    phoneHref: "tel:0751777888",
+    service: "Bank Darah Rumah Sakit",
+  },
+  {
+    name: "RSUD dr. Rasidin Padang",
+    address: "Jl. Air Dingin, Balai Gadang, Kec. Koto Tangah, Kota Padang",
+    phoneDisplay: "(0751) 499158",
+    phoneHref: "tel:0751499158",
+    service: "Unit Pelayanan Darah RSUD",
+  },
+  {
+    name: "UDD PMI Kota Padang",
+    address: "Jl. Ujung Gurun No. 2, Padang Pasir, Kec. Padang Barat, Kota Padang",
+    phoneDisplay: "(0751) 22345",
+    phoneHref: "tel:075122345",
+    service: "Unit Donor Darah Pusat Kota Padang",
+  },
+];
 
 export default function Home() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -169,9 +201,19 @@ export default function Home() {
 
       {/* ===================== 2. HERO SECTION ===================== */}
       <section className="py-8 sm:py-16 lg:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Column: 3D Clinic Illustration */}
-          <div className="lg:col-span-6 flex justify-center order-2 lg:order-1">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-x-12 lg:gap-y-6 items-center">
+          {/* Headline & Subtitle (top on mobile, top-right on desktop) */}
+          <div className="lg:col-start-7 lg:col-span-6 lg:row-start-1 lg:self-end text-center lg:text-left">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[#c92b3c] leading-tight">
+              Donor Darah: Tindakan Kecil, Dampak Besar
+            </h1>
+            <p className="mt-3 sm:mt-4 text-sm sm:text-lg text-gray-700 font-medium">
+              Ayo donor darah dan hidup sehat sekarang dengan aplikasi Donor.Pdg
+            </p>
+          </div>
+
+          {/* 3D Clinic Illustration (middle on mobile, left full-height on desktop) */}
+          <div className="lg:col-start-1 lg:col-span-6 lg:row-start-1 lg:row-span-2 flex justify-center">
             <div className="relative w-full max-w-lg aspect-4/3 rounded-2xl overflow-hidden shadow-lg border border-red-50 bg-white">
               <Image
                 src="/images/hero-clinic.jpg"
@@ -184,31 +226,21 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right Column: Hero Headline & CTAs */}
-          <div className="lg:col-span-6 flex flex-col justify-center order-1 lg:order-2 text-center lg:text-left">
-            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[#c92b3c] leading-tight">
-              Donor Darah: Tindakan Kecil, Dampak Besar
-            </h1>
-            <p className="mt-3 sm:mt-4 text-sm sm:text-lg text-gray-700 font-medium">
-              Ayo donor darah dan hidup sehat sekarang dengan aplikasi Donor.Pdg
-            </p>
-
-            {/* Action Buttons */}
-            <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start">
-              <Link
-                href={isLoggedIn ? dashboardUrl : "/login"}
-                className="inline-flex items-center justify-center gap-2 bg-[#c92b3c] hover:bg-[#b02231] text-white font-semibold px-7 py-3 rounded-xl shadow-md transition active:scale-95"
-              >
-                <span>{isLoggedIn ? "Masuk ke Dashboard" : "Masuk / Mulai Donor"}</span>
-                <span className="font-bold">→</span>
-              </Link>
-              <Link
-                href="/dashboard/jadwal-donor"
-                className="inline-flex items-center justify-center bg-[#fca5a5]/35 hover:bg-[#fca5a5]/55 text-[#c92b3c] border border-[#fca5a5] font-semibold px-6 py-3 rounded-xl transition active:scale-95"
-              >
-                Cek Jadwal Donor
-              </Link>
-            </div>
+          {/* Action Buttons (below image on mobile, bottom-right on desktop) */}
+          <div className="lg:col-start-7 lg:col-span-6 lg:row-start-2 lg:self-start flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start">
+            <Link
+              href={isLoggedIn ? dashboardUrl : "/login"}
+              className="inline-flex items-center justify-center gap-2 bg-[#c92b3c] hover:bg-[#b02231] text-white font-semibold px-7 py-3 rounded-xl shadow-md transition active:scale-95"
+            >
+              <span>{isLoggedIn ? "Masuk ke Dashboard" : "Masuk / Mulai Donor"}</span>
+              <span className="font-bold">→</span>
+            </Link>
+            <Link
+              href="/dashboard/jadwal-donor"
+              className="inline-flex items-center justify-center bg-[#fca5a5]/35 hover:bg-[#fca5a5]/55 text-[#c92b3c] border border-[#fca5a5] font-semibold px-6 py-3 rounded-xl transition active:scale-95"
+            >
+              Cek Jadwal Donor
+            </Link>
           </div>
         </div>
       </section>
@@ -225,9 +257,13 @@ export default function Home() {
         </div>
 
         {/* 3 Benefit Cards */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+        <MobileCarousel
+          desktopGridClass="md:grid-cols-3 md:gap-8"
+          itemCount={3}
+          className="mt-10 sm:mt-12"
+        >
           {/* Card 1 */}
-          <div className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-6 flex flex-col items-center text-center border border-[#ffb3be]/40 shadow-xs">
+          <div className="shrink-0 w-[86%] sm:w-[68%] md:w-auto snap-center bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-6 flex flex-col items-center text-center border border-[#ffb3be]/40 shadow-xs">
             <div className="relative w-full h-48 rounded-xl overflow-hidden shadow-xs bg-white">
               <Image
                 src="/images/blood-donation-arm.jpg"
@@ -243,7 +279,7 @@ export default function Home() {
           </div>
 
           {/* Card 2 */}
-          <div className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-6 flex flex-col items-center text-center border border-[#ffb3be]/40 shadow-xs">
+          <div className="shrink-0 w-[86%] sm:w-[68%] md:w-auto snap-center bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-6 flex flex-col items-center text-center border border-[#ffb3be]/40 shadow-xs">
             <div className="relative w-full h-48 rounded-xl overflow-hidden shadow-xs bg-white">
               <Image
                 src="/images/blood-bags.jpg"
@@ -259,7 +295,7 @@ export default function Home() {
           </div>
 
           {/* Card 3 */}
-          <div className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-6 flex flex-col items-center text-center border border-[#ffb3be]/40 shadow-xs">
+          <div className="shrink-0 w-[86%] sm:w-[68%] md:w-auto snap-center bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-6 flex flex-col items-center text-center border border-[#ffb3be]/40 shadow-xs">
             <div className="relative w-full h-48 rounded-xl overflow-hidden shadow-xs bg-white flex items-center justify-center p-2">
               <Image
                 src="/images/nurse-clipboard.jpg"
@@ -273,7 +309,7 @@ export default function Home() {
               Temukan jadwal donor darah terdekat di Unit Transfusi Darah atau mobil unit PMI
             </p>
           </div>
-        </div>
+        </MobileCarousel>
       </section>
 
       {/* ===================== 4. ARTIKEL TERBARU ===================== */}
@@ -311,12 +347,16 @@ export default function Home() {
           <>
             {/* Top Featured Articles (2 Big Cards - Artikel Prioritas) */}
             {priorityArticles.length > 0 && (
-              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+              <MobileCarousel
+                desktopGridClass="md:grid-cols-2 md:gap-8"
+                itemCount={priorityArticles.length}
+                className="mt-8"
+              >
                 {priorityArticles.map((art) => (
                   <div
                     key={art.id}
                     onClick={() => setReadingArticle(art as ArticleData)}
-                    className="rounded-2xl overflow-hidden border border-[#ffb3be]/40 shadow-xs flex flex-col bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition cursor-pointer group"
+                    className="shrink-0 w-[88%] sm:w-[75%] md:w-auto snap-center rounded-2xl overflow-hidden border border-[#ffb3be]/40 shadow-xs flex flex-col bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition cursor-pointer group"
                   >
                     <div className="relative w-full h-56 sm:h-64 bg-gray-100 overflow-hidden">
                       <Image
@@ -376,17 +416,21 @@ export default function Home() {
                     </div>
                   </div>
                 ))}
-              </div>
+              </MobileCarousel>
             )}
 
             {/* 4 Horizontal Article Cards (2x2 Grid) */}
             {otherArticles.length > 0 && (
-              <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <MobileCarousel
+                desktopGridClass="md:grid-cols-2 lg:grid-cols-2 md:gap-6"
+                itemCount={otherArticles.length}
+                className="mt-6"
+              >
                 {otherArticles.map((art) => (
                   <div
                     key={art.id}
                     onClick={() => setReadingArticle(art as ArticleData)}
-                    className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 border border-[#ffb3be]/40 shadow-xs cursor-pointer group"
+                    className="shrink-0 w-[88%] sm:w-[75%] md:w-auto snap-center bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 border border-[#ffb3be]/40 shadow-xs cursor-pointer group"
                   >
                     <div className="flex-1 min-w-0 pr-1 sm:pr-2">
                       <div className="flex items-center gap-2">
@@ -423,7 +467,7 @@ export default function Home() {
                     </div>
                   </div>
                 ))}
-              </div>
+              </MobileCarousel>
             )}
           </>
         )}
@@ -480,108 +524,41 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right: Hospital Contact 2x2 Grid */}
-          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-10">
-            {/* Hospital 1 */}
-            <div className="flex flex-col">
-              <h3 className="font-bold text-gray-900 text-base sm:text-lg">RSUP Dr. M. Djamil Padang</h3>
-              <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                Jl. Perintis Kemerdekaan No. 1, Sawahan Timur, Kota Padang
-              </p>
-              <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Telepon: (0751) 32371
-              </p>
-              <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Layanan: Unit Transfusi Darah (UTD) 24 Jam
-              </p>
-              <div className="mt-3">
-                <a
-                  href="tel:075132371"
-                  className="inline-flex items-center gap-1.5 bg-[#c92b3c] hover:bg-[#b02231] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition shadow-xs active:scale-95"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  <span>Hubungi</span>
-                </a>
+          {/* Right: Hospital Contact 2x2 Grid (Carousel on mobile) */}
+          <MobileCarousel
+            desktopGridClass="md:grid-cols-2 md:gap-8 lg:gap-10"
+            itemCount={HOSPITAL_CONTACTS.length}
+            className="lg:col-span-8"
+          >
+            {HOSPITAL_CONTACTS.map((rs) => (
+              <div
+                key={rs.name}
+                className="shrink-0 w-[86%] sm:w-[70%] md:w-auto snap-center flex flex-col justify-between bg-red-50/40 md:bg-transparent border border-red-100 md:border-0 rounded-2xl p-5 md:p-0"
+              >
+                <div>
+                  <h3 className="font-bold text-gray-900 text-base sm:text-lg">{rs.name}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600 mt-1">{rs.address}</p>
+                  <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
+                    Telepon: {rs.phoneDisplay}
+                  </p>
+                  <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
+                    Layanan: {rs.service}
+                  </p>
+                </div>
+                <div className="mt-3">
+                  <a
+                    href={rs.phoneHref}
+                    className="inline-flex items-center gap-1.5 bg-[#c92b3c] hover:bg-[#b02231] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition shadow-xs active:scale-95"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
+                    <span>Hubungi</span>
+                  </a>
+                </div>
               </div>
-            </div>
-
-            {/* Hospital 2 */}
-            <div className="flex flex-col">
-              <h3 className="font-bold text-gray-900 text-base sm:text-lg">Semen Padang Hospital</h3>
-              <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                Jl. By Pass KM 7, Pisang, Kec. Pauh, Kota Padang
-              </p>
-              <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Telepon: (0751) 777888
-              </p>
-              <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Layanan: Bank Darah Rumah Sakit
-              </p>
-              <div className="mt-3">
-                <a
-                  href="tel:0751777888"
-                  className="inline-flex items-center gap-1.5 bg-[#c92b3c] hover:bg-[#b02231] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition shadow-xs active:scale-95"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  <span>Hubungi</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Hospital 3 */}
-            <div className="flex flex-col">
-              <h3 className="font-bold text-gray-900 text-base sm:text-lg">RSUD dr. Rasidin Padang</h3>
-              <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                Jl. Air Dingin, Balai Gadang, Kec. Koto Tangah, Kota Padang
-              </p>
-              <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Telepon: (0751) 499158
-              </p>
-              <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Layanan: Unit Pelayanan Darah RSUD
-              </p>
-              <div className="mt-3">
-                <a
-                  href="tel:0751499158"
-                  className="inline-flex items-center gap-1.5 bg-[#c92b3c] hover:bg-[#b02231] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition shadow-xs active:scale-95"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  <span>Hubungi</span>
-                </a>
-              </div>
-            </div>
-
-            {/* Hospital 4 */}
-            <div className="flex flex-col">
-              <h3 className="font-bold text-gray-900 text-base sm:text-lg">UDD PMI Kota Padang</h3>
-              <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                Jl. Ujung Gurun No. 2, Padang Pasir, Kec. Padang Barat, Kota Padang
-              </p>
-              <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Telepon: (0751) 22345
-              </p>
-              <p className="text-xs sm:text-sm text-gray-600 mt-0.5">
-                Layanan: Unit Donor Darah Pusat Kota Padang
-              </p>
-              <div className="mt-3">
-                <a
-                  href="tel:075122345"
-                  className="inline-flex items-center gap-1.5 bg-[#c92b3c] hover:bg-[#b02231] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition shadow-xs active:scale-95"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  <span>Hubungi</span>
-                </a>
-              </div>
-            </div>
-          </div>
+            ))}
+          </MobileCarousel>
         </div>
       </section>
 
