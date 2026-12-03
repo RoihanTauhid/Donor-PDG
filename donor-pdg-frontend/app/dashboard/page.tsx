@@ -156,16 +156,16 @@ export default function UserDashboardOverviewPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
             <Link
               href="/dashboard/profil"
-              className="bg-white/20 hover:bg-white/30 backdrop-blur-xs text-white border border-white/30 px-4 py-2.5 rounded-xl font-bold text-xs transition-all flex items-center gap-2"
+              className="bg-white/20 hover:bg-white/30 backdrop-blur-xs text-white border border-white/30 px-2.5 sm:px-4 py-2.5 rounded-xl font-bold text-[11px] sm:text-xs transition-all flex items-center justify-center text-center gap-1.5 sm:gap-2"
             >
               <span>🪪 Kartu Anggota Digital</span>
             </Link>
             <Link
               href="/dashboard/persyaratan"
-              className="bg-white hover:bg-gray-100 text-primary px-5 py-2.5 rounded-xl font-extrabold text-xs shadow-md transition-all flex items-center gap-1.5"
+              className="bg-white hover:bg-gray-100 text-primary px-2.5 sm:px-5 py-2.5 rounded-xl font-extrabold text-[11px] sm:text-xs shadow-md transition-all flex items-center justify-center text-center gap-1 sm:gap-1.5"
             >
               <span>🩸 Mulai Donor Darah →</span>
             </Link>
