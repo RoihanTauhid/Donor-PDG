@@ -35,7 +35,7 @@ export default function AdminLoginPage() {
   return (
     <div className="flex min-h-screen bg-white">
       {/* Kolom Kiri: Form Login */}
-      <div className="flex w-full flex-col justify-center px-8 md:w-1/2 md:px-16 lg:px-24 xl:px-32">
+      <div className="flex w-full flex-col justify-center px-5 py-10 sm:px-8 md:w-1/2 md:px-16 lg:px-24 xl:px-32">
         <div className="mx-auto w-full max-w-md">
           {/* Logo */}
           <div className="mb-10 text-center md:text-left">

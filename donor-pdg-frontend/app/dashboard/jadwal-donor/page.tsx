@@ -73,14 +73,14 @@ export default function JadwalDonorPage() {
       {!loading && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
           {filteredHospitals.map((item) => (
-            <div key={item.id} className="flex flex-row min-h-[165px] md:min-h-[175px] rounded-2xl overflow-hidden shadow-sm border border-[#ffccd3]" style={{ backgroundColor: "#FFB8B8" }}>
+            <div key={item.id} className="flex flex-col-reverse sm:flex-row min-h-[165px] md:min-h-[175px] rounded-2xl overflow-hidden shadow-sm border border-[#ffccd3]" style={{ backgroundColor: "#FFB8B8" }}>
               {/* Info */}
-              <div className="flex-1 p-4 md:p-5 flex flex-col justify-between">
+              <div className="flex-1 p-4 md:p-5 flex flex-col justify-between gap-3">
                 <div>
-                  <h3 className="font-bold text-grey-dark text-[15px] md:text-lg leading-tight mb-1">
+                  <h3 className="font-bold text-grey-dark text-base md:text-lg leading-tight mb-1">
                     {item.name}
                   </h3>
-                  <p className="text-xs text-grey-dark mb-2 line-clamp-1">{item.address}</p>
+                  <p className="text-xs text-grey-dark mb-2 line-clamp-2 sm:line-clamp-1">{item.address}</p>
 
                   <div className="space-y-1">
                     <div className="flex items-center text-xs md:text-sm font-medium text-primary">
@@ -102,10 +102,10 @@ export default function JadwalDonorPage() {
                   </div>
                 </div>
 
-                <div className="pt-2">
+                <div className="pt-1">
                   <Link
                     href={`/dashboard/input-jadwal?hospitalId=${item.id}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary/90 text-white text-xs font-bold transition-all shadow-xs w-fit"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-bold transition-all shadow-xs w-full sm:w-fit"
                   >
                     <span>Pilih Jadwal di RS Ini →</span>
                   </Link>
@@ -113,7 +113,7 @@ export default function JadwalDonorPage() {
               </div>
 
               {/* Image */}
-              <div className="w-1/3 sm:w-44 shrink-0 bg-gray-100">
+              <div className="w-full h-40 sm:h-auto sm:w-44 shrink-0 bg-gray-100">
                 <img
                   src={hospitalService.getImageUrl(item.image)}
                   alt={item.name}

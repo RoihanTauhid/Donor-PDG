@@ -191,7 +191,82 @@ export default function HospitalDonationsPage() {
             Tidak ada data permohonan donor yang sesuai dengan filter.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Cards View */}
+            <div className="md:hidden divide-y divide-gray-100">
+              {filtered.map((item) => (
+                <div key={`mob-${item.id}`} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-sm text-grey-dark truncate">{item.user?.name || "Pendonor"}</span>
+                        <span className="px-2 py-0.5 rounded bg-red-100 text-red-700 font-extrabold text-[11px] shrink-0">
+                          {item.user?.blood_type || "-"}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-grey-medium truncate mt-0.5">{item.user?.email || "-"} • {item.user?.phone || "-"}</p>
+                    </div>
+                    <div className="shrink-0">
+                      {item.status === "approved" && (
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-100 text-green-700 border border-green-200">
+                          Disetujui
+                        </span>
+                      )}
+                      {item.status === "pending" && (
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">
+                          Pending
+                        </span>
+                      )}
+                      {item.status === "rejected" && (
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-100 text-red-700 border border-red-200">
+                          Ditolak
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-100 text-xs">
+                    <div>
+                      <span className="text-[10px] text-grey-medium block">Jadwal Donor</span>
+                      <span className="font-semibold text-grey-dark">{item.schedule_date || "-"}</span>{" "}
+                      <span className="text-primary font-bold">({item.schedule_time || "-"})</span>
+                    </div>
+                    {item.referral_letter ? (
+                      <button
+                        onClick={() => setPreviewImage(getFileUrl(item.referral_letter))}
+                        className="inline-flex items-center gap-1 text-primary font-bold text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-red-200"
+                      >
+                        <span>Lihat Surat</span>
+                      </button>
+                    ) : (
+                      <span className="text-gray-400 italic text-[11px]">Tanpa Rujukan</span>
+                    )}
+                  </div>
+
+                  {item.status === "pending" && (
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        onClick={() => handleApprove(item.id)}
+                        disabled={processingId === item.id}
+                        className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2 rounded-xl text-xs transition-colors shadow-2xs disabled:opacity-50"
+                      >
+                        {processingId === item.id ? "..." : "Setujui Donor"}
+                      </button>
+                      <button
+                        onClick={() => handleReject(item.id)}
+                        disabled={processingId === item.id}
+                        className="flex-1 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold py-2 rounded-xl text-xs transition-colors disabled:opacity-50"
+                      >
+                        Tolak
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-gray-50 text-grey-medium uppercase text-[11px] font-bold border-b border-gray-100">
                 <tr>
@@ -280,6 +355,7 @@ export default function HospitalDonationsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

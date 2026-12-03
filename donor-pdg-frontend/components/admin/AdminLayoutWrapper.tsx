@@ -11,9 +11,9 @@ export default function AdminLayoutWrapper({ children }: { children: React.React
     <div className="flex min-h-screen bg-grey-light/30 relative">
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
       
-      <div className="flex-1 flex flex-col h-screen overflow-hidden w-full">
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden w-full">
         <Header onMenuClick={() => setIsSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-4 md:p-8 w-full">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 w-full">
           {children}
         </main>
       </div>

@@ -125,7 +125,7 @@ export default function RiwayatDonorPage() {
   });
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-2 sm:px-4 pb-12">
+    <div className="w-full max-w-6xl mx-auto sm:px-4 pb-12">
       {/* Header */}
       <div className="mb-6 md:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -280,7 +280,65 @@ export default function RiwayatDonorPage() {
             </Link>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Cards View */}
+            <div className="md:hidden divide-y divide-grey-medium/15">
+              {filteredDonations.map((item) => (
+                <div key={`mob-${item.id}`} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-primary font-bold">🏥</span>
+                        <h4 className="text-sm font-bold text-grey-dark truncate">
+                          {item.hospital?.name || `Rumah Sakit #${item.hospital_id}`}
+                        </h4>
+                      </div>
+                      <p className="text-[11px] text-grey-medium line-clamp-1 mt-0.5">
+                        {item.hospital?.address || "Padang, Sumatera Barat"}
+                      </p>
+                    </div>
+                    <div className="shrink-0">{getStatusBadge(item.status)}</div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 bg-gray-50/80 p-2.5 rounded-xl border border-gray-100 text-xs">
+                    <div>
+                      <span className="text-[10px] text-grey-medium block">Jadwal Donor</span>
+                      <span className="font-bold text-grey-dark block">{item.schedule_date || "-"}</span>
+                      {item.schedule_time && (
+                        <span className="text-[10px] text-primary font-bold">{item.schedule_time}</span>
+                      )}
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-grey-medium block">Tgl Pengajuan</span>
+                      <span className="font-semibold text-grey-dark">{formatDate(item.created_at)}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    {item.referral_letter ? (
+                      <button
+                        onClick={() => setPreviewImage(getFileUrl(item.referral_letter))}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-green-50 text-green-700 border border-green-200 cursor-pointer"
+                      >
+                        <span>✓ Surat Rujukan</span>
+                      </button>
+                    ) : (
+                      <span className="text-[11px] text-gray-400 italic">Tanpa Lampiran</span>
+                    )}
+
+                    <button
+                      onClick={() => setSelectedDetail(item)}
+                      className="text-primary font-bold text-xs px-3.5 py-1.5 rounded-lg border border-primary/25 bg-red-50/40 hover:bg-red-50 transition-colors cursor-pointer"
+                    >
+                      Lihat Detail →
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="bg-primary text-white">
@@ -353,6 +411,7 @@ export default function RiwayatDonorPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

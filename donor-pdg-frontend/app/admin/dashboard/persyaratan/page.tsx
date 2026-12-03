@@ -37,7 +37,7 @@ export default function PersyaratanPage() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <div className="bg-white rounded-xl shadow-sm border border-grey-light p-8">
+      <div className="bg-white rounded-xl shadow-sm border border-grey-light p-4 sm:p-6 md:p-8">
         
         {view === "list" && data && (
           <div>

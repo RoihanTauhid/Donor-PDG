@@ -108,11 +108,11 @@ export default function GolDarahPage() {
 
   return (
     <div className="max-w-5xl mx-auto">
-      <div className="bg-white rounded-xl shadow-sm border border-grey-light p-8">
+      <div className="bg-white rounded-xl shadow-sm border border-grey-light p-4 sm:p-6 md:p-8">
         {view === "list" && (
           <div>
-            <div className="flex justify-between items-center mb-8">
-              <h2 className="text-xl font-bold tracking-tight">
+            <div className="flex justify-between items-center mb-5 sm:mb-8">
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight">
                 <span className="text-grey-dark">DAFTAR </span>
                 <span className="text-primary">RUMAH SAKIT & STOK DARAH</span>
               </h2>
@@ -334,18 +334,18 @@ export default function GolDarahPage() {
               </div>
             </div>
 
-            <div className="mt-8 flex space-x-4">
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 sm:space-x-1">
               <button
                 type="submit"
                 disabled={saving}
-                className="rounded bg-primary px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:opacity-50"
+                className="w-full sm:w-auto rounded bg-primary px-8 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary/90 disabled:opacity-50"
               >
                 {saving ? "Menyimpan..." : "Simpan Rumah Sakit"}
               </button>
               <button
                 type="button"
                 onClick={() => setView("list")}
-                className="rounded border border-primary px-8 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
+                className="w-full sm:w-auto rounded border border-primary px-8 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-secondary"
               >
                 Batal
               </button>

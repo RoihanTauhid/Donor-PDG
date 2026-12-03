@@ -13,7 +13,7 @@ export default function Stepper({ currentStep }: StepperProps) {
   ];
 
   return (
-    <div className="w-full max-w-3xl mx-auto mb-12 mt-4">
+    <div className="w-full max-w-3xl mx-auto px-5 sm:px-6 mb-12 mt-4">
       <div className="flex items-center justify-between relative">
         {/* Connecting Line */}
         <div className="absolute top-1/2 left-0 w-full h-[2px] bg-grey-medium/30 -z-10 -translate-y-1/2" />

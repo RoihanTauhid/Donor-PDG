@@ -182,18 +182,19 @@ export default function HospitalLayout({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Navbar */}
-        <header className="h-16 md:h-20 bg-white border-b border-grey-medium/20 px-4 md:px-8 flex items-center justify-between sticky top-0 z-30">
-          <div className="flex items-center gap-3">
+        <header className="h-16 md:h-20 bg-white border-b border-grey-medium/20 px-4 md:px-8 flex items-center justify-between gap-2 sticky top-0 z-30">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 pr-2">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-grey-dark hover:bg-grey-light/30"
+              className="lg:hidden p-2 -ml-1 rounded-lg text-grey-dark hover:bg-grey-light/30 shrink-0"
+              aria-label="Open menu"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
             </button>
-            <div>
-              <h1 className="text-base md:text-lg font-bold text-grey-dark truncate">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-sm sm:text-base md:text-lg font-bold text-grey-dark truncate">
                 {hospital?.name || "Portal Rumah Sakit"}
               </h1>
               <p className="text-[11px] text-grey-medium hidden sm:block">
@@ -202,7 +203,7 @@ export default function HospitalLayout({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-50 text-green-700 border border-green-200">
               <span className="w-2 h-2 rounded-full bg-green-500"></span>
               Operasional Aktif

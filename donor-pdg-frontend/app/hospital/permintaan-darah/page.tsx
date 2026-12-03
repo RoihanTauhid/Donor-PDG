@@ -380,7 +380,102 @@ export default function HospitalPermintaanDarahPage() {
             Tidak ada data permohonan permintaan darah yang sesuai dengan filter.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Cards View */}
+            <div className="md:hidden divide-y divide-gray-100">
+              {filteredRequests.map((item) => (
+                <div key={`mob-${item.id}`} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-grey-dark truncate">{item.namaPasien}</span>
+                        <span className="px-2 py-0.5 rounded bg-red-50 text-red-700 font-extrabold text-[11px] border border-red-100 shrink-0">
+                          {item.golonganDarah} • {item.jumlahKantong || 1} Ktg
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-grey-medium mt-0.5">{item.telepon || "-"} {item.identityNumber ? `• NIK: ${item.identityNumber}` : ""}</p>
+                    </div>
+                    <div className="shrink-0">
+                      {item.status === "ready" && (
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 border border-blue-200">Siap Diambil</span>
+                      )}
+                      {item.status === "pending" && (
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">Menunggu</span>
+                      )}
+                      {item.status === "completed" && (
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-100 text-green-700 border border-green-200">Selesai</span>
+                      )}
+                      {item.status === "rejected" && (
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-red-100 text-red-700 border border-red-200">Ditolak</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-50 p-2.5 rounded-xl border border-gray-100 text-xs space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] text-grey-medium">Rencana Ambil:</span>
+                      <span className="font-semibold text-grey-dark">{item.tanggal} {item.pickupTime ? `(${item.pickupTime})` : ""}</span>
+                    </div>
+                    <p className="text-[11px] text-grey-dark line-clamp-2">{item.keterangan}</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {item.status === "pending" && (
+                      <>
+                        <button
+                          onClick={() => handleUpdateStatus(item.id, "ready")}
+                          disabled={actionLoadingId === item.id}
+                          className="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs transition-colors"
+                        >
+                          Siapkan Darah
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (confirm(`Tolak permintaan darah untuk ${item.namaPasien}?`)) {
+                              handleUpdateStatus(item.id, "rejected");
+                            }
+                          }}
+                          disabled={actionLoadingId === item.id}
+                          className="py-2 px-3 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold rounded-xl text-xs transition-colors"
+                        >
+                          Tolak
+                        </button>
+                      </>
+                    )}
+                    {item.status === "ready" && (
+                      <button
+                        onClick={() => {
+                          if (confirm(`Tandai kantong darah untuk ${item.namaPasien} telah selesai diserahkan ke keluarga pasien?`)) {
+                            handleUpdateStatus(item.id, "completed");
+                          }
+                        }}
+                        disabled={actionLoadingId === item.id}
+                        className="flex-1 py-2 px-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl text-xs transition-colors"
+                      >
+                        Tandai Diserahkan
+                      </button>
+                    )}
+                    {item.referralLetter && (
+                      <button
+                        onClick={() => setPreviewImage(item.referralLetter!)}
+                        className="py-2 px-3 bg-red-50 text-primary border border-red-100 font-bold rounded-xl text-xs"
+                      >
+                        Resep RS
+                      </button>
+                    )}
+                    <button
+                      onClick={() => setSelectedItem(item)}
+                      className="py-2 px-3 rounded-xl border border-gray-200 text-grey-dark hover:bg-gray-100 font-semibold text-xs"
+                    >
+                      Detail
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="bg-gray-50 text-grey-medium uppercase text-[11px] font-bold border-b border-gray-100">
                 <tr>
@@ -528,6 +623,7 @@ export default function HospitalPermintaanDarahPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

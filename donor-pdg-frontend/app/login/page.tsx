@@ -37,9 +37,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center py-12 px-6 relative">
+    <div className="min-h-screen bg-white flex flex-col items-center justify-center pt-16 pb-10 sm:py-12 px-5 sm:px-6 relative">
       {/* Tombol Kembali ke Beranda di sudut kiri atas */}
-      <div className="absolute top-6 left-6 sm:top-8 sm:left-8 z-10">
+      <div className="absolute top-4 left-4 sm:top-8 sm:left-8 z-10">
         <Link
           href="/"
           className="inline-flex items-center gap-2 text-grey-dark hover:text-primary transition-colors text-xs font-semibold px-3 py-2 rounded-xl hover:bg-gray-100 group"

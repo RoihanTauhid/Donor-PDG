@@ -309,7 +309,7 @@ export default function BookingDarahPage() {
 
           {/* Pemilihan Golongan Darah & Rhesus (4 Kolom Atas Bawah) */}
           <div>
-            <div className="flex items-center justify-between mb-2.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2.5">
               <label className="block text-xs sm:text-sm font-semibold text-grey-dark">
                 Golongan Darah Pasien yang Dibutuhkan <span className="text-primary">*</span>
               </label>

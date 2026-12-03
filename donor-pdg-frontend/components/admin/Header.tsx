@@ -64,18 +64,18 @@ export default function Header({ onMenuClick }: HeaderProps = {}) {
         </Link>
       </div>
 
-      <div className="relative ml-auto" ref={dropdownRef}>
+      <div className="relative ml-auto shrink-0" ref={dropdownRef}>
         <button
           onClick={() => setDropdownOpen(!dropdownOpen)}
-          className="flex items-center space-x-3 p-1.5 rounded-lg hover:bg-grey-light/40 transition-colors focus:outline-none"
+          className="flex items-center space-x-2 sm:space-x-3 p-1.5 rounded-lg hover:bg-grey-light/40 transition-colors focus:outline-none cursor-pointer"
         >
-          <div className="text-right">
+          <div className="text-right hidden sm:block">
             <p className="text-sm font-bold text-grey-dark leading-tight">
               {profile?.name || "Admin Donor-PDG"}
             </p>
             <p className="text-xs text-primary font-semibold">Administrator</p>
           </div>
-          <div className="h-10 w-10 rounded-full bg-primary/10 overflow-hidden border-2 border-primary/30 flex items-center justify-center text-primary font-bold">
+          <div className="h-9 w-9 md:h-10 md:w-10 rounded-full bg-primary/10 overflow-hidden border-2 border-primary/30 flex items-center justify-center text-primary font-bold">
             {profile?.name ? profile.name.charAt(0).toUpperCase() : "A"}
           </div>
           <svg className={`w-4 h-4 text-grey-dark transition-transform ${dropdownOpen ? "rotate-180" : ""}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">

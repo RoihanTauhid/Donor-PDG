@@ -120,7 +120,7 @@ export default function UserDashboardOverviewPage() {
   return (
     <div className="w-full max-w-6xl pb-16 space-y-6">
       {/* WELCOME HERO BANNER */}
-      <div className="relative overflow-hidden rounded-3xl bg-linear-to-r from-red-600 via-rose-600 to-primary text-white p-6 sm:p-8 shadow-md">
+      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-linear-to-r from-red-600 via-rose-600 to-primary text-white p-5 sm:p-8 shadow-md">
         <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 pointer-events-none flex items-center justify-end pr-8">
           <svg className="w-64 h-64 text-white" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
@@ -394,7 +394,7 @@ export default function UserDashboardOverviewPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Kolom 1: Aktivitas & Riwayat Terkini User (2 Kolom) */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
             <h3 className="text-sm font-bold text-grey-dark uppercase tracking-wider">
               Aktivitas Terkini Anda
             </h3>
@@ -430,29 +430,29 @@ export default function UserDashboardOverviewPage() {
               <div className="divide-y divide-gray-100">
                 {/* Gabungkan 2 donasi terakhir dan 2 booking terakhir */}
                 {donations.slice(0, 3).map((item) => (
-                  <div key={`don-${item.id}`} className="p-4 hover:bg-gray-50/50 transition-colors flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
+                  <div key={`don-${item.id}`} className="p-3.5 sm:p-4 hover:bg-gray-50/50 transition-colors flex items-start sm:items-center justify-between gap-2.5 sm:gap-4">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-9 h-9 rounded-xl bg-red-50 text-primary flex items-center justify-center shrink-0">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
                         </svg>
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-bold text-primary bg-red-50 px-2 py-0.5 rounded">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                          <span className="text-[10px] font-bold text-primary bg-red-50 px-2 py-0.5 rounded shrink-0">
                             Donor Darah
                           </span>
-                          <span className="text-xs font-bold text-grey-dark">
+                          <span className="text-xs font-bold text-grey-dark truncate">
                             {item.hospital?.name || "Rumah Sakit"}
                           </span>
                         </div>
-                        <p className="text-[11px] text-grey-medium mt-0.5">
+                        <p className="text-[11px] text-grey-medium mt-0.5 truncate">
                           Jadwal: {item.schedule_date || "-"} ({item.schedule_time || "-"})
                         </p>
                       </div>
                     </div>
 
-                    <div>
+                    <div className="shrink-0">
                       {item.status === "approved" && (
                         <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-100 text-green-700">
                           Disetujui
@@ -473,29 +473,29 @@ export default function UserDashboardOverviewPage() {
                 ))}
 
                 {bookings.slice(0, 3).map((item) => (
-                  <div key={`bk-${item.id}`} className="p-4 hover:bg-gray-50/50 transition-colors flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
+                  <div key={`bk-${item.id}`} className="p-3.5 sm:p-4 hover:bg-gray-50/50 transition-colors flex items-start sm:items-center justify-between gap-2.5 sm:gap-4">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                         </svg>
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                          <span className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded shrink-0">
                             Pesan Darah ({item.golonganDarah || "O"})
                           </span>
-                          <span className="text-xs font-bold text-grey-dark">
+                          <span className="text-xs font-bold text-grey-dark truncate">
                             {item.hospitalName || item.rumahSakit || "Rumah Sakit"}
                           </span>
                         </div>
-                        <p className="text-[11px] text-grey-medium mt-0.5">
+                        <p className="text-[11px] text-grey-medium mt-0.5 truncate">
                           Pasien: {item.namaPasien} • {item.jumlahKantong || 1} Kantong
                         </p>
                       </div>
                     </div>
 
-                    <div>
+                    <div className="shrink-0">
                       {item.status === "ready" && (
                         <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700">
                           Siap Diambil

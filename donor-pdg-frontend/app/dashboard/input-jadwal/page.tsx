@@ -311,8 +311,8 @@ export default function InputJadwalPage() {
         {/* LANGKAH 1: PILIH LOKASI / UNIT DONOR DARAH RUMAH SAKIT DULU  */}
         {/* ============================================================ */}
         <div className="bg-white rounded-2xl border-2 border-primary/20 p-5 md:p-6 shadow-xs space-y-4">
-          <div className="flex items-center gap-2.5 pb-2 border-b border-gray-100">
-            <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-black flex items-center justify-center">
+          <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-gray-100">
+            <span className="w-6 h-6 rounded-full bg-primary text-white text-xs font-black flex items-center justify-center shrink-0">
               1
             </span>
             <label className="text-sm md:text-base font-extrabold text-grey-dark">

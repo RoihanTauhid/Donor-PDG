@@ -168,7 +168,7 @@ export default function Home() {
       </header>
 
       {/* ===================== 2. HERO SECTION ===================== */}
-      <section className="py-12 sm:py-16 lg:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+      <section className="py-8 sm:py-16 lg:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Column: 3D Clinic Illustration */}
           <div className="lg:col-span-6 flex justify-center order-2 lg:order-1">
@@ -186,15 +186,15 @@ export default function Home() {
 
           {/* Right Column: Hero Headline & CTAs */}
           <div className="lg:col-span-6 flex flex-col justify-center order-1 lg:order-2 text-center lg:text-left">
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#c92b3c] leading-tight">
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[#c92b3c] leading-tight">
               Donor Darah: Tindakan Kecil, Dampak Besar
             </h1>
-            <p className="mt-4 text-base sm:text-lg text-gray-700 font-medium">
-              Ayo donor darah dan hidup sehat sekarang dengan aplikasi Ayo Donor
+            <p className="mt-3 sm:mt-4 text-sm sm:text-lg text-gray-700 font-medium">
+              Ayo donor darah dan hidup sehat sekarang dengan aplikasi Donor.Pdg
             </p>
 
             {/* Action Buttons */}
-            <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+            <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start">
               <Link
                 href={isLoggedIn ? dashboardUrl : "/login"}
                 className="inline-flex items-center justify-center gap-2 bg-[#c92b3c] hover:bg-[#b02231] text-white font-semibold px-7 py-3 rounded-xl shadow-md transition active:scale-95"
@@ -386,9 +386,9 @@ export default function Home() {
                   <div
                     key={art.id}
                     onClick={() => setReadingArticle(art as ArticleData)}
-                    className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-5 flex items-center justify-between gap-4 border border-[#ffb3be]/40 shadow-xs cursor-pointer group"
+                    className="bg-[#ffccd3]/75 hover:bg-[#ffccd3] transition rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 sm:gap-4 border border-[#ffb3be]/40 shadow-xs cursor-pointer group"
                   >
-                    <div className="flex-1 pr-2">
+                    <div className="flex-1 min-w-0 pr-1 sm:pr-2">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-semibold text-[#c92b3c]">
                           {art.created_at
@@ -586,11 +586,11 @@ export default function Home() {
       </section>
 
       {/* ===================== 6. FOOTER ===================== */}
-      <footer className="bg-[#c92b3c] text-white pt-16 pb-12 px-4 sm:px-6 lg:px-8 mt-auto">
+      <footer className="bg-[#c92b3c] text-white pt-12 sm:pt-16 pb-10 sm:pb-12 px-4 sm:px-6 lg:px-8 mt-auto">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-8 sm:gap-10">
             {/* Column 1: Brand & Description */}
-            <div className="lg:col-span-2">
+            <div className="col-span-2 lg:col-span-2">
               <Link href="/" className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white block">
                 Donor<span className="text-white/90">.Pdg</span>
               </Link>

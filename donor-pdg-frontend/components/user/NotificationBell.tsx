@@ -110,7 +110,7 @@ export default function NotificationBell() {
 
       {/* Dropdown Menu Notifikasi */}
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-x-3 top-16 sm:inset-auto sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-100 py-3 z-50 animate-in fade-in zoom-in-95 duration-150">
           {/* Header Dropdown */}
           <div className="flex items-center justify-between px-4 pb-2.5 border-b border-gray-100">
             <div className="flex items-center gap-2">

@@ -76,7 +76,7 @@ export default function AdminDashboardPage() {
       {/* Page Title */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight">
             <span className="text-grey-dark">PANEL </span>
             <span className="text-primary">SUPER ADMIN (PMI / DINKES)</span>
           </h1>
@@ -267,7 +267,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Monitoring Stok Darah Per Rumah Sakit Se-Kota Padang */}
-      <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-6 space-y-4">
+      <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-gray-100 pb-4">
           <div>
             <h2 className="text-lg font-bold text-grey-dark">
@@ -364,7 +364,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Aktivitas Donasi Terbaru (Monitoring Only) */}
-      <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-6 space-y-4">
+      <div className="bg-white rounded-2xl shadow-xs border border-gray-200 p-4 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-bold text-grey-dark">

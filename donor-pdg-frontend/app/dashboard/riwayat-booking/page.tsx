@@ -139,7 +139,7 @@ export default function RiwayatBookingPage() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto px-2 sm:px-4">
+    <div className="w-full max-w-6xl mx-auto sm:px-4">
       {/* Header */}
       <div className="mb-6 md:mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -208,7 +208,7 @@ export default function RiwayatBookingPage() {
             <button
               key={type}
               onClick={() => setSelectedBloodType(type)}
-              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap ${
                 selectedBloodType === type
                   ? "bg-primary text-white shadow-xs"
                   : "bg-white text-grey-dark border border-grey-medium/30 hover:border-primary"
@@ -249,7 +249,55 @@ export default function RiwayatBookingPage() {
             </Link>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+            {/* Mobile Cards View */}
+            <div className="md:hidden divide-y divide-grey-medium/15">
+              {filteredBookings.map((item) => (
+                <div key={`mob-${item.id}`} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <h4 className="text-sm font-bold text-grey-dark truncate">{item.namaPasien}</h4>
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-red-50 text-primary border border-primary/20 shrink-0">
+                          {item.golonganDarah}
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-grey-medium truncate mt-0.5">
+                        🏥 {item.rumahSakit || item.hospitalName || "Rumah Sakit"}
+                      </p>
+                    </div>
+                    <div className="shrink-0">{getStatusBadge(item.status)}</div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 bg-gray-50/80 p-2.5 rounded-xl border border-gray-100 text-xs">
+                    <div>
+                      <span className="text-[10px] text-grey-medium block">Jumlah</span>
+                      <span className="font-bold text-grey-dark">{item.jumlahKantong || 1} Kantong</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-grey-medium block">Tgl Kebutuhan</span>
+                      <span className="font-bold text-grey-dark block">{formatIndonesianDate(item.tanggal)}</span>
+                      {item.pickupTime && (
+                        <span className="text-[10px] text-primary font-semibold">{item.pickupTime}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <p className="text-[11px] text-grey-medium truncate flex-1">{item.keterangan}</p>
+                    <button
+                      onClick={() => setSelectedDetail(item)}
+                      className="text-primary font-bold text-xs px-3.5 py-1.5 rounded-lg border border-primary/25 bg-red-50/40 hover:bg-red-50 transition-colors shrink-0 cursor-pointer"
+                    >
+                      Lihat Detail →
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm">
               <thead>
                 <tr className="bg-primary text-white">
@@ -305,6 +353,7 @@ export default function RiwayatBookingPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 

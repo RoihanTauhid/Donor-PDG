@@ -287,7 +287,99 @@ export default function VerifikasiUserPage() {
         </div>
       ) : (
         <div className="bg-white rounded-xl shadow-xs border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Mobile Cards View */}
+          <div className="md:hidden divide-y divide-gray-100">
+            {filteredUsers.length === 0 ? (
+              <div className="py-12 px-4 text-center text-sm text-grey-medium">
+                Tidak ada pendaftar pengguna yang sesuai filter saat ini.
+              </div>
+            ) : (
+              filteredUsers.map((user) => {
+                const isPending = user.status === "pending" || !user.status;
+                const isApproved = user.status === "approved";
+                const isRejected = user.status === "rejected";
+                const isProcessing = processingId === user.id;
+
+                return (
+                  <div key={`mob-${user.id}`} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <div className="w-10 h-10 rounded-full bg-primary/10 border border-primary/20 overflow-hidden flex items-center justify-center text-primary font-bold text-sm shrink-0">
+                          {user.profile_image ? (
+                            <img src={getKtpUrl(user.profile_image)} alt={user.name} className="w-full h-full object-cover" />
+                          ) : (
+                            user.name?.charAt(0).toUpperCase() || "U"
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-bold text-grey-dark text-sm truncate">{user.name}</p>
+                          <p className="text-[11px] text-grey-medium truncate">{user.email}</p>
+                          <p className="text-[11px] text-grey-medium">{user.phone}</p>
+                        </div>
+                      </div>
+                      <span className="inline-flex items-center justify-center min-w-9 h-8 px-2 rounded-lg bg-red-100 text-primary font-black text-xs shrink-0">
+                        {formatBloodDisplay(user.blood_type, user.rhesus)}
+                      </span>
+                    </div>
+
+                    <div className="bg-gray-50 p-2.5 rounded-xl border border-gray-100 text-xs space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-bold text-grey-dark">
+                          NIK: {user.nik || "Belum diisi"}
+                        </span>
+                        {getStatusBadge(user.status)}
+                      </div>
+                      <p className="text-[11px] text-grey-medium line-clamp-2">{user.address || "Alamat belum diisi"}</p>
+                      {isRejected && user.rejection_reason && (
+                        <p className="text-[11px] text-red-600 font-medium">Ket: {user.rejection_reason}</p>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {user.ktp_image && (
+                        <button
+                          onClick={() => setSelectedKtpUser(user)}
+                          className="px-3 py-1.5 bg-red-50 text-primary border border-red-200 rounded-lg text-xs font-semibold"
+                        >
+                          Cek KTP
+                        </button>
+                      )}
+                      {!isProcessing && !isApproved && (
+                        <button
+                          onClick={() => handleApprove(user)}
+                          className="flex-1 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-xs font-semibold"
+                        >
+                          Setujui
+                        </button>
+                      )}
+                      {!isProcessing && isPending && (
+                        <button
+                          onClick={() => openRejectModal(user)}
+                          className="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-lg text-xs font-semibold"
+                        >
+                          Tolak
+                        </button>
+                      )}
+                      {!isProcessing && (
+                        <button
+                          onClick={() => handleDeleteUser(user)}
+                          className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg ml-auto"
+                          title="Hapus Akun"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Desktop Table View */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs sm:text-sm border-collapse min-w-[850px]">
               <thead className="bg-[#cc2b3e] text-white font-semibold">
                 <tr>

@@ -22,10 +22,10 @@ export default function TableCard({
   onBack,
 }: TableCardProps) {
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-grey-light p-6 md:p-8">
+    <div className="bg-white rounded-xl shadow-sm border border-grey-light p-4 sm:p-6 md:p-8 min-w-0">
       
       {/* Header Area */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 space-y-4 md:space-y-0">
+      <div className="flex flex-col md:flex-row md:items-center justify-between mb-5 sm:mb-6 space-y-3 md:space-y-0">
         <div className="flex items-center space-x-3">
           {showBackButton && (
             <button 

@@ -170,12 +170,12 @@ export default function HospitalDashboardPage() {
       )}
 
       {/* Hospital Banner */}
-      <div className="bg-white rounded-2xl border border-grey-medium/20 p-6 md:p-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div className="bg-white rounded-2xl border border-grey-medium/20 p-4 sm:p-6 md:p-8 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6">
         <div>
           <span className="text-xs font-bold uppercase tracking-wider text-primary bg-red-50 px-3 py-1 rounded-full border border-red-100">
             Panel Rumah Sakit
           </span>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-grey-dark mt-2">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-grey-dark mt-2">
             {hospital?.name || "Rumah Sakit"}
           </h2>
           <p className="text-xs md:text-sm text-grey-medium mt-1">
@@ -183,21 +183,21 @@ export default function HospitalDashboardPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 w-full md:w-auto">
           <button
             type="button"
             onClick={() => {
               if (hospital?.phone) setEmergencyContact(hospital.phone);
               setIsEmergencyModalOpen(true);
             }}
-            className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-3 rounded-xl transition-all shadow-sm shadow-red-200 cursor-pointer"
+            className="flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2.5 sm:py-3 rounded-xl transition-all shadow-sm shadow-red-200 cursor-pointer"
           >
             <span>🚨 Siarkan Panggilan Darurat Darah</span>
           </button>
 
           <Link
             href="/hospital/permintaan-darah"
-            className="flex items-center gap-2 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold px-4 py-3 rounded-xl transition-all"
+            className="flex items-center justify-center gap-2 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-bold px-4 py-2.5 sm:py-3 rounded-xl transition-all"
           >
             <svg className="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -207,7 +207,7 @@ export default function HospitalDashboardPage() {
 
           <Link
             href="/hospital/jadwal"
-            className="flex items-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-4 py-3 rounded-xl transition-all"
+            className="flex items-center justify-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-4 py-2.5 sm:py-3 rounded-xl transition-all"
           >
             <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -348,7 +348,7 @@ export default function HospitalDashboardPage() {
       </div>
 
       {/* Blood Stock Update Form (8 Subtypes) */}
-      <div className="bg-white rounded-2xl border border-grey-medium/20 p-6 md:p-8 shadow-xs">
+      <div className="bg-white rounded-2xl border border-grey-medium/20 p-4 sm:p-6 md:p-8 shadow-xs">
         <div className="flex items-center justify-between pb-4 border-b border-grey-medium/10 mb-6">
           <div>
             <h3 className="text-lg font-bold text-grey-dark">Kelola & Update Stok Kantong Darah (8 Subtipe)</h3>
@@ -657,7 +657,7 @@ export default function HospitalDashboardPage() {
       </div>
 
       {/* Recent Incoming Donor Requests */}
-      <div className="bg-white rounded-2xl border border-grey-medium/20 p-6 md:p-8 shadow-xs">
+      <div className="bg-white rounded-2xl border border-grey-medium/20 p-4 sm:p-6 md:p-8 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-grey-medium/10 mb-6">
           <div>
             <h3 className="text-lg font-bold text-grey-dark">Permohonan Donor Terbaru</h3>
