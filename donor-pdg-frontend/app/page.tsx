@@ -226,18 +226,18 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Action Buttons (below image on mobile, bottom-right on desktop) */}
-          <div className="lg:col-start-7 lg:col-span-6 lg:row-start-2 lg:self-start flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start">
+          {/* Action Buttons (below image on mobile: 1 row 2 cols, bottom-right on desktop) */}
+          <div className="lg:col-start-7 lg:col-span-6 lg:row-start-2 lg:self-start grid grid-cols-2 sm:flex sm:flex-row gap-2.5 sm:gap-4 justify-center lg:justify-start">
             <Link
               href={isLoggedIn ? dashboardUrl : "/login"}
-              className="inline-flex items-center justify-center gap-2 bg-[#c92b3c] hover:bg-[#b02231] text-white font-semibold px-7 py-3 rounded-xl shadow-md transition active:scale-95"
+              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 bg-[#c92b3c] hover:bg-[#b02231] text-white font-semibold text-xs sm:text-base px-3 sm:px-7 py-3 rounded-xl shadow-md transition active:scale-95 text-center"
             >
               <span>{isLoggedIn ? "Masuk ke Dashboard" : "Masuk / Mulai Donor"}</span>
-              <span className="font-bold">→</span>
+              <span className="font-bold shrink-0">→</span>
             </Link>
             <Link
               href="/dashboard/jadwal-donor"
-              className="inline-flex items-center justify-center bg-[#fca5a5]/35 hover:bg-[#fca5a5]/55 text-[#c92b3c] border border-[#fca5a5] font-semibold px-6 py-3 rounded-xl transition active:scale-95"
+              className="inline-flex items-center justify-center bg-[#fca5a5]/35 hover:bg-[#fca5a5]/55 text-[#c92b3c] border border-[#fca5a5] font-semibold text-xs sm:text-base px-3 sm:px-6 py-3 rounded-xl transition active:scale-95 text-center"
             >
               Cek Jadwal Donor
             </Link>

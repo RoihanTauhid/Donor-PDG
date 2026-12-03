@@ -12,6 +12,11 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [socialNotice, setSocialNotice] = useState<string | null>(null);
+
+  const handleSocialLogin = (provider: string) => {
+    setSocialNotice(`Login menggunakan ${provider} saat ini belum bisa digunakan. Silakan masuk dengan email dan password Anda.`);
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -185,7 +190,35 @@ export default function LoginPage() {
           </p>
           
           <div className="flex flex-col space-y-3 mb-8 w-full">
-            <button className="w-full py-2.5 rounded-lg border border-grey-medium/50 flex items-center justify-center gap-2 hover:bg-grey-light transition-colors text-sm font-medium text-grey-dark">
+            {socialNotice && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-left flex items-start justify-between gap-2 animate-in fade-in duration-200"
+              >
+                <div className="flex items-start gap-2">
+                  <svg className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <p className="text-xs text-amber-800 leading-relaxed">
+                    {socialNotice}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSocialNotice(null)}
+                  aria-label="Tutup pemberitahuan"
+                  className="text-amber-600 hover:text-amber-800 text-xs font-bold px-1 shrink-0"
+                >
+                  ✕
+                </button>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => handleSocialLogin("Google")}
+              className="w-full py-2.5 rounded-lg border border-grey-medium/50 flex items-center justify-center gap-2 hover:bg-grey-light transition-colors text-sm font-medium text-grey-dark active:scale-[0.99]"
+            >
               {/* Google Icon */}
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="text-[#DB4437]">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -195,14 +228,22 @@ export default function LoginPage() {
               </svg>
               Google
             </button>
-            <button className="w-full py-2.5 rounded-lg border border-grey-medium/50 flex items-center justify-center gap-2 hover:bg-grey-light transition-colors text-sm font-medium text-grey-dark">
+            <button
+              type="button"
+              onClick={() => handleSocialLogin("Facebook")}
+              className="w-full py-2.5 rounded-lg border border-grey-medium/50 flex items-center justify-center gap-2 hover:bg-grey-light transition-colors text-sm font-medium text-grey-dark active:scale-[0.99]"
+            >
               {/* Facebook Icon */}
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="text-[#1877F2]">
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
               </svg>
               Facebook
             </button>
-            <button className="w-full py-2.5 rounded-lg border border-grey-medium/50 flex items-center justify-center gap-2 hover:bg-grey-light transition-colors text-sm font-medium text-grey-dark">
+            <button
+              type="button"
+              onClick={() => handleSocialLogin("Apple")}
+              className="w-full py-2.5 rounded-lg border border-grey-medium/50 flex items-center justify-center gap-2 hover:bg-grey-light transition-colors text-sm font-medium text-grey-dark active:scale-[0.99]"
+            >
               {/* Apple Icon */}
               <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" className="text-black">
                 <path d="M16.146 7.954c-.11-.005-.224-.007-.336-.007-1.782 0-3.328 1.096-4.043 2.686-.164.364-.265.75-.29 1.144-.012.2.007.399.043.593.754-.012 1.488-.236 2.146-.642 1.054-.652 1.765-1.722 2.023-2.923.018-.083.03-.166.035-.251h.007c.189-.187.352-.395.485-.62.012-.02.024-.04.037-.06.126-.208.216-.432.269-.665a3.843 3.843 0 0 0-1.73-.59l1.355-1.335zM12.002 12.015c-.45-.487-1.127-.723-1.846-.575-.925.188-1.636 1.03-1.626 1.956.009.845.549 1.574 1.343 1.838.747.248 1.572.036 2.106-.523.51-.53.712-1.306.518-2.015-.175-.645-.722-1.173-1.364-1.353-.296-.084-.613-.08-.905.011l.836-1.077z" />
