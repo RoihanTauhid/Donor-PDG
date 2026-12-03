@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { articleService, ArticleData } from "@/service/articleService";
+import { MobileCarousel } from "@/components/ui/MobileCarousel";
 
 export default function UserBeritaPage() {
   const [articles, setArticles] = useState<ArticleData[]>([]);
@@ -143,12 +144,16 @@ export default function UserBeritaPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <MobileCarousel
+          key={`${selectedCategory}-${search}-${filteredArticles.length}`}
+          desktopGridClass="md:grid-cols-2 lg:grid-cols-3 md:gap-6"
+          itemCount={filteredArticles.length}
+        >
           {filteredArticles.map((article) => (
             <div
               key={article.id}
               onClick={() => setReadingArticle(article)}
-              className="bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col group cursor-pointer"
+              className="shrink-0 w-[86%] sm:w-[70%] md:w-auto snap-center bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col group cursor-pointer"
             >
               {/* THUMBNAIL */}
               <div className="relative h-48 w-full bg-gray-100 overflow-hidden">
@@ -206,7 +211,7 @@ export default function UserBeritaPage() {
               </div>
             </div>
           ))}
-        </div>
+        </MobileCarousel>
       )}
 
       {/* READING MODAL */}
