@@ -5,6 +5,7 @@ import Image from "next/image";
 import { articleService, ArticleData } from "@/service/articleService";
 import { hospitalService, HospitalData } from "@/service/hospitalService";
 import ModalConfirm from "@/components/ui/ModalConfirm";
+import { MobileCarousel } from "@/components/ui/MobileCarousel";
 
 export default function HospitalArtikelPage() {
   const [articles, setArticles] = useState<ArticleData[]>([]);
@@ -337,16 +338,24 @@ export default function HospitalArtikelPage() {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <MobileCarousel
+          key={`${activeTab}-${search}-${filteredArticles.length}`}
+          desktopGridClass="md:grid-cols-2 lg:grid-cols-3 md:gap-5"
+          itemCount={filteredArticles.length}
+        >
           {filteredArticles.map((article) => {
             const isPending = article.status === "pending";
             const isApproved = article.status === "approved";
             const isRejected = article.status === "rejected";
+            const cardWidthClass =
+              filteredArticles.length > 1
+                ? "shrink-0 w-[86%] sm:w-[70%] md:w-auto snap-center"
+                : "w-full md:w-auto";
 
             return (
               <div
                 key={article.id}
-                className="bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col group"
+                className={`${cardWidthClass} bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col group`}
               >
                 {/* THUMBNAIL */}
                 <div className="relative h-44 w-full bg-gray-100 overflow-hidden">
@@ -433,7 +442,7 @@ export default function HospitalArtikelPage() {
               </div>
             );
           })}
-        </div>
+        </MobileCarousel>
       )}
 
       {/* MODAL FORM TULIS ARTIKEL BARU */}
