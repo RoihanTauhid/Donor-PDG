@@ -131,52 +131,52 @@ export default function AdminDashboardPage() {
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
         {/* Total Stok Kota */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-[#8c1723] p-6 text-white shadow-md">
-          <p className="text-xs font-semibold text-white/80 uppercase">Total Stok Darah Kota</p>
-          <h2 className="text-4xl font-extrabold my-2">
-            {loading ? "..." : cityTotalStock} <span className="text-sm font-normal text-white/80">Kantong</span>
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary to-[#8c1723] p-4 sm:p-6 text-white shadow-md flex flex-col justify-between">
+          <p className="text-[10px] sm:text-xs font-semibold text-white/80 uppercase leading-tight">Total Stok Darah Kota</p>
+          <h2 className="text-2xl sm:text-4xl font-extrabold my-1.5 sm:my-2">
+            {loading ? "..." : cityTotalStock} <span className="text-xs sm:text-sm font-normal text-white/80">Kantong</span>
           </h2>
-          <p className="text-[11px] text-white/70">Tersedia di seluruh faskes rekanan</p>
+          <p className="text-[10px] sm:text-[11px] text-white/75 leading-snug">Tersedia di seluruh faskes rekanan</p>
         </div>
 
         {/* Total Faskes */}
-        <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-6 shadow-xs">
-          <p className="text-xs font-semibold text-grey-medium uppercase">Rumah Sakit Rekanan</p>
-          <h2 className="text-4xl font-extrabold text-grey-dark my-2">
+        <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+          <p className="text-[10px] sm:text-xs font-semibold text-grey-medium uppercase leading-tight">Rumah Sakit Rekanan</p>
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-grey-dark my-1.5 sm:my-2">
             {loading ? "..." : stats?.total_hospitals ?? hospitals.length}
           </h2>
-          <Link href="/admin/dashboard/gol-darah" className="text-xs font-bold text-primary hover:underline">
+          <Link href="/admin/dashboard/gol-darah" className="text-[11px] sm:text-xs font-bold text-primary hover:underline leading-snug">
             Kelola Faskes Terdaftar →
           </Link>
         </div>
 
         {/* Pendonor Terdaftar & Verifikasi */}
-        <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-6 shadow-xs">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-grey-medium uppercase">Pendonor Terdaftar</p>
+        <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <p className="text-[10px] sm:text-xs font-semibold text-grey-medium uppercase leading-tight">Pendonor Terdaftar</p>
             {(stats?.pending_users ?? 0) > 0 && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
+              <span className="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
                 {stats?.pending_users} Menunggu
               </span>
             )}
           </div>
-          <h2 className="text-4xl font-extrabold text-grey-dark my-2">
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-grey-dark my-1.5 sm:my-2">
             {loading ? "..." : stats?.total_users ?? 0}
           </h2>
-          <Link href="/admin/dashboard/verifikasi-user" className="text-xs font-bold text-primary hover:underline">
+          <Link href="/admin/dashboard/verifikasi-user" className="text-[11px] sm:text-xs font-bold text-primary hover:underline leading-snug">
             Verifikasi Calon Pendonor →
           </Link>
         </div>
 
         {/* Total Pengajuan */}
-        <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-6 shadow-xs">
-          <p className="text-xs font-semibold text-grey-medium uppercase">Total Pengajuan Donor</p>
-          <h2 className="text-4xl font-extrabold text-grey-dark my-2">
+        <div className="relative overflow-hidden rounded-2xl bg-white border border-gray-200 p-4 sm:p-6 shadow-xs flex flex-col justify-between">
+          <p className="text-[10px] sm:text-xs font-semibold text-grey-medium uppercase leading-tight">Total Pengajuan Donor</p>
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-grey-dark my-1.5 sm:my-2">
             {loading ? "..." : stats?.total_donations ?? donations.length}
           </h2>
-          <p className="text-xs text-amber-600 font-semibold">
+          <p className="text-[11px] sm:text-xs text-amber-600 font-semibold leading-snug">
             {stats?.pending_donations ?? 0} Menunggu Verifikasi RS
           </p>
         </div>

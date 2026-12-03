@@ -6,6 +6,7 @@ import Link from "next/link";
 import TableCard from "@/components/ui/TableCard";
 import ModalConfirm from "@/components/ui/ModalConfirm";
 import { articleService, ArticleData } from "@/service/articleService";
+import { MobileCarousel } from "@/components/ui/MobileCarousel";
 
 export default function AdminArtikelPage() {
   const [articles, setArticles] = useState<ArticleData[]>([]);
@@ -418,14 +419,22 @@ export default function AdminArtikelPage() {
             Tidak ada artikel aktif ditemukan.
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <MobileCarousel
+            key={`${search}-${filteredArticles.length}`}
+            desktopGridClass="md:grid-cols-2 lg:grid-cols-3 md:gap-6"
+            itemCount={filteredArticles.length}
+          >
             {filteredArticles.map((article) => {
               const isPriority = !!article.is_priority;
+              const cardWidthClass =
+                filteredArticles.length > 1
+                  ? "shrink-0 w-[86%] sm:w-[70%] md:w-auto snap-center"
+                  : "w-full md:w-auto";
 
               return (
                 <div
                   key={article.id}
-                  className={`border rounded-2xl overflow-hidden hover:shadow-lg transition-all relative group flex flex-col bg-white ${
+                  className={`${cardWidthClass} border rounded-2xl overflow-hidden hover:shadow-lg transition-all relative group flex flex-col bg-white ${
                     isPriority
                       ? "border-amber-400 ring-2 ring-amber-300/60 shadow-md"
                       : "border-gray-200"
@@ -537,7 +546,7 @@ export default function AdminArtikelPage() {
                 </div>
               );
             })}
-          </div>
+          </MobileCarousel>
         )}
       </TableCard>
 
