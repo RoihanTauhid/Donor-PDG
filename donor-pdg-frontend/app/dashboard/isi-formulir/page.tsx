@@ -246,13 +246,13 @@ export default function IsiFormulirPage() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-grey-medium/10">
+        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 sm:gap-4 pt-4 border-t border-grey-medium/10">
           <button
             type="button"
             onClick={handleBack}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gray-300 text-grey-dark hover:bg-gray-50 text-sm font-medium transition-colors cursor-pointer"
+            className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl border border-gray-300 text-grey-dark hover:bg-gray-50 text-[11px] sm:text-sm font-semibold transition-colors cursor-pointer text-center"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
             <span>Kembali</span>
@@ -261,10 +261,10 @@ export default function IsiFormulirPage() {
           <button
             type="submit"
             disabled={loading || !isConfirmed}
-            className="flex items-center gap-2 bg-primary hover:bg-primary/90 text-white px-7 py-2.5 rounded-xl text-sm font-bold transition-colors shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full sm:w-auto flex items-center justify-center gap-1.5 bg-primary hover:bg-primary/90 text-white px-3 sm:px-6 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-bold transition-colors shadow-sm disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer text-center"
           >
             <span>{loading ? "Memproses..." : "Lanjut ke Jadwal Donor"}</span>
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
             </svg>
           </button>

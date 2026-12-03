@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Stepper from "@/components/user/Stepper";
 import { hospitalService, HospitalData } from "@/service/hospitalService";
+import { MobileCarousel } from "@/components/ui/MobileCarousel";
 
 const ALL_DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
 const DAY_INDEX_MAP: { [key: number]: string } = {
@@ -398,9 +399,13 @@ export default function InputJadwalPage() {
           </div>
 
           <div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+            <MobileCarousel
+              desktopGridClass="md:grid-cols-2 lg:grid-cols-4 md:gap-3"
+              itemCount={availableDates.length}
+              className="mb-4"
+            >
               {availableDates.map((item) => (
-                <label key={item.full} className="relative cursor-pointer">
+                <label key={item.full} className="relative cursor-pointer shrink-0 w-[68%] sm:w-[46%] md:w-auto snap-center">
                   <input
                     type="radio"
                     name="tanggalDonor"
@@ -424,7 +429,7 @@ export default function InputJadwalPage() {
                   </div>
                 </label>
               ))}
-            </div>
+            </MobileCarousel>
 
             {/* Opsi Pilih Tanggal Lain via Datepicker */}
             <div className="max-w-md pt-2">
@@ -525,13 +530,13 @@ export default function InputJadwalPage() {
         </div>
 
         {/* Tombol Aksi Navigasi */}
-        <div className="flex items-center justify-between pt-4">
+        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2.5 sm:gap-4 pt-3 sm:pt-4">
           <button
             type="button"
             onClick={handleBack}
-            className="flex items-center justify-center space-x-2 border border-grey-medium/50 text-grey-dark bg-white px-6 py-2.5 rounded-xl hover:bg-gray-100 transition-colors shadow-xs font-bold text-sm cursor-pointer"
+            className="w-full sm:w-auto flex items-center justify-center gap-1.5 border border-grey-medium/50 text-grey-dark bg-white px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-xl hover:bg-gray-100 transition-colors shadow-xs font-bold text-[11px] sm:text-sm cursor-pointer text-center"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
             <span>Kembali ke Formulir</span>
@@ -539,10 +544,10 @@ export default function InputJadwalPage() {
 
           <button
             type="submit"
-            className="flex items-center justify-center space-x-2 bg-primary text-white px-7 py-3 rounded-xl hover:bg-primary/90 transition-all shadow-sm shadow-primary/20 font-bold text-sm cursor-pointer"
+            className="w-full sm:w-auto flex items-center justify-center gap-1.5 bg-primary text-white px-2.5 sm:px-5 py-2 sm:py-2.5 rounded-xl hover:bg-primary/90 transition-all shadow-sm shadow-primary/20 font-bold text-[11px] sm:text-sm cursor-pointer text-center"
           >
             <span>Lanjut ke Surat Rujukan</span>
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
             </svg>
           </button>
