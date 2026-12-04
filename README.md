@@ -111,11 +111,9 @@ npm install
 npm run dev
 ```
 
-Aplikasi dapat diakses melalui browser:
-- **Frontend**: [http://localhost:3000](http://localhost:3000)
-- **Backend API**: [http://localhost:8080](http://localhost:8080)
-- **API Health Check**: [http://localhost:8080/api/health](http://localhost:8080/api/health)
-
+Aplikasi dapat diakses melalui browser: [[http://localhost:3000]](https://donorpdg.roihantauhid.web.id/)([http://localhost:3000](https://donorpdg.roihantauhid.web.id/))
+- **API Health Check**: [https://api-donorpdg.roihantauhid.web.id/swagger/index.html](https://api-donorpdg.roihantauhid.web.id/swagger/index.html)
+ 
 ---
 
 ## 👤 Author
